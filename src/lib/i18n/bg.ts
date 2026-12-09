@@ -868,7 +868,7 @@ export const bg = {
       deliverable: "Резултат"
     },
     detail: {
-      metaTitle: "Казус | Keplerbay",
+      metaTitle: "{name}: {headline} - казус",
       eyebrow: "Казус",
       ctaTitle: "Искате подобен проект за вашия бранд?",
       ctaQuote: "Поискай оферта",

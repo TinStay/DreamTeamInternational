@@ -2006,7 +2006,8 @@ export const en = {
       deliverable: "Deliverable"
     },
     detail: {
-      metaTitle: "Case study | Keplerbay",
+      // A case study's <title>; the brand is added after it when there is room.
+      metaTitle: "{name} Case Study: {headline}",
       eyebrow: "Case study",
       ctaTitle: "Want a project like this for your brand?",
       ctaQuote: "Request a quote",
@@ -2245,14 +2246,14 @@ export const en = {
         title: "Brand Mascot",
         imgSrc: "/services/icons/ai_mascot.png",
         imgAlt: "Colorful character illustration",
-        seoTitle: "AI Brand Mascots | Keplerbay",
+        seoTitle: "AI Brand Mascots & Brand Characters | Keplerbay",
         seoDescription:
-          "We create AI mascots that carry your brand message - animated or realistic, with male and female voice, for posts, stories, and video.",
+          "AI brand mascots and brand characters that carry your message - animated or realistic, with male and female voice, for posts, stories and video.",
         modal: {
           eyebrow: "AI Brand Mascot",
-          title: "A talisman your audience will remember",
+          title: "A brand character your audience will remember",
           description:
-            "We create mascots that carry your company message, showcase your products, and capture attention - one of the most effective ways for people to remember your brand.",
+            "We create AI brand mascots - brand characters that carry your company message, showcase your products and capture attention. It is one of the most effective ways for people to remember your brand.",
           stats: ["Animated", "Realistic", "Photos & video", "Male & female voice"],
           steps: [
             {

@@ -4,6 +4,7 @@ import { ProjectCaseStudyView } from "@/components/projects/project-case-study-v
 import { localeAlternates, projectPath } from "@/lib/routes";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
 import { PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
+import { BRAND_NAME } from "@/lib/brand";
 import { jsonLd, openGraphFor } from "@/lib/seo";
 import { caseStudyGraph, projectImage } from "@/lib/seo-graph";
 
@@ -24,7 +25,11 @@ export async function generateMetadata({
   const project = getProject(slug);
   const t = getDictionary(lang);
   const item = t.projects.items[slug];
-  const title = `${item.name} — ${item.headline} | ${t.projects.detail.metaTitle}`;
+  // "<Client> Case Study: <headline>", with the brand after it only while the whole title stays within the ~60
+  // characters Google shows - the client and the headline are what a searcher reads, so they are never cut for it.
+  const base = t.projects.detail.metaTitle.replace("{name}", item.name).replace("{headline}", item.headline);
+  const branded = `${base} | ${BRAND_NAME}`;
+  const title = branded.length <= 60 ? branded : base;
   return {
     title,
     description: item.description,
