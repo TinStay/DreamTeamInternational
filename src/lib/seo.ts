@@ -10,9 +10,10 @@ import type { Language } from "@/lib/i18n/config";
  * breadcrumb list does not drag the whole catalogue into its bundle.
  */
 
-// The canonical host is the bare `keplerbay.com`: `www.keplerbay.com` and the old DreamTeam domains 308 to it
-// (Vercel's domain settings), so every canonical, sitemap entry and JSON-LD `@id` is minted on it.
-export const SITE_URL = "https://keplerbay.com";
+// The canonical host is `www.keplerbay.com`: Vercel serves the site there and 308s the bare `keplerbay.com` (and the
+// old DreamTeam domains) to it, so every canonical, sitemap entry and JSON-LD `@id` is minted on it. It must match the
+// served host - a canonical on a redirecting host kept the home page out of Google (Search Console, December 2026).
+export const SITE_URL = "https://www.keplerbay.com";
 /** The one `@id` every page's JSON-LD points its publisher / provider at. */
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
