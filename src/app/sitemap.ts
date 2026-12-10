@@ -18,7 +18,6 @@ import { VIDEO_TYPES, VIDEO_TYPE_KEYS, VIDEO_TYPE_SERVICE } from "@/lib/services
 /** Path suffixes (relative to a locale root) that should be indexed. */
 const PATHS: readonly string[] = [
   "",
-  "/services",
   ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
   ...VIDEO_TYPE_KEYS.map((key) => `/services/${VIDEO_TYPE_SERVICE}/${VIDEO_TYPES[key].slug}`),
   "/projects",

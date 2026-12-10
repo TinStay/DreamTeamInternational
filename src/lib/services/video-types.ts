@@ -8,10 +8,11 @@ import type { ProjectKey } from "@/lib/projects";
  * page's package cards and of the portfolio's filters.
  *
  * No Bulgarian films here, spoken or written (the owner, 10-12-2026): the pages are for the international market. That is
- * why the only case study is MindGuard's - the others are built on Bulgarian ads.
+ * why the only case study is MindGuard's - the others are built on Bulgarian ads - and why the real estate page waits for
+ * films: Emblema's are Bulgarian. (Duo Energy's music video has Bulgarian on screen, MindGuard's app film Ukrainian.)
  */
 
-export const VIDEO_TYPE_KEYS = ["tvAds", "corporate", "socialAds", "productVideos"] as const satisfies readonly PortfolioKey[];
+export const VIDEO_TYPE_KEYS = ["tvAds", "corporate", "socialAds", "productVideos", "explainerVideos", "ugcAds", "realEstate", "musicVideos"] as const satisfies readonly PortfolioKey[];
 export type VideoTypeKey = (typeof VIDEO_TYPE_KEYS)[number];
 
 /** The service the pages sit under. */
@@ -21,11 +22,11 @@ export type VideoTypeFilm = { id: string; title: string };
 
 export type VideoType = {
   slug: string;
-  /** The hero's film, over the kind's still (`public/packages/<key>.webp`). */
-  heroFilm: BunnyVideo;
+  /** The hero's film, over the kind's still (`public/packages/<key>.webp`); `null` shows the still alone. */
+  heroFilm: BunnyVideo | null;
   /** `null` is a "coming soon" frame: the place is kept for a film that is still to be chosen. */
   wide: (VideoTypeFilm | null)[];
-  tall: VideoTypeFilm[];
+  tall: (VideoTypeFilm | null)[];
   cases: ProjectKey[];
 };
 
@@ -77,7 +78,44 @@ export const VIDEO_TYPES: Record<VideoTypeKey, VideoType> = {
     tall: [],
     cases: [],
   },
+  explainerVideos: {
+    slug: "explainer-videos",
+    heroFilm: bunny("12f1759a-23f3-4d1a-8723-66639b9d348f"),
+    wide: [
+      { id: "af9a43e0-c967-4f93-abc2-df82ca2f494b", title: "Iceheart" },
+      { id: "12f1759a-23f3-4d1a-8723-66639b9d348f", title: "Iceheart, the short cut" },
+    ],
+    tall: [],
+    cases: [],
+  },
+  ugcAds: {
+    slug: "ai-ugc-ads",
+    heroFilm: bunny("03a3e5bb-fc72-4dfc-889c-fd1d7756a391"),
+    wide: [{ id: "03a3e5bb-fc72-4dfc-889c-fd1d7756a391", title: "Skincare demo" }],
+    tall: [{ id: "0adbb91f-8ed4-4f26-a6e3-46efbe51fad2", title: "Together Local" }, null, null], // two more vertical UGC ads
+    cases: [],
+  },
+  realEstate: {
+    slug: "real-estate-videos",
+    heroFilm: null,
+    wide: [null, null],
+    tall: [],
+    cases: [],
+  },
+  musicVideos: {
+    slug: "music-videos",
+    heroFilm: bunny("e1561aba-3712-4fbe-a709-f6e3e7adb65b"),
+    wide: [{ id: "e1561aba-3712-4fbe-a709-f6e3e7adb65b", title: "Live performance" }, null],
+    tall: [],
+    cases: [],
+  },
 };
+
+/** The pages a page links to at its foot: the next four in the list, round the end, so every page is linked equally often. */
+export function relatedVideoTypes(key: VideoTypeKey): VideoTypeKey[] {
+  const at = VIDEO_TYPE_KEYS.indexOf(key);
+  return [1, 2, 3, 4].map((step) => VIDEO_TYPE_KEYS[(at + step) % VIDEO_TYPE_KEYS.length]);
+}
 
 /** The kind a URL slug stands for. */
 export function videoTypeBySlug(slug: string): VideoTypeKey | undefined {

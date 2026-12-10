@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
       { source: "/training", destination: "/en/training", permanent: true },
       { source: "/individual", destination: "/en/training/individual", permanent: true },
       { source: "/en/individual", destination: "/en/training/individual", permanent: true },
+      // Video only, for now (10-12-2026): one services hub, and the retired services lead to it. Temporary, so they can return.
+      { source: "/en/services", destination: "/en/services/ai-video", permanent: false },
+      { source: "/en/services/:old(brand-mascots|ai-images|ai-automation)", destination: "/en/services/ai-video", permanent: false },
       // Retired Chinese locale → English (replaces the old /zh middleware redirect).
       { source: "/zh", destination: "/en", permanent: true },
       { source: "/zh/:path*", destination: "/en/:path*", permanent: true },

@@ -7,7 +7,7 @@ import { AUDIENCES, type Audience, formatPrice } from "@/lib/pricing";
 import { planFacts, priceHighlights, type PlanFacts } from "@/lib/pricing-summary";
 import { PROJECTS, type Project } from "@/lib/projects";
 import { pricingPath, projectPath, projectsPath, servicePath, videoTypePath, trainingPath } from "@/lib/routes";
-import type { VideoTypeKey } from "@/lib/services/video-types";
+import { VIDEO_TYPE_KEYS, type VideoTypeKey } from "@/lib/services/video-types";
 import { ORGANIZATION_ID, OG_IMAGE_PATH, SITE_URL, WEBSITE_ID, absoluteUrl } from "@/lib/seo";
 import { SERVICE_ICONS, getServiceSlug } from "@/lib/services/constants";
 import { SOCIAL_LINKS } from "@/lib/social-links";
@@ -293,7 +293,7 @@ export function organizationGraph(lang: Language) {
             areaServed: "Worldwide",
           },
         ],
-        // What the company sells: the services, and the plans with their list prices (the full price list, with what
+        // What the company sells: the AI video service and its kinds of video, and the plans with their list prices (the full price list, with what
         // each plan includes, is `pricingGraph` on /pricing).
         hasOfferCatalog: {
           "@type": "OfferCatalog",
@@ -301,16 +301,17 @@ export function organizationGraph(lang: Language) {
           itemListElement: [
             {
               "@type": "OfferCatalog",
-              name: t.services.metaTitle,
-              itemListElement: services(lang).map((service) => ({
+              name: t.services.catalogName,
+              itemListElement: [
+                ...services(lang).map((service) => ({ name: service.title, description: service.seoDescription, url: service.url })),
+                ...VIDEO_TYPE_KEYS.map((key) => ({
+                  name: t.videoTypes.pages[key].name,
+                  description: t.videoTypes.pages[key].metaDescription,
+                  url: absoluteUrl(videoTypePath(lang, key)),
+                })),
+              ].map(({ name, description, url }) => ({
                 "@type": "Offer",
-                itemOffered: {
-                  "@type": "Service",
-                  "@id": `${service.url}#service`,
-                  name: service.title,
-                  description: service.seoDescription,
-                  url: service.url,
-                },
+                itemOffered: { "@type": "Service", "@id": `${url}#service`, name, description, url },
               })),
             },
             {
@@ -332,23 +333,6 @@ export function organizationGraph(lang: Language) {
         publisher: { "@id": ORGANIZATION_ID },
       },
     ],
-  };
-}
-
-/** The `/services` listing: every service as a list item, each a full `Service` node. */
-export function servicesListGraph(lang: Language) {
-  const t = getDictionary(lang);
-  return {
-    "@context": CONTEXT,
-    "@type": "ItemList",
-    name: t.services.metaTitle,
-    itemListElement: services(lang).map((service, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      url: service.url,
-      name: service.title,
-      item: serviceNode(lang, service.slug),
-    })),
   };
 }
 

@@ -31,9 +31,9 @@ export function planPath(language: Language) {
   return `${pricingPath(language)}?for=business`;
 }
 
-/** Localized services hub path. */
+/** The services hub: the AI video service, which lists every kind of video (`/services` redirects to it, `next.config.ts`). */
 export function servicesPath(language: Language) {
-  return `/${language}/services`;
+  return servicePath(language, VIDEO_TYPE_SERVICE);
 }
 
 /** Localized path for a single service page. */

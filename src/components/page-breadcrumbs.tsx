@@ -101,9 +101,11 @@ export function PageBreadcrumbs({ className, lastLabel }: { className?: string; 
   const langPrefix = homePath(language);
   const trimmed =
     parts[0] === "en" ? parts.slice(1) : parts;
-  const crumbs = trimmed.map((seg, idx) => {
+  const crumbs = trimmed.flatMap((seg, idx) => {
+    // `/services` is only a redirect to the AI video service, the next crumb.
+    if (seg === "services" && idx < trimmed.length - 1) return [];
     const href = `${langPrefix}/${trimmed.slice(0, idx + 1).join("/")}`;
-    return { seg, href, label: lastLabel && idx === trimmed.length - 1 ? lastLabel : segmentToLabel(seg, t) };
+    return [{ seg, href, label: lastLabel && idx === trimmed.length - 1 ? lastLabel : segmentToLabel(seg, t) }];
   });
 
   // The same trail as structured data (rendered on the server like the rest of this component), so every inner

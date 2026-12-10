@@ -12,7 +12,7 @@ function strings(value: unknown, path = ""): [string, string][] {
 // The owner's rule (10-12-2026): Keplerbay sells plans at list prices - no quotes and no contact forms on the site.
 describe("no quotes and no contact forms", () => {
   it("never mentions a quote in the copy", () => {
-    const found = strings(en).filter(([, text]) => /\bquotes?\b|request a proposal/i.test(text));
+    const found = strings(en).filter(([, text]) => /\bquote(s|d)?\b|request a proposal/i.test(text));
     expect(found).toEqual([]);
   });
 

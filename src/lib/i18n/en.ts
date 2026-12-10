@@ -1315,8 +1315,8 @@ export const en = {
       "AI brand mascots",
       "AI avatars",
       "generative AI video",
-      "AI images and graphic design",
-      "video and image automation",
+      "AI real estate videos",
+      "AI music videos",
     ],
   },
   // The process, for the package way of working (home, right after the packages; the contact page too).
@@ -2077,17 +2077,11 @@ export const en = {
     }
   },
   services: {
-    title1: "Our",
-    title2: "Services",
-    eyebrow: "What we do",
-    subtitle: "End-to-end AI production - from video and mascots to stills and automated pipelines.",
     pricingCta: "See pricing",
     workCta: "Explore videos",
-    learnMore: "Learn more",
     planCta: "Get your plan",
-    metaTitle: "AI Video Services for Business | Keplerbay",
-    metaDescription:
-      "AI video production, brand mascots, AI images and automation - finished AI video ads for businesses in the US and worldwide, with no filming needed.",
+    // The name of the kinds of video in the structured data.
+    catalogName: "AI video services",
     ctaHeading: "Ready to get started?",
     ctaSubtitle:
       "Pick your plan, send us your brief and our team makes the video. The prices are listed, so you know what you pay before you order.",
@@ -2098,12 +2092,12 @@ export const en = {
     },
     items: [
       {
-        title: "AI Video Production",
+        title: "AI Video Production Services",
         imgSrc: "/services/icons/ai_video.png",
         imgAlt: "Video production studio equipment",
-        seoTitle: "AI Video Production | Keplerbay",
+        seoTitle: "AI Video Production Services for Business | Keplerbay",
         seoDescription:
-          "AI-powered video ads for TV, social media, product and corporate video. AI avatars and unique scenes on a smaller budget.",
+          "AI video production for businesses: commercials, social ads, corporate, product, explainer, UGC, real estate and music videos. Business plans from $990/month.",
         modal: {
           eyebrow: "AI Video Production",
           title: "AI videos from product shots or built from scratch",
@@ -2208,232 +2202,6 @@ export const en = {
             },
           ],
           defaultTab: "products",
-        },
-      },
-      {
-        title: "Brand Mascot",
-        imgSrc: "/services/icons/ai_mascot.png",
-        imgAlt: "Colorful character illustration",
-        seoTitle: "AI Brand Mascots & Brand Characters | Keplerbay",
-        seoDescription:
-          "AI brand mascots and brand characters that carry your message - animated or realistic, with male and female voice, for posts, stories and video.",
-        modal: {
-          eyebrow: "AI Brand Mascot",
-          title: "A brand character your audience will remember",
-          description:
-            "We create AI brand mascots - brand characters that carry your company message, showcase your products and capture attention. It is one of the most effective ways for people to remember your brand.",
-          stats: ["Animated", "Realistic", "Photos & video", "Male & female voice"],
-          steps: [
-            {
-              id: "mascot-why",
-              title: "Why a mascot",
-              text: "A mascot gives your brand a face and personality - used in campaigns, on your site, in social content and videos to build recognition and trust.",
-            },
-            {
-              id: "mascot-options",
-              title: "Capabilities",
-              items: [
-                {
-                  id: "mascot-options-1",
-                  title: "Style",
-                  content: "Animated or realistic look - matched to your brand tone and target audience.",
-                },
-                {
-                  id: "mascot-options-2",
-                  title: "Formats",
-                  content: "Ready for stills, posts, stories, and AI video with one consistent, recognizable character.",
-                },
-                {
-                  id: "mascot-options-3",
-                  title: "Voice",
-                  content: "Multiple voice options - male and female - for video and spoken content.",
-                },
-              ],
-            },
-            {
-              id: "mascot-process",
-              title: "Process",
-              items: [
-                {
-                  id: "mascot-process-1",
-                  title: "Brief",
-                  content: "Tell us the type and style you want, and we start once the brief is clear.",
-                },
-                {
-                  id: "mascot-process-2",
-                  title: "Looks and voices",
-                  content: "We present several visual directions and suitable voice options to choose from.",
-                },
-                {
-                  id: "mascot-process-3",
-                  title: "Finalization",
-                  content: "You confirm the final look and voice. We develop the chosen style across different settings.",
-                },
-                {
-                  id: "mascot-process-4",
-                  title: "Handover",
-                  content: "You receive finished image assets and voice files of the mascot for ongoing use.",
-                },
-              ],
-            },
-          ],
-          tabs: [
-            {
-              value: "animated",
-              label: "Animated",
-              src: "/services/mascot/mascot1.jpeg",
-              alt: "Animated brand mascot",
-            },
-            {
-              value: "influencer",
-              label: "Influencer",
-              src: "/services/mascot/mascot2.jpeg",
-              alt: "Influencer mascot",
-            },
-            {
-              value: "semi-realistic",
-              label: "Semi-realistic",
-              src: "/services/mascot/mascot3.jpeg",
-              alt: "Semi-realistic brand mascot",
-            },
-          ],
-          defaultTab: "animated",
-        },
-      },
-      {
-        title: "AI Graphic Design",
-        imgSrc: "/services/icons/ai_images.png",
-        imgAlt: "Camera and photography setup",
-        seoTitle: "AI Images & Graphic Design | Keplerbay",
-        seoDescription:
-          "AI images and AI graphic design for posts, stories, web, presentations, logos, and brand documents - matched to your brand style.",
-        modal: {
-          eyebrow: "AI Graphic Design",
-          title: "Images crafted for every touchpoint",
-          description:
-            "We create AI graphic design for online posts, stories, websites, presentations, logos, and any visual material your brand needs - aligned with your identity.",
-          stats: ["Posts", "Stories", "Web", "Logos", "Documents"],
-          steps: [
-            {
-              id: "images-what",
-              title: "What we create",
-              text: "Visuals for social, web, ads, and corporate documents - ready to publish in the sizes and formats you need.",
-            },
-            {
-              id: "images-process",
-              title: "Process",
-              items: [
-                {
-                  id: "images-process-1",
-                  title: "Brief and assets",
-                  content:
-                    "Share what you need and send materials - logo, colors, references, and brand tone guidelines.",
-                },
-                {
-                  id: "images-process-2",
-                  title: "Kickoff",
-                  content: "We go over the brief with you and begin work after your confirmation.",
-                },
-                {
-                  id: "images-process-3",
-                  title: "Delivery and revisions",
-                  content:
-                    "We deliver finished images and refine based on your feedback until you're satisfied.",
-                },
-              ],
-            },
-          ],
-          tabs: [
-            {
-              value: "products",
-              label: "Products",
-              src: "/services/images/image1.jpeg",
-              alt: "Product AI imagery",
-            },
-            {
-              value: "logos",
-              label: "Logos",
-              src: "/services/images/image2.jpeg",
-              alt: "AI logo design",
-            },
-            {
-              value: "graphics",
-              label: "Graphics",
-              src: "/services/images/image3.jpeg",
-              alt: "AI graphic design",
-            },
-          ],
-          defaultTab: "products",
-        },
-      },
-      {
-        title: "Video & Image Automation",
-        imgSrc: "/services/icons/ai_automation.png",
-        imgAlt: "Robotics and automation concept",
-        seoTitle: "Video & Image Automation | Keplerbay",
-        seoDescription:
-          "A repeatable process for generating AI video and AI images in a uniform style - ideal for catalogs, social feeds, and seasonal campaigns.",
-        modal: {
-          eyebrow: "AI Video Automation",
-          title: "From a few images to video - the same way every time",
-          description:
-            "When you have many products to show in a uniform, standardized way, we build a workflow that simplifies your work and quickly generates images and videos to the same standard.",
-          stats: ["Catalogs", "Social media", "Templates", "Batch output"],
-          steps: [
-            {
-              id: "auto-what",
-              title: "What it's for",
-              text: "Automations are ideal for online catalogs, social posts, seasonal campaigns, and anywhere volume and consistent style matter equally.",
-            },
-            {
-              id: "auto-process",
-              title: "Process",
-              items: [
-                {
-                  id: "auto-process-1",
-                  title: "Consultation",
-                  content: "We define scope, goals, and the level of automation you need.",
-                },
-                {
-                  id: "auto-process-2",
-                  title: "Scope",
-                  content: "We agree what is produced, how often and in what volume before any work starts.",
-                },
-                {
-                  id: "auto-process-3",
-                  title: "Workflow design",
-                  content:
-                    "We define the pipeline, templates, and brand rules - similar to video production, but built for repeatable output.",
-                },
-                {
-                  id: "auto-process-4",
-                  title: "Testing and feedback",
-                  content: "We test with your real assets, refine, and finalize before handover.",
-                },
-                {
-                  id: "auto-process-5",
-                  title: "Handover and support",
-                  content:
-                    "You receive documentation, a setup guide, and a ready-to-use tool. We also offer long-term support and improvements.",
-                },
-              ],
-            },
-          ],
-          tabs: [
-            {
-              value: "video",
-              label: "Video",
-              src: "/services/automation/automation1.jpeg",
-              alt: "Automated AI video",
-            },
-            {
-              value: "photos",
-              label: "Photos",
-              src: "/services/automation/automation2.jpeg",
-              alt: "Automated AI photos",
-            },
-          ],
-          defaultTab: "video",
         },
       },
     ],

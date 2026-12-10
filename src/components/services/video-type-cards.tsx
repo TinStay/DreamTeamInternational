@@ -5,23 +5,22 @@ import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { videoTypePath } from "@/lib/routes";
-import { VIDEO_TYPE_KEYS, type VideoTypeKey } from "@/lib/services/video-types";
-import { cn } from "@/lib/utils";
+import { VIDEO_TYPE_KEYS, relatedVideoTypes, type VideoTypeKey } from "@/lib/services/video-types";
 
 /**
  * The kinds of video that have a page of their own, as picture cards: on the AI video service page (all of them) and at
- * the foot of each kind's page (`except` the one being read).
+ * the foot of each kind's page (four others, `relatedTo` the one being read).
  */
-export function VideoTypeCards({ title, text, except, className }: { title: string; text?: string; except?: VideoTypeKey; className?: string }) {
+export function VideoTypeCards({ title, text, relatedTo, className }: { title: string; text?: string; relatedTo?: VideoTypeKey; className?: string }) {
   const { t, language } = useLanguage();
-  const keys = VIDEO_TYPE_KEYS.filter((key) => key !== except);
+  const keys = relatedTo ? relatedVideoTypes(relatedTo) : VIDEO_TYPE_KEYS;
   return (
     <section aria-labelledby="video-types-title" className={className}>
       <h2 id="video-types-title" className="font-heading text-[clamp(26px,3vw,46px)] leading-[1.02] font-black uppercase tracking-tight text-balance">
         {title}
       </h2>
       {text ? <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-white/70">{text}</p> : null}
-      <ul className={cn("mt-8 grid gap-4 sm:grid-cols-2", keys.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {keys.map((key) => {
           const copy = t.videoTypes.pages[key];
           return (

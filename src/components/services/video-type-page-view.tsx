@@ -7,6 +7,7 @@ import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { ACCOUNT_CARD, AccountShell } from "@/components/account-shell";
 import { Lightbox, Tile, useCentreTile } from "@/components/portfolio/portfolio-grid";
 import { GetPlanBand } from "@/components/get-plan-band";
+import { PlanFit } from "@/components/services/plan-fit";
 import { VideoTypeCards } from "@/components/services/video-type-cards";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { AmbientFilm } from "@/components/ui/ambient-film";
@@ -21,8 +22,8 @@ import { cn } from "@/lib/utils";
 /*
  * The page of one kind of video (`/services/ai-video/<slug>`). Top to bottom: the hero (the kind's film in a big rounded
  * frame, a dark blend under the copy, the h1, one line, the two buttons, three numbers) · the films · what it is used for
- * (a sticky heading beside the uses on hairlines) · case studies, where there is an international one · how it works · questions, the price first · the other
- * kinds · the closing band to the plans. What differs between the pages is data: `lib/services/video-types.ts` (films,
+ * (a sticky heading beside the uses on hairlines) · case studies, where there is an international one · how it works · who
+ * orders it and on which plan (`PlanFit`) · questions, the price first · four other kinds · the closing band to the plans. What differs between the pages is data: `lib/services/video-types.ts` (films,
  * cases) and `content/video-types/en.ts` (words).
  */
 
@@ -52,7 +53,7 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
         {/* The film fills the frame on a phone and its right two thirds from lg, melting into the dark under the copy. */}
         <div aria-hidden className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden lg:w-[72%]">
           <Image src={`/packages/${kind}.webp`} alt="" fill priority sizes="(min-width: 1024px) 72vw, 100vw" className="object-cover" />
-          <AmbientFilm clip={data.heroFilm} />
+          {data.heroFilm ? <AmbientFilm clip={data.heroFilm} /> : null}
           <span className="absolute inset-0 bg-[linear-gradient(0deg,#0c0d10_4%,rgba(12,13,16,0.9)_55%,rgba(12,13,16,0.6)_72%,transparent_92%)] lg:-left-px lg:bg-[linear-gradient(90deg,#0c0d10_0%,rgba(12,13,16,0.72)_28%,rgba(12,13,16,0.08)_62%,transparent_100%)]" />
         </div>
         <div className="px-6 pt-56 pb-8 sm:px-10 sm:pb-10 lg:max-w-[min(50rem,58%)] lg:px-14 lg:pt-16 lg:pb-14">
@@ -160,6 +161,8 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
         </ol>
       </section>
 
+      <PlanFit buyers={copy.buyers} className={SECTION} />
+
       <section aria-labelledby="faq-title" className={cn(SECTION, SPLIT)}>
         <div className="lg:sticky lg:top-32 lg:self-start">
           <h2 id="faq-title" className={H2}>
@@ -189,7 +192,7 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
         </Accordion>
       </section>
 
-      <VideoTypeCards title={shared.related} except={kind} className={SECTION} />
+      <VideoTypeCards title={shared.related} relatedTo={kind} className={SECTION} />
 
       <GetPlanBand className={SECTION} />
     </AccountShell>
@@ -209,6 +212,18 @@ function Films({ kind, title, text }: { kind: VideoTypeKey; title: string; text:
     const item = tileOf(kind, film, orientation);
     return <Tile item={item} active={item.id === active} label={film.title} playLabel={shared.play} onOpen={() => setOpen({ film, orientation })} />;
   };
+
+  /** The place of a film still to be chosen. */
+  const soon = (orientation: "wide" | "tall") => (
+    <div
+      className={cn(
+        "grid place-items-center rounded-2xl border border-dashed border-white/20 bg-[#141518] p-2 text-center text-sm font-medium text-white/60",
+        orientation === "wide" ? "aspect-video" : "aspect-[9/16]"
+      )}
+    >
+      {shared.comingSoon}
+    </div>
+  );
 
   return (
     <section aria-labelledby="films-title" className={SECTION}>
@@ -233,21 +248,19 @@ function Films({ kind, title, text }: { kind: VideoTypeKey; title: string; text:
               {tile(film, "wide")}
             </li>
           ))}
-          {tall.map((film) => (
-            <li key={film.id}>{tile(film, "tall")}</li>
+          {tall.map((film, index) => (
+            <li key={film?.id ?? `soon-${index}`}>{film ? tile(film, "tall") : soon("tall")}</li>
           ))}
         </ul>
       ) : (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        <ul className={cn("mt-8 grid gap-3 sm:grid-cols-2 lg:gap-4", wide.length > 2 && "lg:grid-cols-3")}>
           {wide.map((film, index) => (
             // An odd last film would sit alone in the two-column row.
             <li key={film?.id ?? `soon-${index}`} className={cn(wide.length % 2 === 1 && index === wide.length - 1 && "sm:max-lg:col-span-2")}>
               {film ? (
                 tile(film, "wide")
               ) : (
-                <div className="grid aspect-video place-items-center rounded-2xl border border-dashed border-white/20 bg-[#141518] text-sm font-medium text-white/60">
-                  {shared.comingSoon}
-                </div>
+                soon("wide")
               )}
             </li>
           ))}

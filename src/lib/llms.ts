@@ -15,7 +15,7 @@ import {
   projectPath,
   projectsPath,
   servicePath,
-  servicesPath, videoTypePath,
+  videoTypePath,
 } from "@/lib/routes";
 import { VIDEO_TYPE_KEYS } from "@/lib/services/video-types";
 import { absoluteUrl } from "@/lib/seo";
@@ -156,6 +156,11 @@ function section(lang: Language, full: boolean) {
     lines.push(`- **${service.title}** - ${service.seoDescription} ${service.url}`);
     if (full) lines.push(`  - ${service.modal.description}`);
   }
+  for (const key of VIDEO_TYPE_KEYS) {
+    const kind = t.videoTypes.pages[key];
+    lines.push(`- **${kind.name}** - ${kind.metaDescription} ${absoluteUrl(videoTypePath(lang, key))}`);
+    if (full) for (const buyer of kind.buyers) lines.push(`  - ${buyer.who} (${t.plans.tiers[buyer.plan].name} plan): ${buyer.text}`);
+  }
   lines.push(`- ${f.formats}: ${Object.values(t.packages.items).map((item) => `${item.title} (${item.line})`).join("; ")}`);
   lines.push("");
 
@@ -194,8 +199,6 @@ function section(lang: Language, full: boolean) {
   lines.push(`## ${h.pages}`, "");
   lines.push(`- ${t.legal.home}: ${absoluteUrl(homePath(lang))}`);
   lines.push(`- ${t.header.pricingPage}: ${absoluteUrl(pricingPath(lang))}`);
-  lines.push(`- ${t.header.services}: ${absoluteUrl(servicesPath(lang))}`);
-  for (const key of VIDEO_TYPE_KEYS) lines.push(`- ${t.videoTypes.pages[key].name}: ${absoluteUrl(videoTypePath(lang, key))}`);
   lines.push(`- ${t.header.projects}: ${absoluteUrl(projectsPath(lang))}`);
   lines.push(`- ${t.header.portfolio}: ${absoluteUrl(portfolioPath(lang))}`);
   lines.push(`- ${t.header.about}: ${absoluteUrl(aboutPath(lang))}`);
