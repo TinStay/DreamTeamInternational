@@ -1312,6 +1312,8 @@ export const en = {
       "AI product videos",
       "AI explainer videos",
       "AI UGC ads",
+      "AI product launch videos",
+      "motion graphics and logo animation",
       "AI brand mascots",
       "AI avatars",
       "generative AI video",

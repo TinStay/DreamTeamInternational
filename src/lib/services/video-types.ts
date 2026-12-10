@@ -12,7 +12,7 @@ import type { ProjectKey } from "@/lib/projects";
  * films: Emblema's are Bulgarian. (Duo Energy's music video has Bulgarian on screen, MindGuard's app film Ukrainian.)
  */
 
-export const VIDEO_TYPE_KEYS = ["tvAds", "corporate", "socialAds", "productVideos", "explainerVideos", "ugcAds", "realEstate", "musicVideos"] as const satisfies readonly PortfolioKey[];
+export const VIDEO_TYPE_KEYS = ["tvAds", "corporate", "socialAds", "productVideos", "launchVideos", "explainerVideos", "motionGraphics", "brandMascots", "ugcAds", "realEstate", "musicVideos"] as const satisfies readonly PortfolioKey[];
 export type VideoTypeKey = (typeof VIDEO_TYPE_KEYS)[number];
 
 /** The service the pages sit under. */
@@ -85,6 +85,30 @@ export const VIDEO_TYPES: Record<VideoTypeKey, VideoType> = {
       { id: "af9a43e0-c967-4f93-abc2-df82ca2f494b", title: "Iceheart" },
       { id: "12f1759a-23f3-4d1a-8723-66639b9d348f", title: "Iceheart, the short cut" },
     ],
+    tall: [],
+    cases: [],
+  },
+  launchVideos: {
+    slug: "product-launch-videos",
+    heroFilm: bunny("f7556ae8-ed63-43d5-b11a-4de81b3382f8"),
+    wide: [
+      { id: "f7556ae8-ed63-43d5-b11a-4de81b3382f8", title: "Software launch" },
+      { id: "1dd9d4d5-4459-48d5-9891-207b3bb9da5c", title: "iSupport" },
+    ],
+    tall: [],
+    cases: [],
+  },
+  brandMascots: {
+    slug: "brand-mascots",
+    heroFilm: bunny("b633c834-4cd0-4d14-8207-8fe5a61e3e8a"),
+    wide: [{ id: "b633c834-4cd0-4d14-8207-8fe5a61e3e8a", title: "Ski resort mascot" }, null], // one more mascot film
+    tall: [],
+    cases: [],
+  },
+  motionGraphics: {
+    slug: "motion-graphics",
+    heroFilm: bunny("f3940b7f-7cbc-424f-a484-9f689ef13cc6"),
+    wide: [{ id: "f3940b7f-7cbc-424f-a484-9f689ef13cc6", title: "Motion" }, null], // one more motion graphics film
     tall: [],
     cases: [],
   },

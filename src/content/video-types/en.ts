@@ -9,8 +9,9 @@ import type { VideoTypeKey } from "@/lib/services/video-types";
  *
  * The topic of each page was picked from US search data on 10-12-2026 (searches a month): AI commercials 2,400 · corporate
  * video production 1,900 · social media video production 210 · AI product video 210 · animated explainer video 390 and
- * explainer video company 390 · AI UGC 1,900 · real estate marketing video 210 · music video production 390. Keep one topic
- * per page, so the pages never compete with each other.
+ * explainer video company 390 · AI UGC 1,900 · real estate marketing video 210 · music video production 390 · brand mascot
+ * 1,600 and animated mascot 480 · motion graphics studio 390, motion graphics services 170 and logo animation 4,400 ·
+ * launch video 390 and product launch video 260. Keep one topic per page, so the pages never compete with each other.
  */
 
 const price = (key: string) => formatPrice(PLANS.business.find((plan) => plan.key === key)!.price!);
@@ -260,6 +261,123 @@ export const videoTypesEn = {
         { q: "Which animation styles can you make?", a: "Flat 2D motion graphics, 3D objects and characters, realistic scenes, or a mix. Send us two or three videos you like with your brief and we match the direction to your brand." },
         { q: "Can you show our real app or software?", a: "Yes. Send screenshots or a screen recording and we build them into the film. If the interface is about to change, tell us, so we show it in a way that will not look old in a month." },
         { q: "Can the video be updated when our product changes?", a: "Yes. We replace the scenes that changed and keep the rest. New scenes use video time from your plan." },
+      ],
+    },
+    launchVideos: {
+      name: "Product Launch Videos",
+      tagline: "For new products, apps and features",
+      metaTitle: "Product Launch Video Production | Keplerbay",
+      metaDescription: `Product launch videos for startups, apps and consumer brands: one launch film and the short cuts around it, ready before launch day. Plans from ${LOCAL}/month.`,
+      h1: { lead: "Product launch", accent: "videos" },
+      intro: [
+        "You launch once. We make the film that opens the day, and the teasers and short cuts that keep people talking about it afterwards.",
+        "A launch video has one job: to make a stranger understand what is new and want it, in about a minute. We start from that sentence and build the pictures around it.",
+        "The product does not have to be finished. While your team is still working on it, we work from designs, screenshots and prototypes, and replace the last details before the date.",
+      ],
+      useCases: {
+        title: "What a launch usually needs",
+        items: [
+          "The main film for the website, the keynote or the press page",
+          "A teaser for the week before, which shows little and promises a lot",
+          "A short cut for LinkedIn, X and Product Hunt on the day itself",
+          "A video for a Kickstarter or another crowdfunding page",
+          "Small films for the features you release later in the year",
+        ],
+      },
+      examples: { title: "Launch films", text: "A sample launch film for a software product, and our film for iSupport. Open either one to watch it with sound." },
+      buyers: [
+        { plan: "local", who: "Startups with a first product", text: "A one-minute launch film and two 15-second teasers, all from one month of the plan." },
+        { plan: "brand", who: "Software and consumer brands", text: "The launch film in up to 4K, a set of short cuts for each channel, and the scripts written by us." },
+        { plan: "enterprise", who: "Companies that launch all year", text: "A launch calendar with one producer who knows every product and priority delivery for fixed dates." },
+      ],
+      price: {
+        q: "How much does a product launch video cost?",
+        a: `One month on the Local plan is ${LOCAL} for 1.5 minutes of finished video, which fits a one-minute film and two short teasers. One month on the Brand plan is ${BRAND} for 3 minutes, with scriptwriting and up to 4K. You can take a plan for the launch and cancel it afterwards. Prices are before tax.`,
+      },
+      faq: [
+        { q: "How long before the launch should I order?", a: "Three to four weeks is comfortable. Production takes 3-10 days, and the rest of the time goes to agreeing the script and to your changes. If the date is closer than that, say so in the brief and we will tell you what is realistic." },
+        { q: "How long should a launch video be?", a: "About 45 to 90 seconds for the main film and 10 to 20 seconds for a teaser. If there are five new features, show the most important one well and mention the rest." },
+        { q: "Can you make the video before the product is ready?", a: "Yes. Send what you have: renderings, interface designs, screenshots or photos of a prototype. We show only what the product will really do, because a launch film that promises too much causes problems later." },
+        { q: "Is our launch safe with you before the announcement?", a: "Your files stay in private storage and you receive the film through your own account. If you need a non-disclosure agreement, send it to us by email before you share any details." },
+        { q: "What is the difference between a launch video and an explainer?", a: "A launch video makes people care that something new exists. An explainer makes them understand how it works. Many companies use the first on launch day and keep the second on the website for years." },
+      ],
+    },
+    brandMascots: {
+      name: "Brand Mascots",
+      tagline: "A character that speaks for your brand",
+      metaTitle: "Animated Brand Mascots & Mascot Videos | Keplerbay",
+      metaDescription: `We create your brand mascot and bring it to life in videos: one animated character for your ads, website and social media. Plans from ${LOCAL}/month.`,
+      h1: { lead: "Animated", accent: "brand mascots" },
+      intro: [
+        "A character of your own, designed for your brand and brought to life in video. People forget a slogan, but they remember a face.",
+        "A mascot used to mean a costume, or months of 3D animation for every new scene. We create the character once, agree every detail with you, and then put it in as many stories as you need.",
+        "It never gets older, never leaves for a competitor and is free on any date. The more often people see it, the more the character is worth to you.",
+      ],
+      useCases: {
+        title: "What a mascot can do for you",
+        items: [
+          "Present every offer, so your ads are recognized before the logo appears",
+          "Explain a service that people find boring or complicated, like insurance",
+          "Welcome visitors to a resort, a park, a store or an event",
+          "Give a team, a school or a local business a friendly face",
+          "Bring an existing mascot or a drawn logo character to life on screen",
+        ],
+      },
+      examples: { title: "A mascot at work", text: "A friendly mountain creature welcomes guests to a ski resort: on the slope, on the chairlift, by the fire. It is the same character in every scene." },
+      buyers: [
+        { plan: "local", who: "Local businesses and resorts", text: "A character created for you and a few short videos a month in which it presents your offers." },
+        { plan: "brand", who: "Brands that want to be remembered", text: "A mascot with a personality and its own stories, with scripts for every episode included." },
+        { plan: "enterprise", who: "Franchises, teams and large chains", text: "One character for every location and season, with a producer who protects how it looks and behaves." },
+      ],
+      price: {
+        q: "How much does an animated mascot cost?",
+        a: `The character is made as part of your video plan. Local is ${LOCAL} a month for 1.5 minutes of finished video, such as four 20-second scenes with your mascot. Brand is ${BRAND} a month for 3 minutes, including the scripts and delivery in up to 4K. You can continue with the same character every month. Prices are before tax.`,
+      },
+      faq: [
+        { q: "We already have a mascot. Can you animate it?", a: "Yes. Send the artwork you have, ideally from several sides, and photos of the costume if there is one. We rebuild it for video and you approve the look before we make any scenes." },
+        { q: "Will the character look the same in every video?", a: "Yes, that is what makes it a mascot. We fix the face, the body, the colors and the clothes at the start, and check every scene against that." },
+        { q: "Can the mascot talk?", a: "Yes. It can speak with a voice you choose, or say nothing and act with movement and expression. A silent character has one advantage: it works in every language." },
+        { q: "Should our mascot be realistic or a cartoon?", a: "It depends on where people will meet it. A realistic creature stands out in an ad with real places. A 3D cartoon suits apps, children's products and friendly services. Send two or three characters you like and we suggest a direction." },
+        { q: "Can I register the mascot as a trademark?", a: "Often, if it is distinctive and you use it in your business. Copyright in images made with AI is limited in the US, so a trademark matters more here. Ask a trademark attorney before you build a campaign on the character." },
+      ],
+    },
+    motionGraphics: {
+      name: "Motion Graphics",
+      tagline: "Animated logos, titles and data",
+      metaTitle: "Motion Graphics & Logo Animation Services | Keplerbay",
+      metaDescription: `Motion graphics for brands: logo animation, titles, animated data and screen loops, designed in your colors and fonts. Delivered in 3-10 days, from ${LOCAL}/month.`,
+      h1: { lead: "Motion graphics", accent: "and logo animation" },
+      intro: [
+        "Your logo, your words and your numbers, set in motion. Animated design for ads, presentations and screens, in your own colors and fonts.",
+        "Not every message needs actors or a story. A price, a date, a chart or a name can hold attention by itself when it moves well and at the right moment.",
+        "Good motion design also makes everything else look more expensive. The same intro, titles and transitions on every video tell people at once whose video it is.",
+      ],
+      useCases: {
+        title: "What we animate",
+        items: [
+          "A logo, as an opening or a closing for all your videos",
+          "Titles, captions and name tags in your brand's style",
+          "Charts, results and reports that people would never read as a table",
+          "Loops for trade show screens, lobbies, menus and LED walls",
+          "Text-only ads for an offer, an event or a countdown",
+        ],
+      },
+      examples: { title: "Type in motion", text: "Metal letters that break apart and find their way back, with light and sparks around them. Open the film to watch it at full size." },
+      buyers: [
+        { plan: "local", who: "Businesses that need a finished look", text: "An animated logo, an intro and an outro, and time left for two short ads." },
+        { plan: "brand", who: "Marketing teams with regular content", text: "New titles, data animations and text ads each month, all from one design system." },
+        { plan: "enterprise", who: "Event companies, media and large brands", text: "Screens, openers and full packages for shows and channels, planned around your program." },
+      ],
+      price: {
+        q: "How much do motion graphics cost?",
+        a: `You pay for finished seconds, not for design hours. The Local plan costs ${LOCAL} a month and gives you 1.5 minutes, while a logo animation usually takes 5 to 10 seconds of that. The Brand plan costs ${BRAND} a month for 3 minutes in up to 4K. Larger packages for events or channels go on the Enterprise plan. Prices are before tax.`,
+      },
+      faq: [
+        { q: "What files do you need to animate our logo?", a: "A vector file is best: SVG, AI, EPS or PDF. If you only have a PNG or a JPG, send the largest one. Your brand guidelines and font names help us match everything else." },
+        { q: "Will our logo stay exactly as it is?", a: "Yes. It can arrive in any way you like, but it always ends as your approved logo, with the right shape, colors and spacing." },
+        { q: "Can I get the animation with a transparent background?", a: "Tell us in the brief if your editor needs to place it over other videos, and which software they use. We then confirm the right file type before we start." },
+        { q: "What is the difference between motion graphics and animation?", a: "Motion graphics move design: letters, shapes, logos and data. Animation usually tells a story with characters. If you need to explain a product from start to finish, an explainer video is the better choice." },
+        { q: "Can you animate figures from our report?", a: "Yes. Send the spreadsheet or the report and mark the numbers that matter. We build the charts from your figures, and you check every number before delivery." },
       ],
     },
     ugcAds: {
