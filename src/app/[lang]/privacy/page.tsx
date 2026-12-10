@@ -17,7 +17,7 @@ const META: Record<Language, { title: string; description: string }> = {
   en: {
     title: "Privacy Policy | Keplerbay",
     description:
-      "How Keplerbay collects, uses and shares personal information, cookies and Global Privacy Control, and your privacy rights under US state laws (CCPA / CPRA) and the GDPR.",
+      "How Keplerbay collects, uses and shares personal information and cookies, and your privacy rights under US state laws (CCPA / CPRA) and the GDPR.",
   },
 };
 

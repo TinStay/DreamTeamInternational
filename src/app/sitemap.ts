@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LOCALES, getDictionary, type Language } from "@/lib/i18n/config";
 import { youtubeThumbnailUrl } from "@/lib/portfolio-highlights";
-import { PROJECTS } from "@/lib/projects";
+import { LISTED_PROJECTS, PROJECTS } from "@/lib/projects";
 import { SITE_URL } from "@/lib/seo";
 import { SERVICE_SLUGS } from "@/lib/services/constants";
 import { VIDEO_TYPES, VIDEO_TYPE_KEYS, VIDEO_TYPE_SERVICE } from "@/lib/services/video-types";
@@ -21,7 +21,7 @@ const PATHS: readonly string[] = [
   ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
   ...VIDEO_TYPE_KEYS.map((key) => `/services/${VIDEO_TYPE_SERVICE}/${VIDEO_TYPES[key].slug}`),
   "/projects",
-  ...PROJECTS.map((project) => `/projects/${project.id}`),
+  ...LISTED_PROJECTS.map((project) => `/projects/${project.id}`),
   "/portfolio",
   // Training is off the site's menus for now (its pages are not indexed): /training, /training/individual, /training/team.
   "/pricing",

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProjectCaseStudyView } from "@/components/projects/project-case-study-view";
 import { localeAlternates, projectPath } from "@/lib/routes";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
-import { PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
+import { PROJECT_KEYS, UNLISTED_PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
 import { BRAND_NAME } from "@/lib/brand";
 import { jsonLd, openGraphFor } from "@/lib/seo";
 import { caseStudyGraph, projectImage } from "@/lib/seo-graph";
@@ -33,6 +33,8 @@ export async function generateMetadata({
   return {
     title,
     description: item.description,
+    // A case study that is off the site's lists is not offered to search engines either.
+    ...(UNLISTED_PROJECT_KEYS.has(slug) ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `/${lang}/projects/${slug}`,
       languages: localeAlternates(`/projects/${slug}`),

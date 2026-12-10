@@ -245,6 +245,14 @@ export const PROJECTS: Project[] = [
  * brands with a bespoke scene in `components/projects/showcase-scenes.tsx`.
  * Everything in `PROJECTS` still lists on `/projects`.
  */
+/**
+ * Case studies taken off the site's lists (the owner, 2026: their films are Bulgarian). Their pages still open by
+ * address, but nothing links to them, so they are kept out of the sitemap, `llms.txt` and the listing's JSON-LD, and
+ * marked `noindex`.
+ */
+export const UNLISTED_PROJECT_KEYS: ReadonlySet<string> = new Set(["boleron", "plasico"]);
+export const LISTED_PROJECTS: Project[] = PROJECTS.filter((project) => !UNLISTED_PROJECT_KEYS.has(project.id));
+
 export const SHOWCASE_PROJECT_KEYS = ["boleron", "emblema", "mindguard", "plasico", "osmo"] as const satisfies readonly ProjectKey[];
 export type ShowcaseProjectKey = (typeof SHOWCASE_PROJECT_KEYS)[number];
 

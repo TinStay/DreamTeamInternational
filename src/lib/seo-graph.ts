@@ -5,7 +5,7 @@ import { PARTNERS } from "@/lib/partners";
 import { youtubeThumbnailUrl } from "@/lib/portfolio-highlights";
 import { AUDIENCES, type Audience, formatPrice } from "@/lib/pricing";
 import { planFacts, priceHighlights, type PlanFacts } from "@/lib/pricing-summary";
-import { PROJECTS, type Project } from "@/lib/projects";
+import { LISTED_PROJECTS, PROJECTS, type Project } from "@/lib/projects";
 import { pricingPath, projectPath, projectsPath, servicePath, videoTypePath, trainingPath } from "@/lib/routes";
 import { VIDEO_TYPE_KEYS, type VideoTypeKey } from "@/lib/services/video-types";
 import { ORGANIZATION_ID, OG_IMAGE_PATH, SITE_URL, WEBSITE_ID, absoluteUrl } from "@/lib/seo";
@@ -404,7 +404,7 @@ export function projectsCollectionGraph(lang: Language) {
     publisher: { "@id": ORGANIZATION_ID },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: PROJECTS.map((project, index) => {
+      itemListElement: LISTED_PROJECTS.map((project, index) => {
         const item = t.projects.items[project.id];
         return {
           "@type": "ListItem",

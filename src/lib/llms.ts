@@ -4,7 +4,7 @@ import { getDictionary, type Language } from "@/lib/i18n/config";
 import { EMAIL_PRIMARY, PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact-info";
 import { ANNUAL_PAID_MONTHS, ANNUAL_PERCENT, AUDIENCES, ONE_TIME, formatPrice } from "@/lib/pricing";
 import { planFacts, priceHighlights, type PlanFacts } from "@/lib/pricing-summary";
-import { PROJECTS } from "@/lib/projects";
+import { LISTED_PROJECTS } from "@/lib/projects";
 import {
   aboutPath,
   homePath,
@@ -165,7 +165,7 @@ function section(lang: Language, full: boolean) {
   lines.push("");
 
   lines.push(`## ${h.cases}`, "");
-  for (const project of PROJECTS) {
+  for (const project of LISTED_PROJECTS) {
     const item = t.projects.items[project.id];
     lines.push(`- **${item.name}** - ${item.headline}. ${item.description} ${absoluteUrl(projectPath(lang, project.id))}`);
     if (full) lines.push(`  - ${item.highlight} (${item.tags.join(" · ")})`);

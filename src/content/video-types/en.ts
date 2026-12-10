@@ -111,7 +111,7 @@ export const videoTypesEn = {
       name: "Corporate Videos",
       tagline: "Brand films, presentations and internal video",
       metaTitle: "AI Corporate Video Production Company | Keplerbay",
-      metaDescription: `Corporate video production without a film crew: company presentations, brand films, investor and event videos made with AI. From ${LOCAL}/month, delivered in 3-10 days.`,
+      metaDescription: `Corporate video production without a film crew: company presentations, brand films, investor and event videos made with AI. Plans from ${LOCAL}/month.`,
       h1: { lead: "Corporate video", accent: "production" },
       intro: [
         "Corporate videos made without pulling your team away from work for a day of filming: company presentations, brand films and event openers.",
@@ -150,7 +150,7 @@ export const videoTypesEn = {
       name: "Social Media Video Ads",
       tagline: "For Reels, TikTok, Shorts and feeds",
       metaTitle: "AI Social Media Video Ads Production | Keplerbay",
-      metaDescription: `AI video ads for Instagram Reels, TikTok, YouTube Shorts and Facebook, produced by our team every month. Voiceover and subtitles included. Plans from ${LOCAL}/month.`,
+      metaDescription: `AI video ads for Instagram Reels, TikTok, YouTube Shorts and Facebook, made by our team every month. Voiceover and subtitles included. Plans from ${LOCAL}/month.`,
       h1: { lead: "Social media", accent: "video ads" },
       intro: [
         "Short video ads for Reels, TikTok and Shorts, made by a production team and delivered every month, so your campaigns always have something new to run.",
@@ -384,7 +384,7 @@ export const videoTypesEn = {
       name: "AI UGC Ads",
       tagline: "Creator-style ads with AI presenters",
       metaTitle: "AI UGC Ads & AI Avatar Videos for Brands | Keplerbay",
-      metaDescription: `AI UGC ads made for you by a production team: creator-style videos with AI presenters for TikTok, Reels and Meta, from script to finished ad. Plans from ${LOCAL}/month.`,
+      metaDescription: `AI UGC ads made for you by a production team: creator-style videos with AI presenters for TikTok, Reels and Meta. Plans from ${LOCAL}/month.`,
       h1: { lead: "AI UGC ads", accent: "for your brand" },
       intro: [
         "AI UGC ads look like a person talking to their phone. An AI presenter shows your product, and you never have to find, brief or pay a creator.",

@@ -26,10 +26,11 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 function AccordionTrigger({
   className,
   children,
+  level = 3,
   ...props
-}: AccordionPrimitive.Trigger.Props) {
+}: AccordionPrimitive.Trigger.Props & { /** The heading level of the row: 2 where no section heading stands above the list. */ level?: 2 | 3 }) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className="flex" render={level === 2 ? <h2 /> : undefined}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(

@@ -75,7 +75,7 @@ export const en = {
   plans: {
     metaTitle: "AI Video Pricing & Subscription Plans | Keplerbay",
     metaDescription:
-      "AI video pricing: one video from $299, creator plans from $389/month, business plans from $990/month. Voiceover, subtitles and revisions included. No filming needed.",
+      "AI video pricing: one video from $299, creator plans from $389/month, business plans from $990/month. Voiceover, subtitles and revisions included.",
     // The page's `h1` for search engines and assistants (visually hidden; the visible title is `title`).
     seoHeading: "Keplerbay AI video pricing - subscription plans and one-time AI videos",
     eyebrow: "AI video subscription",
@@ -842,7 +842,7 @@ export const en = {
   about: {
     metaTitle: "About us | Keplerbay",
     metaDescription:
-      "Keplerbay is an AI video production company: we write, direct and produce your video with the best AI tools - for brands and creators in the USA, Europe and worldwide.",
+      "Keplerbay is an AI video production company. We write, direct and produce your video with AI tools, for brands and creators in the US and worldwide.",
     eyebrow: "About us",
     title1: "We make",
     title2: "AI video",
@@ -892,7 +892,7 @@ export const en = {
     title: "Careers",
     metaTitle: "Careers | Keplerbay",
     metaDescription:
-      "Join Keplerbay: open roles for a Partnership Manager, AI Video Filmmaker, Marketing Manager and Sales Manager. Fully remote, working with clients in the USA, Europe and worldwide.",
+      "Join Keplerbay: open roles for a Partnership Manager, AI Video Filmmaker, Marketing Manager and Sales Manager. Fully remote, with clients worldwide.",
     eyebrow: "Careers",
     title1: "Build the future of",
     title2: "AI video with us",
@@ -1281,7 +1281,7 @@ export const en = {
     home: {
       title: "AI Video Production Company for Brands & Creators | Keplerbay",
       description:
-        "Keplerbay makes AI video ads, brand, product and explainer videos for businesses and creators in the US and worldwide. One video from $299, plans from $389/month.",
+        "Keplerbay makes AI video ads, brand, product and explainer videos for businesses and creators in the US and abroad. One video from $299, plans from $389/month.",
       keywords: [
         "AI video production",
         "AI video production company",
@@ -1370,7 +1370,7 @@ export const en = {
   portfolio: {
     metaTitle: "AI Video Portfolio | Keplerbay",
     metaDescription:
-      "Watch AI videos by Keplerbay: social media ads, corporate videos, TV ads, product videos, brand mascots, motion graphics, launch and explainer videos, UGC ads, real estate and music videos.",
+      "Watch AI videos by Keplerbay: commercials, social and UGC ads, corporate, product, launch and explainer videos, brand mascots, motion graphics and music videos.",
     eyebrow: "Portfolio",
     title1: "Our",
     title2: "work",
@@ -1419,7 +1419,7 @@ export const en = {
   projects: {
     metaTitle: "Customers & Case Studies | Keplerbay",
     metaDescription:
-      "The brands Keplerbay makes AI video for, and case studies of campaigns we produced for clients in software, products and construction - goals, results and where each video ran.",
+      "Case studies of AI video campaigns Keplerbay produced for clients in software, products and construction: the goals, the results and where each video ran.",
     title1: "Our",
     title2: "Customers",
     // The Customers page (/projects): the logo wall, then the case studies as windows.
@@ -2037,7 +2037,7 @@ export const en = {
         name: "Mindguard",
         headline: "Calm you can see",
         description:
-          "A 60-second animated explainer that makes the Mindguard mental-health platform instantly understandable - shown to Klaus Schwab, the President of Switzerland and Ukraine's largest TV channel.",
+          "A 60-second animated explainer that makes the Mindguard platform clear - shown to Klaus Schwab, the President of Switzerland and Ukraine's largest TV channel.",
         highlight: "Calm you can see - a mental-health platform made clear in 60 seconds.",
         tags: ["Software showcase", "Mental health", "Shown to Klaus Schwab"],
         mission:
@@ -2099,7 +2099,7 @@ export const en = {
         imgAlt: "Video production studio equipment",
         seoTitle: "AI Video Production Services for Business | Keplerbay",
         seoDescription:
-          "AI video production for businesses: commercials, social and UGC ads, product, launch, explainer, corporate and real estate videos. Business plans from $990/month.",
+          "AI video production for businesses: commercials, social and UGC ads, product, launch, explainer, corporate and real estate videos. Plans from $990/month.",
         modal: {
           eyebrow: "AI Video Production",
           title: "AI videos from product shots or built from scratch",

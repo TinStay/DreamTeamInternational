@@ -91,7 +91,7 @@ export function Footer() {
 
           {/* Company */}
           <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
-            <h4 className={headingClass}>{f.company}</h4>
+            <h3 className={headingClass}>{f.company}</h3>
             <Link href={aboutPath(language)} className={linkClass}>
               {f.aboutUs}
             </Link>
@@ -121,7 +121,7 @@ export function Footer() {
 
           {/* Resources */}
           <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
-            <h4 className={headingClass}>{f.resources}</h4>
+            <h3 className={headingClass}>{f.resources}</h3>
             <Link href={projectsPath(language)} className={linkClass}>
               {f.customers}
             </Link>
@@ -133,7 +133,7 @@ export function Footer() {
           {/* Socials: plain text links - none while the profiles are parked. */}
           {SOCIAL_LINKS.length ? (
             <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
-              <h4 className={headingClass}>{f.socials}</h4>
+              <h3 className={headingClass}>{f.socials}</h3>
               {SOCIAL_LINKS.map((s) => (
                 <a key={s.alt} href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   {s.alt}
