@@ -5,8 +5,9 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { AccountShell, ACCOUNT_CARD } from "@/components/account-shell";
+import { GetPlanBand } from "@/components/get-plan-band";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { portfolioPath, pricingPath, servicePath } from "@/lib/routes";
+import { planPath, servicePath } from "@/lib/routes";
 import { getServiceSlug } from "@/lib/services/constants";
 import { cn } from "@/lib/utils";
 
@@ -26,8 +27,8 @@ const BUTTON_OUTLINE =
   "inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-[15px] font-semibold text-white/90 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/10";
 
 /** `/services` - the four services as big Keplerbay cards (picture on one side, the story and the two buttons on the
- * other, the sides alternating), then a closing band to the pricing and the videos. Copy in the dictionary under
- * `services`; every card opens its own service page, and "Request a quote" opens it on its quote wizard (`#quote`). */
+ * other, the sides alternating), then a closing band to the plans and the videos. Copy in the dictionary under
+ * `services`; every card opens its own service page, and "Get your plan" opens the price list. */
 export function ServicesPageView() {
   const { t, language } = useLanguage();
   const s = t.services;
@@ -82,8 +83,8 @@ export function ServicesPageView() {
                   ))}
                 </ul>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link href={`${href}#quote`} className={BUTTON} style={BUTTON_BG}>
-                    {s.quoteCta}
+                  <Link href={planPath(language)} className={BUTTON} style={BUTTON_BG}>
+                    {s.planCta}
                   </Link>
                   <Link href={href} className={cn(BUTTON_OUTLINE, "group")}>
                     {s.learnMore}
@@ -116,20 +117,7 @@ export function ServicesPageView() {
         })}
       </ul>
 
-      <motion.section {...RISE} className={cn(ACCOUNT_CARD, "mt-5 flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10")}>
-        <div className="max-w-[56ch]">
-          <h2 className="font-heading text-[clamp(22px,2.4vw,36px)] leading-tight font-black uppercase tracking-tight">{s.ctaHeading}</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-white/65 sm:text-base">{s.ctaSubtitle}</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link href={pricingPath(language)} className={BUTTON} style={BUTTON_BG}>
-            {s.pricingCta}
-          </Link>
-          <Link href={portfolioPath(language)} className={BUTTON_OUTLINE}>
-            {s.workCta}
-          </Link>
-        </div>
-      </motion.section>
+      <GetPlanBand className="mt-5" />
     </AccountShell>
   );
 }

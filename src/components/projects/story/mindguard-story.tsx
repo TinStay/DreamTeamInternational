@@ -8,7 +8,7 @@ import { PartnerLogo } from "@/components/partner-logo";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PARTNERS } from "@/lib/partners";
 import type { Project, StoryClip } from "@/lib/projects";
-import { emailHref } from "@/lib/contact-info";
+import { planPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { COPY_DELAY, ClientSite, MediaFrame, STORY_CONTAINER, Section, StoryShell, VIEWPORT, fadeUp, fadeUpAfter, frameIn, stagger } from "./primitives";
 
@@ -22,7 +22,7 @@ import { COPY_DELAY, ClientSite, MediaFrame, STORY_CONTAINER, Section, StoryShel
  * of Switzerland (the frame on the left), the 1+1 TV presentation with the TV
  * segment under it - each with its Bunny Stream film in a frame, the results
  * on the teal, the two testimonials and the CTA in white cards, then the
- * footer (no quote wizard on this page). Locked dark whatever
+ * footer. Locked dark whatever
  * the visitor's theme, and set in the platform's own faces (mymindguard.ai):
  * Space Grotesk for the titles, DM Sans for the body - neither has Cyrillic,
  * so Manrope follows them in the stack and stands in for the Bulgarian glyphs
@@ -139,7 +139,7 @@ function Quote({ eyebrow, quote, name, role, className }: { eyebrow?: string; qu
 }
 
 export function MindguardStory({ project }: { project: Project }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const story = t.projects.stories.mindguard;
   const name = t.projects.items[project.id].name;
   const partner = PARTNERS.find((p) => p.id === project.partnerId);
@@ -161,12 +161,11 @@ export function MindguardStory({ project }: { project: Project }) {
       style={style}
       accent={MG.teal}
       // Locked dark whatever the visitor's theme: the story sinks from the charcoal into the teal (`GROUND`, drawn
-      // over the story block), and the wizard after it sits on that teal, its heading in white.
+      // over the story block).
       theme="dark"
       // The platform's body face for the whole block (DM Sans, Manrope for the Cyrillic); the headings wear `HEADING`.
       font="font-[family-name:var(--font-dm-sans),var(--font-manrope)]"
       className="[--story-ground:#35827C]"
-      wizard={false}
       ground={<div className="absolute inset-0 bg-[var(--story-ground)]" aria-hidden />}
     >
       {/* The delivered page's ground over the story block: charcoal up top, the teal by the CTA. */}
@@ -354,10 +353,10 @@ export function MindguardStory({ project }: { project: Project }) {
           {/* A size under the section titles - it is a question beside a pill, not a headline. */}
           <h2 className={cn(HEADING, "max-w-[34ch] text-[clamp(1.25rem,1.8vw,1.75rem)] font-semibold tracking-[-0.015em] text-balance leading-[1.2]")}>{story.cta.title}</h2>
           <Link
-            href={emailHref()}
+            href={planPath(language)}
             className="inline-block shrink-0 cursor-pointer whitespace-nowrap rounded-full bg-[#35827C] px-9 py-4 text-[1.05rem] font-bold text-white transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#45A199] hover:shadow-[0_14px_30px_-12px_rgba(69,161,153,0.7)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#45A199]"
           >
-            {story.cta.contact}
+            {story.cta.plan}
           </Link>
         </motion.div>
       </Section>

@@ -36,8 +36,7 @@ export function EnHomePage() {
         <ScrollReveal>
           <EnHeroSection />
         </ScrollReveal>
-        {/* "Find the package that fits your needs" - the kinds of video we make (was the services + quote wizard; the
-            wizard lives on /services and /contact). */}
+        {/* "Find the package that fits your needs" - the kinds of video we make. */}
         {/* Its cards tip up one after another with the scroll (the section animates itself). */}
         <PackagesSection />
         {/* The AI companies whose models we work with, scrolling by in an orange card. */}

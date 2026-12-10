@@ -27,7 +27,7 @@ export function TermsEnglishContent() {
       <h2>1. Work Process and Approvals</h2>
       <p>
         <strong>1.1. Orders:</strong>{" "}The Client orders a one-time video or a subscription at the prices published on the{" "}
-        <Link href={pricingPath("en")}>pricing page</Link>, or agrees a custom quote with the Contractor.
+        <Link href={pricingPath("en")}>pricing page</Link>, or agrees an Enterprise plan with the Contractor.
       </p>
       <p>
         <strong>1.2. Script and visualization:</strong>{" "}Scriptwriting is included in the plans that list it and is otherwise
@@ -57,7 +57,7 @@ export function TermsEnglishContent() {
         added at checkout or on the invoice.
       </p>
       <p>
-        <strong>2.3. Payment:</strong>{" "}Online orders are paid at checkout or by an invoice emailed to the Client. A custom quote is
+        <strong>2.3. Payment:</strong>{" "}Online orders are paid at checkout or by an invoice emailed to the Client. An Enterprise plan is
         billed by invoice. An invoice is payable by the date shown on it.
       </p>
       <p>

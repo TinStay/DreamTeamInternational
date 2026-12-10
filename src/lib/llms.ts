@@ -72,7 +72,7 @@ const PRICE_WORDS: Record<
     oneTime: (plan) => `${formatPrice(plan.price!)} one-time, no subscription`,
     subscription: (plan) =>
       `${formatPrice(plan.price!)} per month, or ${formatPrice(plan.annualTotal!)} a year billed annually (≈ ${formatPrice(plan.annualTotal! / 12)}/month)`,
-    custom: "custom pricing, quoted for your volume and terms",
+    custom: "custom pricing for your volume and terms",
     popular: "most popular",
     includes: "Includes",
     annual: `Annual billing: pay for ${ANNUAL_PAID_MONTHS} months, get 12 (${ANNUAL_PERCENT}% off), on every monthly plan.`,

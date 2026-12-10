@@ -1,6 +1,6 @@
 /**
  * "How did you find us?" option keys — the single source of truth shared by
- * the contact form, the quote form, and `/api/quote`. Labels live in the
+ * `/api/quote`. Labels live in the
  * dictionaries under `contact.foundUsOptions` (keys must match this list).
  */
 export const FOUND_US_KEYS = [

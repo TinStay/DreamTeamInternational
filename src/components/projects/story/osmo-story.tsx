@@ -123,10 +123,9 @@ export function OsmoStory({ project }: { project: Project }) {
       // The case study's face for the whole block - the body at 400; the large letters wear `display` (600).
       font="font-[family-name:var(--font-manrope)]"
       // Locked light whatever the visitor's theme: the story runs from white down into the green (`GROUND`, drawn
-      // over the story block), and the wizard after it sits on that green, its heading in white.
+      // over the story block).
       theme="light"
       className="[--story-ground:#108C3C]"
-      wizardHeading="[--foreground:#fff] [--muted-foreground:rgba(255,255,255,0.78)]"
       ground={<div className="absolute inset-0 bg-[var(--story-ground)]" aria-hidden />}
     >
       {/* The delivered page's ground over the story block: white up top, the green by the CTA. */}
@@ -297,7 +296,7 @@ export function OsmoStory({ project }: { project: Project }) {
             <GreenAura pale />
             <CtaBand
               title={story.cta.title}
-              quote={story.cta.quote}
+              plan={story.cta.plan}
               contact={story.cta.contact}
               tone="page"
               className={cn(

@@ -114,7 +114,7 @@ export const videoTypesEn = {
       examples: { title: "Corporate videos we have made", text: "Among them, two presentation films for MindGuard, a Swiss mental health platform, shown to the President of Switzerland and to Klaus Schwab." },
       price: {
         q: "How much does a corporate video cost?",
-        a: `The Local plan is ${LOCAL} a month for 1.5 minutes of finished video, enough for one 90-second company presentation. The Brand plan is ${BRAND} a month for 3 minutes, with scriptwriting and delivery in up to 4K. For a longer film or a series, ask for a quote. Prices are before tax.`,
+        a: `The Local plan is ${LOCAL} a month for 1.5 minutes of finished video, enough for one 90-second company presentation. The Brand plan is ${BRAND} a month for 3 minutes, with scriptwriting and delivery in up to 4K. For a longer film or a series, the Enterprise plan is built around your volume. Prices are before tax.`,
       },
       faq: [
         { q: "How long should a corporate video be?", a: "For a website or an event opener, 60 to 90 seconds is usually enough to say who you are, what you do and why it matters. Internal and training videos can run longer, and often work better as several short parts." },
@@ -182,7 +182,7 @@ export const videoTypesEn = {
       examples: { title: "Product videos we have made", text: "Electronics, cookware and repair services. Open any film to watch it with sound." },
       price: {
         q: "How much does a product video cost?",
-        a: `With the Local plan, ${LOCAL} a month covers 1.5 minutes of finished video: four 20-second product videos, with time left for a short teaser. The Brand plan is ${BRAND} a month for 3 minutes in up to 4K. If you have a large catalog, ask us for a quote. Prices are before tax.`,
+        a: `With the Local plan, ${LOCAL} a month covers 1.5 minutes of finished video: four 20-second product videos, with time left for a short teaser. The Brand plan is ${BRAND} a month for 3 minutes in up to 4K. For a large catalog, the Enterprise plan is built around your volume. Prices are before tax.`,
       },
       faq: [
         { q: "What do you need from me to make a product video?", a: "Clear photos from several angles, your logo, and any detail that must not change, such as a label, a color or a texture. If the product moves or has parts, a short phone video of it helps." },

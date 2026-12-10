@@ -5,9 +5,8 @@ export const en = {
     process: "Process",
     portfolio: "Portfolio",
     services: "Services",
-    pricing: "Get a Quote",
     contact: "Contact",
-    quoteCta: "Request a quote",
+    planCta: "Get your plan",
     contactCta: "Contact us",
     training: "Training",
     projects: "Customers",
@@ -51,7 +50,6 @@ export const en = {
     seoHeading:
       "Keplerbay - AI video production company: AI video ads, brand and product videos for businesses and creators in the US and worldwide",
     subtitle: "If you can imagine it, we can deliver it - AI video and media production for your brand.",
-    cta1: "Request a quote",
     cta2: "View Our Work",
     // The English home page's tiger hero (`en-hero-section.tsx`).
     // The tiger hero's copy on the English home page (`en-hero-section.tsx`).
@@ -107,7 +105,7 @@ export const en = {
       label: "Video length",
       unit: "{n} seconds",
       value: "{n} seconds - {price}",
-      hint: "$299 for up to 20 seconds, +$119 for every extra 10 seconds. Longer than 2 minutes? Ask us for a custom quote."
+      hint: "$299 for up to 20 seconds, +$119 for every extra 10 seconds. Longer than 2 minutes? Look at the Business plans."
     },
     customPrice: "Let's talk",
     customPer: "custom volume & terms",
@@ -1048,7 +1046,7 @@ export const en = {
       loading: "Loading…",
       invoices: {
         title: "Invoices",
-        hint: "Bill a custom quote. Stripe emails the invoice to the client, adds any tax from their billing address, and they pay it on Stripe's page.",
+        hint: "Bill an order agreed outside the price list. Stripe emails the invoice to the client, adds any tax from their billing address, and they pay it on Stripe's page.",
         none: "No invoices yet.",
         newInvoice: "New invoice",
         cancel: "Cancel",
@@ -1215,17 +1213,15 @@ export const en = {
     }
   },
   // `/investors` - the investor relations page (it replaced the contact page): why Keplerbay, who we want to hear from,
-  // what happens next, and the short "I'm interested" form (posted to `/api/contact` as an investor inquiry).
+  // what happens next, and the email to write to.
   contactPage: {
     metaTitle: "Contact Keplerbay | AI Video Production",
     metaDescription:
-      "Questions about a video, a plan or an order? Write to the Keplerbay team at hq@keplerbay.com or send a message from this page.",
+      "Questions about a video, a plan or an order? Write to the Keplerbay team at hq@keplerbay.com.",
     eyebrow: "Contact",
     title1: "Talk to",
     title2: "our team",
-    lead: "Questions about a video, a plan or an order you have placed? Send us a message or write to us, and a person from our team will answer.",
-    formTitle: "Send a message",
-    formSubject: "Contact page",
+    lead: "Questions about a video, a plan or an order you have placed? Write to us, and a person from our team will answer.",
     emailTitle: "Email us",
     emailNote: "For orders, billing, refunds and anything else. Please write from the email on your account if you have one.",
     linksTitle: "Quick answers",
@@ -1266,45 +1262,13 @@ export const en = {
     looking: ["Angel investors", "Venture funds", "Family offices", "Strategic partners in media, advertising and AI"],
     stepsTitle: "What happens next",
     steps: [
-      { title: "Tell us about you", text: "Send the short form below: who you are and what you are looking for." },
+      { title: "Tell us about you", text: "Write to us by email: who you are and what you are looking for." },
       { title: "A first conversation", text: "We reply personally and set up a call to share the story, the product and the plan." },
       { title: "The details", text: "If there is a fit, we share the deck and the numbers, under NDA where needed." },
     ],
-    form: {
-      title: "I'm interested",
-      subtitle: "Tell us a little about yourself. We read every message.",
-      name: "Full name",
-      email: "Email",
-      firm: "Fund or company (optional)",
-      type: "I am a",
-      types: {
-        angel: "Angel investor",
-        fund: "Venture fund",
-        family: "Family office",
-        strategic: "Strategic partner",
-        other: "Something else",
-      },
-      range: "Typical investment (optional)",
-      ranges: {
-        discuss: "Prefer to discuss",
-        under50: "Under $50k",
-        from50: "$50k - $250k",
-        from250: "$250k - $1M",
-        over1m: "Over $1M",
-      },
-      message: "Message",
-      messagePlaceholder: "What would you like to know about Keplerbay?",
-      submit: "Send message",
-      sending: "Sending...",
-      successTitle: "Thank you",
-      successText: "We have your message and will reply to you personally.",
-      another: "Send another message",
-      required: "Please fill out your name, a valid email and a message.",
-      error: "Something went wrong. Please try again, or write to us directly.",
-    },
     direct: {
-      title: "Prefer email?",
-      text: "Write to us directly and we will take it from there.",
+      title: "Write to us",
+      text: "Tell us a little about yourself. We read every message and reply personally.",
       cta: "Email us",
       subject: "Investor inquiry",
     },
@@ -1472,7 +1436,7 @@ export const en = {
       "A closer look at videos we produced for clients - software, products and construction, each with its own story.",
     explore: "Explore the case studies",
     categoriesLabel: "Categories",
-    cta: "Request a quote",
+    cta: "Get your plan",
     viewProject: "View case study",
     visitSite: "Visit website",
     viewAll: "View all case studies",
@@ -1661,7 +1625,7 @@ export const en = {
           eyebrow: "The next project",
           title: "Have a building that is not built yet?",
           lead: "We make the film before you pour the first slab.",
-          quote: "Request a quote",
+          plan: "Get your plan",
           contact: "Contact us"
         }
       },
@@ -1752,7 +1716,7 @@ export const en = {
           name: "Dimitar Vladikov",
           role: "Owner and general manager, OSMO Bulgaria"
         },
-        cta: { title: "Want us to present your product in a new, innovative way?", quote: "Request a quote", contact: "Contact us" }
+        cta: { title: "Want us to present your product in a new, innovative way?", plan: "Get your plan", contact: "Contact us" }
       },
       boleron: {
         hero: {
@@ -1846,7 +1810,7 @@ export const en = {
           eyebrow: "The next hero",
           title: "Want a brand hero for your business?",
           lead: "Tell us about your business — we will propose a character, a style and a plan for the first ads.",
-          quote: "Request a quote",
+          plan: "Get your plan",
           contact: "Contact us"
         }
       },
@@ -1898,7 +1862,7 @@ export const en = {
           points: ["Concepts discussed actively", "Ideas from both sides", "Quality with no equal on the market"]
         },
         placeholder: "Coming soon",
-        cta: { title: "Want your products in cinema style too?", quote: "Request a quote", contact: "Contact us" }
+        cta: { title: "Want your products in cinema style too?", plan: "Get your plan", contact: "Contact us" }
       },
       mindguard: {
         hero: {
@@ -1987,7 +1951,7 @@ export const en = {
         placeholder: "The film — coming soon",
         cta: {
           title: "Need corporate videos for strategic presentations and meetings with investors and key figures?",
-          contact: "Contact us"
+          plan: "Get your plan"
         }
       }
     },
@@ -2014,7 +1978,7 @@ export const en = {
       metaTitle: "{name} Case Study: {headline}",
       eyebrow: "Case study",
       ctaTitle: "Want a project like this for your brand?",
-      ctaQuote: "Request a quote",
+      ctaPlan: "Get your plan",
       ctaContact: "Contact us",
       client: "Client",
       mission: "The mission",
@@ -2120,16 +2084,16 @@ export const en = {
     pricingCta: "See pricing",
     workCta: "Explore videos",
     learnMore: "Learn more",
-    quoteCta: "Request a quote",
+    planCta: "Get your plan",
     metaTitle: "AI Video Services for Business | Keplerbay",
     metaDescription:
       "AI video production, brand mascots, AI images and automation - finished AI video ads for businesses in the US and worldwide, with no filming needed.",
     ctaHeading: "Ready to get started?",
     ctaSubtitle:
-      "Tell us your idea and we'll send a personalized quote for your video.",
+      "Pick your plan, send us your brief and our team makes the video. The prices are listed, so you know what you pay before you order.",
     modal: {
       close: "Close",
-      contactCta: "Get a quote",
+      contactCta: "Get your plan",
       goToPortfolio: "View portfolio",
     },
     items: [
@@ -2220,7 +2184,7 @@ export const en = {
             {
               id: "ai-video-pricing",
               title: "Pricing and scope",
-              text: "We work across industries and styles. Pricing is tailored to complexity and video length. After discussing your needs, we send a personalized quote.",
+              text: "We work across industries and styles. The prices are listed on our pricing page: one video on its own, or a monthly plan with a set amount of finished video.",
             },
           ],
           tabs: [
@@ -2292,8 +2256,8 @@ export const en = {
               items: [
                 {
                   id: "mascot-process-1",
-                  title: "Brief and quote",
-                  content: "Tell us the type and style you want. We send a personalized quote and start after approval.",
+                  title: "Brief",
+                  content: "Tell us the type and style you want, and we start once the brief is clear.",
                 },
                 {
                   id: "mascot-process-2",
@@ -2367,8 +2331,8 @@ export const en = {
                 },
                 {
                   id: "images-process-2",
-                  title: "Quote and kickoff",
-                  content: "We send a personalized quote and begin work after your confirmation.",
+                  title: "Kickoff",
+                  content: "We go over the brief with you and begin work after your confirmation.",
                 },
                 {
                   id: "images-process-3",
@@ -2432,8 +2396,8 @@ export const en = {
                 },
                 {
                   id: "auto-process-2",
-                  title: "Quote",
-                  content: "We send a personalized quote based on complexity and project volume.",
+                  title: "Scope",
+                  content: "We agree what is produced, how often and in what volume before any work starts.",
                 },
                 {
                   id: "auto-process-3",
@@ -2675,131 +2639,23 @@ export const en = {
       { id: "projects", value: "270+", label: "Realized Projects" },
     ],
   },
-  order: {
-    title1: "Get a",
-    title2: "Quote",
-    subtitle: "Fill out the form below to receive a personalized quote.",
-    stepNames: ["Idea", "Details", "Budget", "Summary"],
-    steps: {
-      idea: {
-        title: "Do you have an idea or plot for the video?",
-        yes: "Yes, I have an idea",
-        no: "No, let Keplerbay think of one",
-        placeholder: "Briefly describe your idea..."
-      },
-      details: {
-        title: "Video Details",
-        length: "Duration",
-        style: "Visual Style",
-        tone: "Tone & Voiceover",
-        styles: {
-          realistic: "Photorealistic AI",
-          animated: "3D / 2D Animated",
-          hybrid: "Hybrid (Real + AI)"
-        },
-        lengths: {
-          short: "Short (15-30s)",
-          medium: "Standard (60s)",
-          long: "Long (120s+)"
-        },
-        tones: {
-          dynamic: "Dynamic & Clean",
-          cinematic: "Epic & Cinematic"
-        }
-      },
-      budget: {
-        title: "Budget Range",
-        note: "* Affects 3D render qualities, revisions, and human hours."
-      },
-      summary: {
-        title: "Summary & Checkout",
-        contact: "Your Details",
-        name: "Full Name",
-        email: "Email Address",
-        company: "Company",
-        phone: "Phone Number",
-        terms: "I accept the terms and conditions"
-      }
-    },
-    buttons: {
-      back: "Back",
-      next: "Continue",
-      submit: "Submit Request"
-    }
-  },
   contact: {
-    title1: "Get In",
-    title2: "Touch",
-    subtitle: "Have a project in mind, or just want to explore what AI can do for your brand? Reach out to our team.",
     email: "Email",
     phone: "Phone",
-    address: "Address",
-    hours: "Hours",
-    hoursVal: "Mon-Fri, 9am - 6pm",
     // The legal seat of DT A I, as in the terms and the privacy policy.
     addressVal: "27-29 Nikolay Kopernik Street, floor 2, office 17, Sofia 1574, Bulgaria",
-    copyAddress: "Copy address",
-    formTitle: "Send a Message",
-    name: "Name",
-    emailLbl: "Email",
-    subject: "Subject",
-    subjectPh: "",
-    aboutOptions: {
-      order_video: "I want to order a video",
-      question: "I want to ask a question",
-      collaborate: "I want to collaborate",
-      partner: "I want to partner",
-      other: "Other",
-    },
-    foundUs: "How did you find us?",
-    foundUsPh: "",
-    foundUsOptions: {
-      google: "Google Search",
-      social: "Social media",
-      instagram: "Instagram",
-      tiktok: "TikTok",
-      youtube: "YouTube",
-      referral: "Recommendation / referral",
-      event: "Event / conference",
-      other: "Other",
-    },
-    phoneLbl: "Phone",
-    message: "Message",
-    messagePh: "Tell us about it...",
-    terms: {
-      prefix: "I agree to the",
-      link: "Terms and Conditions",
-      suffix: ".",
-    },
-    send: "Send",
-    sending: "Sending…",
-    sendSuccessTitle: "Message sent",
-    sendSuccessBody: "Thank you - we have received your message and will get back to you shortly.",
-    sendErrorTitle: "Something went wrong",
-    sendErrorBody: "We could not send your message. Please try again in a moment or email us directly."
   },
   quoteForm: {
-    title1: "Request a",
-    title2: "Quote",
-    /** Eyebrow above the wizard once a service is picked: "{service} · step 2 of 5". */
+    /** The form a client briefs a project with (`submit-project-dialog.tsx`). "step 2 of 4" above the steps. */
     stepOf: "step {current} of {total}",
-    serviceNames: {
-      video: "AI video",
-      images: "AI images",
-      mascot: "Brand mascot",
-      automation: "Automation",
-    },
     steps: {
-      service: "Service",
       script: "Script",
       goal: "Goal",
       video: "Video",
       details: "Details",
-      contact: "Contact",
     },
     back: "Back",
     next: "Next",
-    submit: "Send request",
     sending: "Sending…",
     script: {
       title: "Do you have a script ready?",
@@ -2873,136 +2729,6 @@ export const en = {
       notesLabel: "Anything else important we should know?",
       notesPh: "An upcoming event, partner requirements, past experience with video…",
     },
-    contactStep: {
-      title: "Contact details",
-      subtitle: "We'll send your quote to the email you provide.",
-      company: "Company",
-    },
-    images: {
-      specsTitle: "What images do you need?",
-      countLabel: "How many images?",
-      counts: {
-        few: "1-5",
-        some: "6-20",
-        many: "21-50",
-        bulk: "50+",
-      },
-      resolutionLabel: "Resolution",
-      resolutions: {
-        "1080p": "1080p",
-        "2k": "2K",
-        "4k": "4K",
-      },
-      ratioLabel: "Aspect ratio",
-      ratioHint: "Pick every format you need.",
-      ratios: {
-        "16:9": { label: "16:9", hint: "Landscape - web, banners, TV" },
-        "9:16": { label: "9:16", hint: "Portrait - Stories, Reels, TikTok" },
-        "4:5": { label: "4:5", hint: "Feed posts" },
-        "1:1": { label: "1:1", hint: "Square - profile, catalogue" },
-        "3:2": { label: "3:2", hint: "Photo - print, hero images" },
-        other: { label: "Other / mixed", hint: "Tell us in the brief" },
-      },
-      briefTitle: "Describe the images",
-      briefLabel: "What should the images show?",
-      briefPh: "Products, scenes, mood, colours, text on the image, what they are for…",
-      uploadLabel: "Products for the images / example images",
-      uploadHint: "Photos of the product, your logo, or examples of the look you want.",
-      linksLabel: "Links to examples (optional)",
-      linksPh: "Instagram post, website, Pinterest board…",
-      timingTitle: "Usage & timing",
-      usageLabel: "Where will the images be used?",
-      usages: {
-        website: "Website",
-        social: "Social media",
-        ads: "Paid ads",
-        shop: "Online shop / marketplace",
-        print: "Print",
-      },
-      deadlineLabel: "When do you need the images?",
-    },
-    mascot: {
-      styleTitle: "What kind of mascot?",
-      typeLabel: "Type",
-      types: {
-        "2d": { label: "2D", hint: "Illustrated, flat or shaded" },
-        "3d": { label: "3D", hint: "Rendered character with depth" },
-        unsure: { label: "Not sure yet", hint: "We'll recommend" },
-      },
-      styleLabel: "Style",
-      styles: {
-        cartoon: "Cartoon / playful",
-        realistic: "Realistic",
-        minimal: "Minimal / geometric",
-        open: "Open - surprise me",
-      },
-      usageLabel: "Where will the mascot live?",
-      usages: {
-        video: "Videos & ads",
-        social: "Social media",
-        website: "Website & app",
-        merch: "Print & merchandise",
-      },
-      briefTitle: "Tell us about the character",
-      briefLabel: "Who is the mascot and what is it like?",
-      briefPh: "Your brand, audience, the character's personality, a name if you have one…",
-      uploadLabel: "Brand assets & references",
-      uploadHint: "Logo, brand colours, sketches or examples of mascots you like.",
-      linksLabel: "Links to references (optional)",
-      linksPh: "Website, Instagram, a mascot you like…",
-      timingTitle: "Deliverables & timing",
-      deliverablesLabel: "What do you need at the end?",
-      deliverables: {
-        poses: "Set of poses",
-        expressions: "Facial expressions",
-        animation: "Animated versions",
-        stickers: "Stickers / emoji",
-        model: "3D model file",
-      },
-      deadlineLabel: "When do you need the mascot?",
-    },
-    automation: {
-      scopeTitle: "What should we automate?",
-      tasksLabel: "What do you want to produce automatically?",
-      tasks: {
-        productVideos: "Product videos",
-        socialPosts: "Social media posts",
-        adVariations: "Ad variations",
-        imageVariations: "Image variations & backgrounds",
-        personalized: "Personalized videos",
-        other: "Something else",
-      },
-      volumeLabel: "Volume per month",
-      volumes: {
-        small: "up to 10",
-        medium: "10-50",
-        large: "50-200",
-        xl: "200+",
-      },
-      briefTitle: "Describe the pipeline",
-      inputsLabel: "What do you already have?",
-      inputs: {
-        feed: "Product feed / catalogue",
-        images: "Product images",
-        texts: "Texts & scripts",
-        brandKit: "Brand kit",
-        none: "Nothing yet",
-      },
-      briefLabel: "How should it work?",
-      briefPh: "What goes in, what comes out, how often, where it gets published…",
-      uploadLabel: "Examples & materials",
-      uploadHint: "A sample of the input (feed, images) or of the result you expect.",
-      linksLabel: "Links to examples (optional)",
-      linksPh: "Your shop, a competitor's feed, an example video…",
-      timingTitle: "Destinations & timing",
-      platformsLabel: "Where will the output be published?",
-      deadlineLabel: "When would you like to start?",
-    },
-    timing: {
-      noDeadline: "No hard deadline",
-      notesLabel: "Anything else important we should know?",
-      notesPh: "Budget range, an upcoming launch, requirements from a partner…",
-    },
     upload: {
       drop: "Drop a file here or",
       browse: "browse",
@@ -3012,11 +2738,6 @@ export const en = {
       errorType: "This file type is not supported.",
       errorCount: "You can attach up to 5 files.",
     },
-    successTitle: "We received your request!",
-    successBody:
-      "We'll review the details and send you a personalized quote as soon as possible.",
-    successAgain: "New request",
-    successCta: "Explore our other services",
   },
   footer: {
     desc: "At Keplerbay, we handle end-to-end video production using the latest AI technologies.",
@@ -3098,15 +2819,8 @@ export const en = {
     viewAll: "View all programs",
     comingSoon: "Coming soon",
     modalInquiryTitle: "Interested in this program?",
-    modalInquirySubtitle: "Leave your details and we'll get back to you shortly.",
+    modalInquirySubtitle: "Write to us what you want to learn and we'll get back to you shortly.",
     inquirySubjectPrefix: "Training inquiry:",
-    inquiryFormStatePrefix: "Form: Training (page) - ",
-    inquiryForm: {
-      targetLabel: "What do you want to learn?",
-      targetPlaceholder: "e.g. prompt workflows, editing, producing short ads…",
-      whyLabel: "Why do you want to learn it?",
-      whyPlaceholder: "What are you trying to achieve / ship?",
-    },
     cards: {
       individual: {
         title: "Individual lessons",
@@ -3181,7 +2895,7 @@ export const en = {
           "Workshops for groups: design ideas, generate scene images and clips, edit together, and keep style consistent.",
         suitableFor:
           "For teams learning how to create AI videos together - from shaping an idea to a finished edit, with shared steps everyone can repeat.",
-        cta: "Request a proposal",
+        cta: "Contact us",
         image: "/trainings/corporate_banner.jpeg",
         modalIntro:
           "Hands-on workshops for your group: design and iterate on concepts, generate scene images and video clips, edit them into one piece, and keep look, characters, and pacing consistent.",

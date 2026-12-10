@@ -28,6 +28,7 @@ import {
   aboutPath,
   careersPath,
   contactProcessPath,
+  planPath,
   homePath,
   investorsPath,
   myProjectsPath,
@@ -238,9 +239,9 @@ export function MobileNav() {
                     <MobileMenuAccount onNavigate={() => setIsOpen(false)} />
                   </div>
                 ) : (
-                  /* The site's main CTA, to the services page like the desktop header's. */
-                  <ButtonWithIcon href={servicesHref} onClick={() => setIsOpen(false)} surface="auto" className="h-14 w-full text-base">
-                    {t.header.quoteCta}
+                  /* The site's main CTA, to the price list like the desktop header's. */
+                  <ButtonWithIcon href={planPath(language)} onClick={() => setIsOpen(false)} surface="auto" className="h-14 w-full text-base">
+                    {t.header.planCta}
                   </ButtonWithIcon>
                 )}
               </div>

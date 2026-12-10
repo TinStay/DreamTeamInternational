@@ -26,6 +26,11 @@ export function pricingPath(language: Language) {
   return `/${language}/pricing`;
 }
 
+/** Where every "Get your plan" button goes: the price list, opened on the business plans. */
+export function planPath(language: Language) {
+  return `${pricingPath(language)}?for=business`;
+}
+
 /** Localized services hub path. */
 export function servicesPath(language: Language) {
   return `/${language}/services`;

@@ -25,6 +25,7 @@ import {
   aboutPath,
   careersPath,
   contactProcessPath,
+  planPath,
   investorsPath,
   homePath,
   portfolioPath,
@@ -261,10 +262,10 @@ export function SiteHeader() {
       <EmailCopyButton />
       <PhoneCopyButton />
       {/* The site's main CTA - the projects' arrow-disc pill at the slim header size, hugging the bar's right end
-          (the bar's end padding equals its vertical one) under a faint brand-gradient glow - opens the services
-          page (its cards carry the quote pills). */}
-      <ButtonWithIcon href={servicesPath(language)} surface="auto" size="sm" glow className="h-10 shrink-0">
-        {t.header.quoteCta}
+          (the bar's end padding equals its vertical one) under a faint brand-gradient glow - opens the price
+          list. */}
+      <ButtonWithIcon href={planPath(language)} surface="auto" size="sm" glow className="h-10 shrink-0">
+        {t.header.planCta}
       </ButtonWithIcon>
     </>
   );
@@ -338,7 +339,7 @@ export function SiteHeader() {
               </Link>
               <NavDropdown label={t.header.services} href={servicesPath(language)} items={serviceItems} />
               <NavDropdown label={t.header.training} href={trainingPath(language)} items={trainingItems} />
-              {/* The contact page (the form, the details, the wizard) - as the dock and the sheet link it. */}
+              {/* The contact page (the email and the company details) - as the dock and the sheet link it. */}
               <Link href={contactProcessPath(language)} className={NAV_LINK}>
                 {t.header.contact}
               </Link>

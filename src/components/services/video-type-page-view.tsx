@@ -6,14 +6,14 @@ import Link from "next/link";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { ACCOUNT_CARD, AccountShell } from "@/components/account-shell";
 import { Lightbox, Tile, useCentreTile } from "@/components/portfolio/portfolio-grid";
-import { QuoteFormSection } from "@/components/quote-form/quote-form-section";
+import { GetPlanBand } from "@/components/get-plan-band";
 import { VideoTypeCards } from "@/components/services/video-type-cards";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { AmbientFilm } from "@/components/ui/ambient-film";
 import { bunnyThumbnailUrl } from "@/lib/bunny-stream";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PROJECTS } from "@/lib/projects";
-import { portfolioPath, pricingPath, projectPath } from "@/lib/routes";
+import { planPath, portfolioPath, projectPath } from "@/lib/routes";
 import { VIDEO_TYPES, tileOf, type VideoTypeFilm, type VideoTypeKey } from "@/lib/services/video-types";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  * The page of one kind of video (`/services/ai-video/<slug>`). Top to bottom: the hero (the kind's film in a big rounded
  * frame, a dark blend under the copy, the h1, one line, the two buttons, three numbers) · the films · what it is used for
  * (a sticky heading beside the uses on hairlines) · case studies, where there is an international one · how it works · questions, the price first · the other
- * kinds · the quote form on the video flow. What differs between the pages is data: `lib/services/video-types.ts` (films,
+ * kinds · the closing band to the plans. What differs between the pages is data: `lib/services/video-types.ts` (films,
  * cases) and `content/video-types/en.ts` (words).
  */
 
@@ -62,11 +62,11 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
           </h1>
           <p className="mt-5 max-w-[50ch] text-[clamp(16px,1.2vw,20px)] leading-relaxed text-white/85">{lead}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="#quote" className={BUTTON}>
-              {t.services.quoteCta}
+            <Link href={planPath(language)} className={BUTTON}>
+              {t.services.planCta}
             </Link>
-            <Link href={`${pricingPath(language)}?for=business`} className={BUTTON_OUTLINE}>
-              {shared.seePricing}
+            <Link href={`${portfolioPath(language)}?category=${kind}`} className={BUTTON_OUTLINE}>
+              {t.services.workCta}
             </Link>
           </div>
           <dl className="mt-9 grid grid-cols-3 gap-4 border-t border-white/20 pt-6 sm:gap-8">
@@ -165,7 +165,7 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
           <h2 id="faq-title" className={H2}>
             {shared.faqTitle}
           </h2>
-          <Link href={`${pricingPath(language)}?for=business`} className={cn(TEXT_LINK, "mt-6")}>
+          <Link href={planPath(language)} className={cn(TEXT_LINK, "mt-6")}>
             {shared.seePricing}
             <IconArrowRight className={ARROW} aria-hidden />
           </Link>
@@ -191,7 +191,7 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
 
       <VideoTypeCards title={shared.related} except={kind} className={SECTION} />
 
-      <QuoteFormSection initialService="video" className="mt-12 lg:mt-16" />
+      <GetPlanBand className={SECTION} />
     </AccountShell>
   );
 }

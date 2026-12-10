@@ -56,7 +56,7 @@ export function PrivacyEnglishContent() {
       <ul>
         <li>
           <strong>Identifiers and contact details:</strong>{" "}your name, email address and phone number, your account ID, and
-          your IP address. These come from you (when you sign up, contact us or send a quote request), from Google or
+          your IP address. These come from you (when you sign up, order or contact us), from Google or
           Microsoft if you use them to sign in (they share your name and email), and automatically from your browser.
         </li>
         <li>
@@ -187,7 +187,7 @@ export function PrivacyEnglishContent() {
           is deleted.
         </li>
         <li>
-          <strong>Inquiries sent by form or email:</strong>{" "}for as long as we need them to answer you and follow up.
+          <strong>Inquiries sent by email:</strong>{" "}for as long as we need them to answer you and follow up.
         </li>
         <li>
           <strong>Cookies:</strong>{" "}for the durations listed in section 6.
@@ -281,8 +281,8 @@ export function PrivacyEnglishContent() {
 
       <h2>8. Deleting your account</h2>
       <p>
-        To delete your account, contact our support team at <Mail subject="Account deletion request" /> or through the
-        contact form, from the email address on your account. Support will take care of it:
+        To delete your account, contact our support team at <Mail subject="Account deletion request" />,
+        from the email address on your account. Support will take care of it:
       </p>
       <ul>
         <li>Any active subscription is cancelled first, so you are not charged again.</li>
