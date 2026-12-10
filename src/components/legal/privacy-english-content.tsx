@@ -19,7 +19,7 @@ export function PrivacyEnglishContent() {
       <p className="not-prose text-[0.9375rem] leading-relaxed text-muted-foreground">
         This Privacy Policy explains how DT A I, trading as Keplerbay (&ldquo;Keplerbay&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses,
         shares and protects personal information when you visit{" "}
-        <a href="https://keplerbay.com" className="text-primary underline-offset-4 hover:underline">
+        <a href="https://www.keplerbay.com" className="text-primary underline-offset-4 hover:underline">
           https://keplerbay.com
         </a>{" "}
         or use our AI video service, including your account, video packs and subscriptions, and your projects (together, the

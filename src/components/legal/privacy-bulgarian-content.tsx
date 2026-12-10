@@ -3,7 +3,7 @@ export function PrivacyBulgarianContent() {
     <>
       <p className="not-prose text-[0.9375rem] leading-relaxed text-muted-foreground">
         Ние от &ldquo;ДТ А И&rdquo; (търговска марка Keplerbay), достъпни на{" "}
-        <a href="https://keplerbay.com" className="text-primary underline-offset-4 hover:underline">
+        <a href="https://www.keplerbay.com" className="text-primary underline-offset-4 hover:underline">
           https://keplerbay.com
         </a>
         , уважаваме вашата поверителност и сме ангажирани с опазването на личните ви данни. Настоящата
