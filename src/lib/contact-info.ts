@@ -21,19 +21,3 @@ export const EMAIL_PRIMARY = {
 export function emailHref(subject?: string) {
   return subject ? `${EMAIL_PRIMARY.href}?subject=${encodeURIComponent(subject)}` : EMAIL_PRIMARY.href;
 }
-
-/**
- * Keplerbay's Google Business listing ("Keplerbay - AI видео реклами и услуги", Sofia). The rating and the
- * review count are the listing's own numbers, read off the place page on 16-09-2026 - there is no key-less way to
- * fetch them live, so update them by hand now and then (TODO(content)).
- */
-export const GOOGLE_REVIEWS = {
-  placeId: "ChIJPZDwRKqFqkARRkiVSyO7lN0",
-  mapUrl: "https://maps.app.goo.gl/FcAFymZsKXR6VVwp9",
-  reviewsUrl: "https://search.google.com/local/reviews?placeid=ChIJPZDwRKqFqkARRkiVSyO7lN0",
-  rating: 4.9,
-  count: 13,
-} as const;
-
-/** Keplerbay on Clutch - the id the official widget (`review-badges.tsx`) is keyed by. */
-export const CLUTCH = { companyId: "2617358" } as const;

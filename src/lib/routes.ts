@@ -1,4 +1,5 @@
 import type { Language } from "@/lib/i18n/language-context";
+import { VIDEO_TYPES, VIDEO_TYPE_SERVICE, type VideoTypeKey } from "@/lib/services/video-types";
 
 /** Localized home path, matching locale segment routing. */
 export function homePath(language: Language) {
@@ -33,6 +34,11 @@ export function servicesPath(language: Language) {
 /** Localized path for a single service page. */
 export function servicePath(language: Language, slug: string) {
   return `/${language}/services/${slug}`;
+}
+
+/** Localized path for the page of one kind of video (`/services/ai-video/ai-commercials`). */
+export function videoTypePath(language: Language, key: VideoTypeKey) {
+  return `${servicePath(language, VIDEO_TYPE_SERVICE)}/${VIDEO_TYPES[key].slug}`;
 }
 
 /** Localized portfolio page path. */

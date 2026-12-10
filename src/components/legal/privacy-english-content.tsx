@@ -143,6 +143,10 @@ export function PrivacyEnglishContent() {
             <li>The AI production tools we use to make your video.</li>
             <li>Google and Microsoft: only if you choose them to sign in.</li>
             <li>PostHog: analytics, EU servers, only with your consent.</li>
+            <li>
+              Google Analytics: visit statistics, only with your consent. Google may process this data on servers in the United
+              States.
+            </li>
           </ul>
         </li>
         <li>
@@ -200,8 +204,10 @@ export function PrivacyEnglishContent() {
       </p>
       <ul>
         <li>
-          <strong>Analytics (PostHog, EU servers):</strong>{" "}how the site is used, including pages visited, clicks and session
-          recordings, so we can improve it. Cookie <code>ph_*</code>, 1 year.
+          <strong>Analytics (Google Analytics; PostHog, EU servers):</strong>{" "}how the site is used, including pages visited,
+          where visitors come from, clicks and session recordings, so we can improve it. Cookies <code>_ga</code> and{" "}
+          <code>_ga_*</code> (Google Analytics, 2 years) and <code>ph_*</code> (PostHog, 1 year). Without your consent to
+          marketing, or with a Global Privacy Control signal, Google Analytics runs with its advertising features off.
         </li>
         <li>
           <strong>Marketing (Google Ads, OpenAI):</strong>{" "}whether our ads lead to inquiries, and audiences for remarketing.
@@ -213,8 +219,7 @@ export function PrivacyEnglishContent() {
         </li>
       </ul>
       <p>
-        We also use Vercel Analytics, which counts visits without cookies or personal identifiers. The Clutch review badge
-        loads from clutch.co.
+        We also use Vercel Analytics, which counts visits without cookies or personal identifiers.
       </p>
       <p>
         <strong>Global Privacy Control (GPC).</strong>{" "}If your browser sends the GPC signal, we treat it as a request to opt

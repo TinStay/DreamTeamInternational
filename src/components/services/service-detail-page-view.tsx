@@ -9,6 +9,8 @@ import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { FeatureShowcase } from "@/components/ui/feature-showcase";
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
 import { QuoteFormSection } from "@/components/quote-form/quote-form-section";
+import { VideoTypeCards } from "@/components/services/video-type-cards";
+import { VIDEO_TYPE_SERVICE } from "@/lib/services/video-types";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { getServiceIconBySlug, getServiceKey } from "@/lib/services/constants";
 
@@ -58,6 +60,13 @@ export function ServiceDetailPageView({ slug }: { slug: string }) {
           />
         </div>
       </div>
+
+      {/* The kinds of video, each with its own page (the AI video service only). */}
+      {slug === VIDEO_TYPE_SERVICE ? (
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 text-white lg:pb-20 xl:max-w-[86rem]">
+          <VideoTypeCards title={t.videoTypes.shared.kindsTitle} text={t.videoTypes.shared.kindsText} />
+        </div>
+      ) : null}
 
       {/* The quote wizard, opened straight on this service's flow (its cards step is one "back" away). */}
       <div className="relative z-10 w-full pb-16 lg:pb-20">

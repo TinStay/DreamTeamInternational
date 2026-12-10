@@ -94,12 +94,8 @@ export type Project = {
   published?: string;
 };
 
-const yt = (id: string, views: number | null = null): ProjectPlatform => ({
-  key: "youtube",
-  url: `https://www.youtube.com/watch?v=${id}`,
-  views,
-});
-
+// No `videoId` and no `platforms` on purpose: the clients' films are on DreamTeam's YouTube channel - a separate business
+// this site must not point at - so every film plays from Bunny Stream. Fill them in from Keplerbay's own channel.
 // TODO(content): `since` and every `views` are placeholders (null) until the
 // real partnership dates / campaign numbers are confirmed with the clients.
 export const PROJECTS: Project[] = [
@@ -108,12 +104,12 @@ export const PROJECTS: Project[] = [
     category: "software",
     style: "semi-realistic",
     partnerId: "boleron",
-    videoId: "I6EmmL9u678", // "Boleron Гражданска Отговорност (Хоризонтално)"
+    videoId: null,
     // The /projects card plays the 4K "Гражданска Отговорност 3" (the story's YouTube-section film).
     clip: bunny("aeb0681d-6e2f-4aff-bfc7-463e87c443f4"),
     orientation: "wide",
     since: null,
-    platforms: [yt("I6EmmL9u678")],
+    platforms: [],
     // Story: everything on Bunny Stream - the TV spot, the three vertical cuts in the social phones, the film
     // beside the character section and the one in the YouTube section (the client's picks: the same clips as
     // two of the ads), and the eight product ads (all 16:9) keyed by product, in `AD_KEYS` order on the page.
@@ -143,12 +139,12 @@ export const PROJECTS: Project[] = [
     category: "construction",
     style: "realistic",
     partnerId: "emblema",
-    videoId: "8dw7O71wawY", // "Aria Emblema 1"
+    videoId: null,
     // The /projects card plays "Eria Video 1 - Movie Style" (the story's first film).
     clip: bunny("28f54810-3c7b-4beb-9a0a-f6f0926323d5"),
     orientation: "wide",
     since: null,
-    platforms: [yt("8dw7O71wawY")],
+    platforms: [],
     accent: ["#b45309", "#f59e0b"],
     glow: "#C08F55",
     // The films on Bunny Stream, in the order of `stories.emblema.films.items`: "Eria Video 1 - Movie Style"
@@ -197,7 +193,7 @@ export const PROJECTS: Project[] = [
     category: "products",
     style: "realistic",
     partnerId: "plasico",
-    videoId: "dvqlJZPQynw", // "Plasico 1"
+    videoId: null,
     // The /projects card and the home showcase frame play the "Back to Work 4K" ad from Bunny Stream.
     clip: bunny("481d2093-0dc0-44db-bda4-4d562c20d8fe"),
     showcaseClip: bunny("481d2093-0dc0-44db-bda4-4d562c20d8fe"),
@@ -214,7 +210,7 @@ export const PROJECTS: Project[] = [
     },
     orientation: "wide",
     since: null,
-    platforms: [yt("dvqlJZPQynw")],
+    platforms: [],
     accent: ["#16a34a", "#a3e635"],
     glow: "#1FA22A",
   },
@@ -223,12 +219,12 @@ export const PROJECTS: Project[] = [
     category: "products",
     style: "realistic",
     partnerId: "osmo",
-    videoId: "Ufr8ZBXw9hk", // "OSMO 1" (9:16)
+    videoId: null,
     // The /projects card plays the decking-oil film (4:5 - the card crops it to its frame).
     clip: bunny("77afdafa-a4c2-48fa-8e08-ef9a8ef6b269"),
     orientation: "tall",
     since: null,
-    platforms: [yt("Ufr8ZBXw9hk")],
+    platforms: [],
     // Story: the four product films on Bunny Stream (4:5, 9:16, 4:5, 4:5 - their real frames), in the order of
     // `stories.osmo.products`.
     story: {

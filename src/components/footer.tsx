@@ -7,7 +7,8 @@ import { openConsentSettings } from "@/lib/consent";
 import { EMAIL_PRIMARY } from "@/lib/contact-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { BrandWordmark } from "@/components/ui/brand-wordmark";
-import { aboutPath, careersPath, contactProcessPath, homePath, investorsPath, portfolioPath, pricingPath, privacyPath, projectsPath, refundsPath, termsPath } from "@/lib/routes";
+import { aboutPath, careersPath, contactProcessPath, homePath, investorsPath, portfolioPath, pricingPath, privacyPath, projectsPath, refundsPath, termsPath, videoTypePath } from "@/lib/routes";
+import { isVideoTypeKey } from "@/lib/services/video-types";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +71,7 @@ export function Footer() {
               {f.orderVideo}
             </Link>
             {STYLES.map((key) => (
-              <Link key={key} href={`${pricing}?for=business`} className={linkClass}>
+              <Link key={key} href={isVideoTypeKey(key) ? videoTypePath(language, key) : `${pricing}?for=business`} className={linkClass}>
                 {styles[key].title}
               </Link>
             ))}

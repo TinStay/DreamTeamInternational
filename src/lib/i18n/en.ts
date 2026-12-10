@@ -1,3 +1,5 @@
+import { videoTypesEn } from "@/content/video-types/en";
+
 export const en = {
   header: {
     process: "Process",
@@ -1187,6 +1189,8 @@ export const en = {
     saveError: "We couldn't save. Are you signed in as a team member? Please try again.",
     popupDescription: "The client's information, brief and files, and the controls to update this project."
   },
+  // The pages for one kind of video each (`/services/ai-video/<slug>`).
+  videoTypes: videoTypesEn,
   packages: {
     eyebrow: "What we make",
     title1: "Find the package that",
@@ -2595,7 +2599,7 @@ export const en = {
           {
             id: "training",
             q: "Do you teach AI video production?",
-            a: "Yes. We offer training in AI video production - individual lessons, a community on Skool and workshops for teams - so you can learn to make your own videos. Find the details on our Training page.",
+            a: "Yes. We offer training in AI video production - individual lessons and workshops for teams - so you can learn to make your own videos. Find the details on our Training page.",
           },
           {
             id: "mascot",
@@ -3033,7 +3037,6 @@ export const en = {
     // The small line beside the copyright: who the seller is. The full address is in the terms and the privacy policy.
     legalLine: "Keplerbay is a trading name of DT A I, Sofia, Bulgaria.",
     reviews: "Reviews",
-    googleReviews: "reviews on Google",
     copy: "Keplerbay. All rights reserved.",
     made: "Made with ♥ and AI."
   },
@@ -3060,7 +3063,7 @@ export const en = {
     settings: "Settings",
     close: "Close",
     embeds:
-      "Videos play from Bunny Stream and YouTube (privacy-enhanced mode: YouTube sets its cookies only when you press play). The Clutch review badge loads from clutch.co.",
+      "Videos play from Bunny Stream and YouTube (privacy-enhanced mode: YouTube sets its cookies only when you press play).",
     categories: {
       necessary: {
         name: "Necessary",
@@ -3070,8 +3073,8 @@ export const en = {
       },
       analytics: {
         name: "Analytics",
-        desc: "PostHog, on servers in the EU: how the site is used - pages, clicks and session recordings - so we can improve it.",
-        cookies: "ph_* (1 year)",
+        desc: "Google Analytics: visits, pages and where visitors come from. PostHog, on servers in the EU: clicks and session recordings. Both help us improve the site.",
+        cookies: "_ga, _ga_* (2 years) · ph_* (1 year)",
       },
       marketing: {
         name: "Marketing",
@@ -3205,7 +3208,7 @@ export const en = {
         ],
       },
     },
-    skoolUrl: "https://www.skool.com/dream-team-ai-video-2879/about",
+    skoolUrl: "",
   },
   mobileNav: {
     home: "Home",

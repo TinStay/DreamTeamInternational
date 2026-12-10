@@ -4,6 +4,7 @@ import { youtubeThumbnailUrl } from "@/lib/portfolio-highlights";
 import { PROJECTS } from "@/lib/projects";
 import { SITE_URL } from "@/lib/seo";
 import { SERVICE_SLUGS } from "@/lib/services/constants";
+import { VIDEO_TYPES, VIDEO_TYPE_KEYS, VIDEO_TYPE_SERVICE } from "@/lib/services/video-types";
 
 /*
  * Every indexable page in both locales, each with its hreflang set
@@ -19,6 +20,7 @@ const PATHS: readonly string[] = [
   "",
   "/services",
   ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
+  ...VIDEO_TYPE_KEYS.map((key) => `/services/${VIDEO_TYPE_SERVICE}/${VIDEO_TYPES[key].slug}`),
   "/projects",
   ...PROJECTS.map((project) => `/projects/${project.id}`),
   "/portfolio",

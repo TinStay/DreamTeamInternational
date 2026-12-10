@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { homePath } from "@/lib/routes";
 import { absoluteUrl, breadcrumbList, jsonLd } from "@/lib/seo";
 import { getServiceIconBySlug } from "@/lib/services/constants";
+import { videoTypeBySlug } from "@/lib/services/video-types";
 import { isProjectKey } from "@/lib/projects";
 import {
   Breadcrumb,
@@ -69,6 +70,9 @@ function segmentToLabel(
     default: {
       // Project slug -> client name (e.g. "boleron" -> "Boleron").
       if (isProjectKey(segment)) return t.projects.items[segment].name;
+      // A kind of video (e.g. "ai-commercials" -> "AI Commercials & TV Ads").
+      const kind = videoTypeBySlug(segment);
+      if (kind) return t.videoTypes.pages[kind].name;
       // Service slug -> service title (e.g. "ai-video" -> "AI Видео Продукция").
       const icon = getServiceIconBySlug(segment);
       const service = icon

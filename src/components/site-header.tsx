@@ -34,7 +34,9 @@ import {
   servicePath,
   servicesPath,
   trainingPath,
+  videoTypePath,
 } from "@/lib/routes";
+import { isVideoTypeKey } from "@/lib/services/video-types";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -230,7 +232,8 @@ export function SiteHeader() {
   const categoryItems = PORTFOLIO_KEYS.map((key) => ({
     label: categoryNames[key].title,
     hint: categoryNames[key].line,
-    href: portfolioCategory(key),
+    // The kinds with their own page open it; the others open the portfolio on their filter.
+    href: isVideoTypeKey(key) ? videoTypePath(language, key) : portfolioCategory(key),
   }));
   const megaGroups: MegaNavGroup[] = [
     { label: t.header.nav.explore, href: homeHref, items: [], collapse: 6 },

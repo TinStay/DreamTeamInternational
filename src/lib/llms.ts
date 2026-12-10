@@ -1,7 +1,7 @@
 import { LEGAL_ENTITY } from "@/lib/brand";
 import { formatDateDisplay } from "@/lib/dates";
 import { getDictionary, type Language } from "@/lib/i18n/config";
-import { EMAIL_PRIMARY, GOOGLE_REVIEWS, PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact-info";
+import { EMAIL_PRIMARY, PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact-info";
 import { ANNUAL_PAID_MONTHS, ANNUAL_PERCENT, AUDIENCES, ONE_TIME, formatPrice } from "@/lib/pricing";
 import { planFacts, priceHighlights, type PlanFacts } from "@/lib/pricing-summary";
 import { PROJECTS } from "@/lib/projects";
@@ -15,8 +15,9 @@ import {
   projectPath,
   projectsPath,
   servicePath,
-  servicesPath,
+  servicesPath, videoTypePath,
 } from "@/lib/routes";
+import { VIDEO_TYPE_KEYS } from "@/lib/services/video-types";
 import { absoluteUrl } from "@/lib/seo";
 import { getServiceSlug } from "@/lib/services/constants";
 import { SOCIAL_LINKS } from "@/lib/social-links";
@@ -146,8 +147,6 @@ function section(lang: Language, full: boolean) {
   for (const item of t.plans.everyPlan.items) lines.push(`- ${item}`);
   lines.push(`- ${f.rights}`);
   lines.push(`- ${f.legal}`);
-  lines.push(`- Google: ${GOOGLE_REVIEWS.rating}/5 (${GOOGLE_REVIEWS.count} ${t.footer.googleReviews}) - ${GOOGLE_REVIEWS.reviewsUrl}`);
-  lines.push(`- ${t.footer.reviews}: Clutch, Google`);
   lines.push("");
 
   lines.push(`## ${h.pricing}`, "", ...pricing(lang, full));
@@ -196,6 +195,7 @@ function section(lang: Language, full: boolean) {
   lines.push(`- ${t.legal.home}: ${absoluteUrl(homePath(lang))}`);
   lines.push(`- ${t.header.pricingPage}: ${absoluteUrl(pricingPath(lang))}`);
   lines.push(`- ${t.header.services}: ${absoluteUrl(servicesPath(lang))}`);
+  for (const key of VIDEO_TYPE_KEYS) lines.push(`- ${t.videoTypes.pages[key].name}: ${absoluteUrl(videoTypePath(lang, key))}`);
   lines.push(`- ${t.header.projects}: ${absoluteUrl(projectsPath(lang))}`);
   lines.push(`- ${t.header.portfolio}: ${absoluteUrl(portfolioPath(lang))}`);
   lines.push(`- ${t.header.about}: ${absoluteUrl(aboutPath(lang))}`);

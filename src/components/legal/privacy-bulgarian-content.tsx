@@ -42,9 +42,10 @@ export function PrivacyBulgarianContent() {
       </p>
       <ul>
         <li>
-          <strong>Аналитични (PostHog, сървъри в ЕС):</strong> Как се ползва сайтът &mdash; посетени
-          страници, кликове и записи на сесии &mdash; за да го подобряваме. Бисквитка{" "}
-          <code>ph_*</code>, 1 година.
+          <strong>Аналитични (Google Analytics; PostHog, сървъри в ЕС):</strong> Как се ползва сайтът
+          &mdash; посетени страници, откъде идват посетителите, кликове и записи на сесии &mdash; за да го
+          подобряваме. Бисквитки <code>_ga</code> и <code>_ga_*</code> (Google Analytics, 2 години) и{" "}
+          <code>ph_*</code> (PostHog, 1 година). Google може да обработва тези данни и на сървъри в САЩ.
         </li>
         <li>
           <strong>Маркетингови (Google Ads, OpenAI):</strong> Дали рекламите ни водят до запитвания, и
@@ -58,8 +59,7 @@ export function PrivacyBulgarianContent() {
         </li>
       </ul>
       <p>
-        Използваме и Vercel Analytics, който брои посещенията без бисквитки и без лични идентификатори, и
-        значката с отзиви на Clutch, която се зарежда от clutch.co.
+        Използваме и Vercel Analytics, който брои посещенията без бисквитки и без лични идентификатори.
       </p>
 
       <h2>3. Цели на обработването</h2>

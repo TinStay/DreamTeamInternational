@@ -9,7 +9,6 @@ import { ContactInquiryForm } from "@/components/contact-inquiry-form";
 import { JourneyItem } from "@/components/ui/scroll-journey";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import { SocialIcon } from "@/components/social-icon";
-import { ClutchBadge, GoogleReviewsBadge } from "@/components/review-badges";
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
 import { GradientMailIcon, GradientMapPinIcon, GradientPhoneIcon } from "@/components/ui/gradient-icons";
 
@@ -65,13 +64,10 @@ const contactIconClass =
 
 export function ContactSection({
   className,
-  reviews = true,
   quoteCta = false,
   align = "center",
 }: {
   className?: string;
-  /** The Google rating + the Clutch widget in a row under the social icons (the contact page). */
-  reviews?: boolean;
   /** The site's quote pill under the heading's line, down to the service cards + step form (`#quote`; the contact page). */
   quoteCta?: boolean;
   /** The heading block: centred (the home section) or on the left (the contact page). */
@@ -229,17 +225,6 @@ export function ContactSection({
               </div>
             ) : null}
 
-            {/* The Google rating + the Clutch widget: a row from sm; on phones two full-width matching cards (the
-                client wanted them edge to edge there - the column's padding is the side spacing). */}
-            {reviews ? (
-              <motion.div
-                className={cn("flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-4", socials.length > 0 && "mt-8")}
-                {...reveal(4 + socials.length)}
-              >
-                <GoogleReviewsBadge label={t.footer.googleReviews} className="max-sm:w-full max-sm:justify-center" mobileLarge />
-                <ClutchBadge mobileCard />
-              </motion.div>
-            ) : null}
           </JourneyItem>
         </div>
       </div>
