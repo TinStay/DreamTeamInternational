@@ -42,7 +42,7 @@ export function PackagesSection() {
   const { t, language } = useLanguage();
   const p = t.packages;
   const items = p.items as Record<string, { title: string; line: string }>;
-  const plansHref = `${pricingPath(language)}?for=business`;
+  const plansHref = `${pricingPath(language)}?for=individual`;
 
   return (
     <section id="packages" className="relative px-[max(1.25rem,3vw)] py-12 text-white sm:py-16">

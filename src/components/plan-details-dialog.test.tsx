@@ -69,7 +69,7 @@ describe("PlanDetailsDialog", () => {
   it("invites a client without a plan to pick one", () => {
     const w = within(open({ kind: "none" }));
     expect(w.getByRole("heading", { name: d.noneTitle })).toBeTruthy();
-    expect(w.getByRole("link", { name: new RegExp(d.seePlans) }).getAttribute("href")).toBe("/en/pricing?for=business");
+    expect(w.getByRole("link", { name: new RegExp(d.seePlans) }).getAttribute("href")).toBe("/en/pricing?for=individual");
   });
 
   it("shows the video time per month once, without repeating the period", () => {

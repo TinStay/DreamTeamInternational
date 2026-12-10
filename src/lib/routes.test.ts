@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginPath, safeNextPath } from "@/lib/routes";
+import { loginPath, planPath, safeNextPath } from "@/lib/routes";
 
 describe("safeNextPath", () => {
   it("keeps a path on this site", () => {
@@ -14,5 +14,11 @@ describe("safeNextPath", () => {
 
   it("builds the log-in link that returns to it", () => {
     expect(loginPath("en", "/en/team?project=1")).toBe("/en?login=1&next=%2Fen%2Fteam%3Fproject%3D1");
+  });
+});
+
+describe("planPath", () => {
+  it("opens the price list on the personal plans (the owner's rule)", () => {
+    expect(planPath("en")).toBe("/en/pricing?for=individual");
   });
 });

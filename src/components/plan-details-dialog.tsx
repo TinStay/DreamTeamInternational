@@ -114,7 +114,7 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
               <DialogTitle className="mt-2 font-heading text-3xl font-black uppercase">{d.noneTitle}</DialogTitle>
               <DialogDescription className="mt-2 text-sm leading-relaxed text-white/60">{d.noneText}</DialogDescription>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href={`${pricingPath(language)}?for=business`} className={primary} onClick={() => close(false)}>
+                <Link href={`${pricingPath(language)}?for=individual`} className={primary} onClick={() => close(false)}>
                   {d.seePlans}
                   <IconArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                 </Link>
@@ -205,7 +205,7 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
                   </>
                 ) : (
                   <>
-                    <Link href={`${pricingPath(language)}?for=business`} className={primary} onClick={() => close(false)}>
+                    <Link href={`${pricingPath(language)}?for=individual`} className={primary} onClick={() => close(false)}>
                       {d.seePlans}
                       <IconArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                     </Link>

@@ -26,9 +26,9 @@ export function pricingPath(language: Language) {
   return `/${language}/pricing`;
 }
 
-/** Where every "Get your plan" button goes: the price list, opened on the business plans. */
+/** Where every "Get your plan" button goes: the price list, opened on the personal (Individual) plans - the owner's rule, 10-12-2026, for every general pricing button. Only a link about one named business plan, or a business client's own plan, opens the Business tab. */
 export function planPath(language: Language) {
-  return `${pricingPath(language)}?for=business`;
+  return `${pricingPath(language)}?for=individual`;
 }
 
 /** The services hub: the AI video service, which lists every kind of video (`/services` redirects to it, `next.config.ts`). */

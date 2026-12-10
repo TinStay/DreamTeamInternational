@@ -71,7 +71,7 @@ export function Footer() {
               {f.orderVideo}
             </Link>
             {STYLES.map((key) => (
-              <Link key={key} href={isVideoTypeKey(key) ? videoTypePath(language, key) : `${pricing}?for=business`} className={linkClass}>
+              <Link key={key} href={isVideoTypeKey(key) ? videoTypePath(language, key) : `${pricing}?for=individual`} className={linkClass}>
                 {styles[key].title}
               </Link>
             ))}

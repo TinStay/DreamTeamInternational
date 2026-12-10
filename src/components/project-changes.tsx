@@ -657,7 +657,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
               <p className="text-sm font-semibold text-rose-200">{c.duration.topupTitle.replace("{n}", formatVideoTime(bought))}</p>
               <p className="mt-1 text-xs leading-relaxed text-white/60">{c.duration.topupText.replace("{price}", money(TOPUP_CENTS_PER_SECOND))}</p>
               <Link
-                href={`${pricingPath(language)}?for=business`}
+                href={`${pricingPath(language)}?for=individual`}
                 className="group mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-4 text-xs font-semibold text-white/85 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#ff8a1f]/60 hover:bg-white/10"
               >
                 {c.duration.upgrade}
