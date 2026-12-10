@@ -59,7 +59,7 @@ export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | nul
       footer: `ДТ Ей Ай ООД · ЕИК ${LEGAL_UIC} · ДДС № ${LEGAL_VAT} · МОЛ: Стоян Янчев Янчев · ${BG_ADDRESS}${bankLine}`,
       customFields: [
         { name: "Дата на данъчно събитие", value: "Датата на издаване" },
-        { name: "Срок за плащане", value: "14 дни от датата на издаване" },
+        { name: "Срок за плащане", value: "До датата на падеж по-горе" },
       ],
       locales: ["bg", "en"],
     };
@@ -76,7 +76,7 @@ export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | nul
       customFields.push({ name: "Client company no.", value: companyNumber.slice(0, 140) });
     }
   }
-  customFields.push({ name: "Payment terms", value: "14 days from the invoice date" });
+  customFields.push({ name: "Payment terms", value: "By the due date shown above" });
   return { footer, customFields, locales: ["en"] };
 }
 
