@@ -61,7 +61,7 @@ export const videoTypesEn = {
       title: "How it works",
       steps: [
         { title: "Send your brief", text: "Tell us the goal, the audience and where the video will run. Add your logo, product photos and brand guidelines." },
-        { title: "Agree the script", text: "Bring your own script, or have us write one (included in the Brand plan, an add-on elsewhere). Nothing goes into production before you are happy with the story." },
+        { title: "Agree the script", text: "Bring your own script, or have us write one (included in the Brand plan, an add-on on the other plans). Nothing goes into production before you are happy with the story." },
         { title: "We produce it", text: "Our team directs, generates and edits every scene, then adds the voiceover and music." },
         { title: "Review and publish", text: "Watch it in your account, ask for changes within your plan's revisions, then download the final files." },
       ],
@@ -85,7 +85,7 @@ export const videoTypesEn = {
           "A 15, 20 or 30 second spot for local, cable or national TV",
           "Pre-roll and connected TV ads for YouTube and streaming platforms",
           "A campaign with several spots that share one look and one story",
-          "Seasonal offers that have to be on air within days, not months",
+          "Seasonal offers that have to be on air within days",
           "Ideas that would be too expensive, too dangerous or impossible to film",
         ],
       },
@@ -102,9 +102,9 @@ export const videoTypesEn = {
       faq: [
         { q: "Can an AI commercial run on TV?", a: "Yes. We deliver finished files ready for TV. Every station and platform has its own delivery requirements, so send us the spec sheet with your brief and we prepare the file to match it." },
         { q: "How long does it take to make an AI commercial?", a: "Most are delivered in 3-10 days, depending on the length and how complex the scenes are. If you have an air date, put it in the brief." },
-        { q: "Will my product look like the real one?", a: "Yes, that is the part we are strictest about. We work from your product photos, logo and brand colors, and you check the result before the final files are delivered." },
+        { q: "Will my product look like the real one?", a: "Yes. We work from your product photos, logo and brand colors, and you check the result before the final files are delivered." },
         { q: "Do I have to say that the ad was made with AI?", a: "Sometimes. Some platforms ask for a label on realistic AI content, and some US states, New York among them, have rules for ads that use AI performers. The advertiser is responsible for the disclosure, so check the rules for the places where your ad will run." },
-        { q: "Can you make a shorter version or a vertical one?", a: "Yes. Each video comes in one aspect ratio and length of your choice. A vertical cut or a shorter edit is made as another version and uses video time from your plan." },
+        { q: "Can you make a shorter version or a vertical one?", a: "Yes. Each video comes in one aspect ratio and length of your choice. A vertical or a shorter one is made as another version and uses video time from your plan." },
       ],
     },
     corporate: {
@@ -114,9 +114,9 @@ export const videoTypesEn = {
       metaDescription: `Corporate video production without a film crew: company presentations, brand films, investor and event videos made with AI. From ${LOCAL}/month, delivered in 3-10 days.`,
       h1: { lead: "Corporate video", accent: "production" },
       intro: [
-        "Company presentations, brand films and event openers, made without pulling your team away from work for a day of filming.",
+        "Corporate videos made without pulling your team away from work for a day of filming: company presentations, brand films and event openers.",
         "Corporate video often stalls on logistics: an office to prepare, executives to schedule, a crew to bring in. We work from your brief, your brand and your message, so the only thing you schedule is the approval.",
-        "When the facts change, the video can change with them. A new figure or a new product means a new edit, not a new shoot.",
+        "When the facts change, the video can change with them. For a new figure or a new product, we edit the scenes that changed and nobody has to film again.",
       ],
       useCases: {
         title: "What companies use them for",
@@ -131,7 +131,7 @@ export const videoTypesEn = {
       examples: { title: "Corporate videos we have made", text: "Among them, two presentation films for MindGuard, a Swiss mental health platform, shown to the President of Switzerland and to Klaus Schwab." },
       buyers: [
         { plan: "local", who: "Small companies", text: "One clear film for the website's home page, a pitch or a trade show screen." },
-        { plan: "brand", who: "Companies with several audiences", text: "Separate films for customers, investors and new hires, all in the same visual language." },
+        { plan: "brand", who: "Companies with several audiences", text: "Separate films for customers, investors and new hires, all in the same visual style." },
         { plan: "enterprise", who: "Large organizations", text: "A series across departments or regions, with a dedicated producer and custom terms and invoicing." },
       ],
       price: {
@@ -154,8 +154,8 @@ export const videoTypesEn = {
       h1: { lead: "Social media", accent: "video ads" },
       intro: [
         "Short video ads for Reels, TikTok and Shorts, made by a production team and delivered every month, so your campaigns always have something new to run.",
-        "Ads on social media wear out fast. People see the same video a few times and stop noticing it, and the cost per result climbs. The answer is a steady supply of new creative, which is hard to get from filming.",
-        "With a monthly plan you decide where the seconds go: one longer story, or several short ads with a different hook in each.",
+        "Ads on social media wear out fast. People see the same video a few times and stop noticing it, and the cost per result climbs. The answer is a steady supply of new ads, which is hard to get from filming.",
+        "With a monthly plan you decide where the seconds go: one longer story, or several short ads with a different opening in each.",
       ],
       useCases: {
         title: "What works well on social",
@@ -164,14 +164,14 @@ export const videoTypesEn = {
           "Vertical 9:16 ads for Reels, TikTok, Stories and Shorts",
           "Offers, launches and seasonal campaigns with a fixed date",
           "Local businesses that want to look like a national brand",
-          "Retargeting ads that answer one question or one objection",
+          "Ads for people who already visited your site, each answering one question or one doubt",
         ],
       },
       examples: { title: "Social ads we have made", text: "Vertical and wide ads for services, apps and local businesses. Open any film to watch it with sound." },
       buyers: [
         { plan: "local", who: "Shops, clinics and local services", text: "A few fresh ads every month, enough to replace the ones people have stopped noticing." },
         { plan: "brand", who: "Online stores and apps with an ad budget", text: "Up to twelve 15-second ads a month, so there is always a new version to test." },
-        { plan: "enterprise", who: "Brands that advertise all year round", text: "Constant creative testing across products, with the monthly volume built around your media plan." },
+        { plan: "enterprise", who: "Brands that advertise all year round", text: "New ads to test all year for every product, with the monthly volume built around your ad budget." },
       ],
       price: {
         q: "How much do social media video ads cost?",
@@ -182,7 +182,7 @@ export const videoTypesEn = {
         { q: "Which size do I need for Reels, TikTok and Shorts?", a: "Vertical 9:16 for all three. For the Facebook and Instagram feed, 4:5 or 1:1 takes up more of the screen than a wide video. You choose one aspect ratio for each video." },
         { q: "How long should a social media ad be?", a: "For most offers, 10 to 30 seconds is enough. The opening matters more than the length, so the product or the problem should be on screen in the first three seconds." },
         { q: "Are subtitles included?", a: "Yes, on both Business plans, along with a voiceover. Many people watch social video with the sound off, so we treat subtitles as part of the ad." },
-        { q: "Can you make ads that look like a creator filmed them?", a: "Yes, we make creator-style ads with AI presenters. An AI presenter cannot be shown as a real customer giving a real review, because US advertising rules do not allow that. We write these ads so they stay on the right side of that line." },
+        { q: "Can you make ads that look like a creator filmed them?", a: "Yes, we make creator-style ads with AI presenters. An AI presenter cannot be shown as a real customer giving a real review, because US advertising rules do not allow that. In our ads the presenter shows and explains the product, and never claims to be a customer." },
       ],
     },
     productVideos: {
@@ -197,19 +197,19 @@ export const videoTypesEn = {
         "It suits products that are hard to film too: glass and liquids, very small parts, very large machines, and packaging that is not printed yet.",
       ],
       useCases: {
-        title: "Where product videos earn their place",
+        title: "Where product videos help you sell",
         items: [
           "Product pages on Shopify, Amazon and your own store",
           "A launch, before the first batch has left the factory",
           "Showing how a product works, opens, pours or fits together",
-          "Paid ads where the product is the hero",
+          "Paid ads built around the product itself",
           "A whole range presented in one matching style",
         ],
       },
       examples: { title: "Product videos we have made", text: "Electronics, cookware and repair services. Open any film to watch it with sound." },
       buyers: [
         { plan: "local", who: "Stores with a few best sellers", text: "Videos for the products that bring in most of your sales, added month by month." },
-        { plan: "brand", who: "Brands that launch new products", text: "A launch film plus short cuts for the product page and the ads, in up to 4K." },
+        { plan: "brand", who: "Brands that launch new products", text: "A launch film plus short versions for the product page and the ads, in up to 4K." },
         { plan: "enterprise", who: "Retailers and manufacturers with a catalog", text: "Many products in one approved style, produced on a schedule you set." },
       ],
       price: {
@@ -232,11 +232,11 @@ export const videoTypesEn = {
       h1: { lead: "Animated explainer", accent: "videos" },
       intro: [
         "Your product explained in about a minute, in plain words and clear pictures, so people understand it the first time they see it.",
-        "Most products are explained by the people who built them, with every detail and every exception. An explainer does the opposite: one problem, one solution, one reason to act.",
+        "Most products are explained by the people who built them, with every detail and every exception. An explainer does the opposite. It keeps to one problem, one solution and one reason to act.",
         "We can animate it, show it in realistic scenes, or mix the two. A 3D view of a machine's insides can sit next to a street, an office or a data center.",
       ],
       useCases: {
-        title: "When an explainer earns its keep",
+        title: "When you need an explainer video",
         items: [
           "The top of a website or landing page, where visitors decide to stay or leave",
           "A software product or an app with nothing physical to show",
@@ -245,15 +245,15 @@ export const videoTypesEn = {
           "Investor meetings and crowdfunding pages",
         ],
       },
-      examples: { title: "Explainers we have made", text: "Two films for Iceheart, a company that stores cooling in ice: the full explanation in under three minutes and a 24-second cut. Open either one to watch it with sound." },
+      examples: { title: "Explainers we have made", text: "Two films for Iceheart, a company that stores cooling in ice: the full explanation in under three minutes and a 24-second version. Open either one to watch it with sound." },
       buyers: [
         { plan: "local", who: "Startups with one product", text: "A 60 to 90 second explainer for the home page. Bring your script, or add scriptwriting." },
         { plan: "brand", who: "Software and technology companies", text: "The main explainer plus shorter films for single features, with every script written by us." },
-        { plan: "enterprise", who: "Companies with a whole product line", text: "One visual system for every product, market and sales team, with a dedicated producer." },
+        { plan: "enterprise", who: "Companies with a whole product line", text: "One visual style for every product, market and sales team, with a dedicated producer." },
       ],
       price: {
         q: "How much does an animated explainer video cost?",
-        a: `On the Local plan, ${LOCAL} a month covers 1.5 minutes of finished video: one 90-second explainer, or a 60-second one and a 30-second cut for ads. The Brand plan is ${BRAND} a month for 3 minutes and includes the scriptwriting, which matters most in an explainer. Prices are before tax.`,
+        a: `On the Local plan, ${LOCAL} a month covers 1.5 minutes of finished video: one 90-second explainer, or a 60-second one and a 30-second version for ads. The Brand plan is ${BRAND} a month for 3 minutes and includes the scriptwriting, which matters most in an explainer. Prices are before tax.`,
       },
       faq: [
         { q: "How long should an explainer video be?", a: "Between 60 and 90 seconds for a website. That is roughly 150 to 220 spoken words, which is enough for one problem and one solution. If you need more than that, two short videos usually work better than one long one." },
@@ -267,11 +267,11 @@ export const videoTypesEn = {
       name: "Product Launch Videos",
       tagline: "For new products, apps and features",
       metaTitle: "Product Launch Video Production | Keplerbay",
-      metaDescription: `Product launch videos for startups, apps and consumer brands: one launch film and the short cuts around it, ready before launch day. Plans from ${LOCAL}/month.`,
+      metaDescription: `Product launch videos for startups, apps and consumer brands: one launch film plus teasers and short versions for social media. Plans from ${LOCAL}/month.`,
       h1: { lead: "Product launch", accent: "videos" },
       intro: [
-        "You launch once. We make the film that opens the day, and the teasers and short cuts that keep people talking about it afterwards.",
-        "A launch video has one job: to make a stranger understand what is new and want it, in about a minute. We start from that sentence and build the pictures around it.",
+        "You launch once. We make the film that opens the day, and the teasers and short versions that keep people talking about it afterwards.",
+        "A launch video has to make a stranger understand what is new, and want it, in about a minute. We start from that one sentence and build the pictures around it.",
         "The product does not have to be finished. While your team is still working on it, we work from designs, screenshots and prototypes, and replace the last details before the date.",
       ],
       useCases: {
@@ -279,15 +279,15 @@ export const videoTypesEn = {
         items: [
           "The main film for the website, the keynote or the press page",
           "A teaser for the week before, which shows little and promises a lot",
-          "A short cut for LinkedIn, X and Product Hunt on the day itself",
+          "A short version for LinkedIn, X and Product Hunt on the day itself",
           "A video for a Kickstarter or another crowdfunding page",
           "Small films for the features you release later in the year",
         ],
       },
-      examples: { title: "Launch films", text: "A sample launch film for a software product, and our film for iSupport. Open either one to watch it with sound." },
+      examples: { title: "Product launch videos we have made", text: "A sample launch film for a software product, and our film for iSupport. Open either one to watch it with sound." },
       buyers: [
         { plan: "local", who: "Startups with a first product", text: "A one-minute launch film and two 15-second teasers, all from one month of the plan." },
-        { plan: "brand", who: "Software and consumer brands", text: "The launch film in up to 4K, a set of short cuts for each channel, and the scripts written by us." },
+        { plan: "brand", who: "Software and consumer brands", text: "The launch film in up to 4K, a short version for each channel, and the scripts written by us." },
         { plan: "enterprise", who: "Companies that launch all year", text: "A launch calendar with one producer who knows every product and priority delivery for fixed dates." },
       ],
       price: {
@@ -309,7 +309,7 @@ export const videoTypesEn = {
       metaDescription: `We create your brand mascot and bring it to life in videos: one animated character for your ads, website and social media. Plans from ${LOCAL}/month.`,
       h1: { lead: "Animated", accent: "brand mascots" },
       intro: [
-        "A character of your own, designed for your brand and brought to life in video. People forget a slogan, but they remember a face.",
+        "A character of your own, designed for your brand and brought to life in video. People remember a character more easily than a slogan.",
         "A mascot used to mean a costume, or months of 3D animation for every new scene. We create the character once, agree every detail with you, and then put it in as many stories as you need.",
         "It never gets older, never leaves for a competitor and is free on any date. The more often people see it, the more the character is worth to you.",
       ],
@@ -323,7 +323,7 @@ export const videoTypesEn = {
           "Bring an existing mascot or a drawn logo character to life on screen",
         ],
       },
-      examples: { title: "A mascot at work", text: "A friendly mountain creature welcomes guests to a ski resort: on the slope, on the chairlift, by the fire. It is the same character in every scene." },
+      examples: { title: "A brand mascot at work", text: "A friendly mountain creature welcomes guests to a ski resort: on the slope, on the chairlift, by the fire. It is the same character in every scene." },
       buyers: [
         { plan: "local", who: "Local businesses and resorts", text: "A character created for you and a few short videos a month in which it presents your offers." },
         { plan: "brand", who: "Brands that want to be remembered", text: "A mascot with a personality and its own stories, with scripts for every episode included." },
@@ -335,8 +335,8 @@ export const videoTypesEn = {
       },
       faq: [
         { q: "We already have a mascot. Can you animate it?", a: "Yes. Send the artwork you have, ideally from several sides, and photos of the costume if there is one. We rebuild it for video and you approve the look before we make any scenes." },
-        { q: "Will the character look the same in every video?", a: "Yes, that is what makes it a mascot. We fix the face, the body, the colors and the clothes at the start, and check every scene against that." },
-        { q: "Can the mascot talk?", a: "Yes. It can speak with a voice you choose, or say nothing and act with movement and expression. A silent character has one advantage: it works in every language." },
+        { q: "Will the character look the same in every video?", a: "Yes. We fix the face, the body, the colors and the clothes at the start, and check every scene against that." },
+        { q: "Can the mascot talk?", a: "Yes. It can speak with a voice you choose, or say nothing and act with movement and expression. A silent character works in every language." },
         { q: "Should our mascot be realistic or a cartoon?", a: "It depends on where people will meet it. A realistic creature stands out in an ad with real places. A 3D cartoon suits apps, children's products and friendly services. Send two or three characters you like and we suggest a direction." },
         { q: "Can I register the mascot as a trademark?", a: "Often, if it is distinctive and you use it in your business. Copyright in images made with AI is limited in the US, so a trademark matters more here. Ask a trademark attorney before you build a campaign on the character." },
       ],
@@ -362,19 +362,19 @@ export const videoTypesEn = {
           "Text-only ads for an offer, an event or a countdown",
         ],
       },
-      examples: { title: "Type in motion", text: "Metal letters that break apart and find their way back, with light and sparks around them. Open the film to watch it at full size." },
+      examples: { title: "Motion graphics we have made", text: "Metal letters that break apart and find their way back, with light and sparks around them. Open the film to watch it at full size." },
       buyers: [
         { plan: "local", who: "Businesses that need a finished look", text: "An animated logo, an intro and an outro, and time left for two short ads." },
-        { plan: "brand", who: "Marketing teams with regular content", text: "New titles, data animations and text ads each month, all from one design system." },
+        { plan: "brand", who: "Marketing teams with regular content", text: "New titles, data animations and text ads each month, all in one consistent design." },
         { plan: "enterprise", who: "Event companies, media and large brands", text: "Screens, openers and full packages for shows and channels, planned around your program." },
       ],
       price: {
         q: "How much do motion graphics cost?",
-        a: `You pay for finished seconds, not for design hours. The Local plan costs ${LOCAL} a month and gives you 1.5 minutes, while a logo animation usually takes 5 to 10 seconds of that. The Brand plan costs ${BRAND} a month for 3 minutes in up to 4K. Larger packages for events or channels go on the Enterprise plan. Prices are before tax.`,
+        a: `You pay for the finished seconds of video, and design hours are not billed. The Local plan costs ${LOCAL} a month and gives you 1.5 minutes, while a logo animation usually takes 5 to 10 seconds of that. The Brand plan costs ${BRAND} a month for 3 minutes in up to 4K. Larger packages for events or channels go on the Enterprise plan. Prices are before tax.`,
       },
       faq: [
         { q: "What files do you need to animate our logo?", a: "A vector file is best: SVG, AI, EPS or PDF. If you only have a PNG or a JPG, send the largest one. Your brand guidelines and font names help us match everything else." },
-        { q: "Will our logo stay exactly as it is?", a: "Yes. It can arrive in any way you like, but it always ends as your approved logo, with the right shape, colors and spacing." },
+        { q: "Will our logo stay exactly as it is?", a: "Yes. The animation can bring it on screen in any way you like, but it always ends as your approved logo, with the right shape, colors and spacing." },
         { q: "Can I get the animation with a transparent background?", a: "Tell us in the brief if your editor needs to place it over other videos, and which software they use. We then confirm the right file type before we start." },
         { q: "What is the difference between motion graphics and animation?", a: "Motion graphics move design: letters, shapes, logos and data. Animation usually tells a story with characters. If you need to explain a product from start to finish, an explainer video is the better choice." },
         { q: "Can you animate figures from our report?", a: "Yes. Send the spreadsheet or the report and mark the numbers that matter. We build the charts from your figures, and you check every number before delivery." },
@@ -384,18 +384,18 @@ export const videoTypesEn = {
       name: "AI UGC Ads",
       tagline: "Creator-style ads with AI presenters",
       metaTitle: "AI UGC Ads & AI Avatar Videos for Brands | Keplerbay",
-      metaDescription: `AI UGC ads made for you, not by a tool: creator-style videos with AI presenters for TikTok, Reels and Meta. Script to finished ad. Plans from ${LOCAL}/month.`,
+      metaDescription: `AI UGC ads made for you by a production team: creator-style videos with AI presenters for TikTok, Reels and Meta, from script to finished ad. Plans from ${LOCAL}/month.`,
       h1: { lead: "AI UGC ads", accent: "for your brand" },
       intro: [
-        "Ads that feel like a person talking to their phone, not like an ad. An AI presenter shows your product, and you never have to find, brief or pay a creator.",
-        "AI UGC apps give you an avatar and leave the rest to you. Here a team chooses the presenter, shapes the hook, directs each scene and edits the result, so you receive an ad and not a draft.",
+        "AI UGC ads look like a person talking to their phone. An AI presenter shows your product, and you never have to find, brief or pay a creator.",
+        "AI UGC apps give you an avatar and leave the rest to you. Here a team chooses the presenter, writes the opening line, directs each scene and edits the result, so you receive a finished ad.",
         "The same presenter can come back next month. Your brand gets a familiar face that is always available and always looks the same.",
       ],
       useCases: {
         title: "Where creator-style ads fit best",
         items: [
           "Skincare, food, gadgets and anything that is easier to show than to describe",
-          "Testing five hooks for one product before you spend more on ads",
+          "Testing five opening lines for one product before you spend more on ads",
           "A steady AI spokesperson for tips, how-tos and product news",
           "Unboxing and first-look scenes, before you have samples to send out",
           "One ad with different presenters for different audiences",
@@ -403,7 +403,7 @@ export const videoTypesEn = {
       },
       examples: { title: "What AI UGC looks like", text: "A skincare demo shot like a bathroom selfie, and a vertical ad for Together Local with people speaking to the camera. Open a film to watch it with sound." },
       buyers: [
-        { plan: "local", who: "Small online stores", text: "Six 15-second ads a month, enough to test a few hooks on your best product." },
+        { plan: "local", who: "Small online stores", text: "Six 15-second ads a month, enough to test a few openings on your best product." },
         { plan: "brand", who: "Consumer brands that buy ads every week", text: "Twelve 15-second ads a month with the scripts included, and three rounds of revisions on each." },
         { plan: "enterprise", who: "Marketing teams with many products", text: "A cast of recurring AI presenters and a monthly volume set by your testing plan." },
       ],
@@ -426,24 +426,24 @@ export const videoTypesEn = {
       metaDescription: `Real estate marketing videos for developers, brokerages and builders: show a property before it is built, from plans and renderings. Plans from ${LOCAL}/month.`,
       h1: { lead: "Real estate", accent: "video production" },
       intro: [
-        "Show buyers the finished building while the site is still empty. We turn your plans, renderings and photos into a film they can picture themselves in.",
+        "Show buyers the finished building while the site is still empty. We turn your plans, renderings and photos into a real estate video they can picture themselves in.",
         "A rendering shows a room. A film shows a morning in it: the light coming in, the coffee on the counter, the walk to the park. That is what people buy when there is nothing to visit yet.",
-        "For properties that already stand, we work from your photos and footage, and add what a single shoot could not catch, such as another season, an evening view or the next phase of the project.",
+        "For properties that already stand, we work from your photos and footage. We can add what one shoot could not catch, such as another season, an evening view or the next phase of the project.",
       ],
       useCases: {
         title: "What property teams use them for",
         items: [
           "Selling homes before construction starts or while it is under way",
-          "A launch film for a new development, with short cuts for social media",
+          "A launch film for a new development, with short versions for social media",
           "Raising money: showing investors and city officials the finished place",
           "Screens in the sales office and at property shows",
           "A brand film for a brokerage, a builder or a property manager",
         ],
       },
-      examples: { title: "Real estate films", text: "New films for the international market are on their way to this page." },
+      examples: { title: "Real estate videos", text: "New films for the international market are on their way to this page." },
       buyers: [
         { plan: "local", who: "Agents, small brokerages and builders", text: "A short film for one property or for your own brand, plus a few vertical clips for social media." },
-        { plan: "brand", who: "Developers with a project to sell", text: "A launch film in up to 4K, with separate cuts for the website, the sales office and the ads." },
+        { plan: "brand", who: "Developers with a project to sell", text: "A launch film in up to 4K, with separate versions for the website, the sales office and the ads." },
         { plan: "enterprise", who: "Developers with several projects", text: "Every project in its own style, planned around construction phases and sales dates." },
       ],
       price: {
@@ -452,21 +452,21 @@ export const videoTypesEn = {
       },
       faq: [
         { q: "What do you need to show a building that does not exist yet?", a: "Renderings, floor plans, elevations and a list of the materials. The more of these you have, the closer the film is to the real building. If you only have drawings, tell us and we start by agreeing the look." },
-        { q: "Can I use an AI video in a property listing?", a: "Often, but check first. Multiple listing services have their own rules on edited images and video, and some states, California among them, require a disclosure when a property picture has been digitally altered. For an unbuilt home, say clearly that the film is an artist's impression." },
-        { q: "I have one house to list. Is this right for me?", a: "Probably not for an ordinary listing: an app that animates your photos is cheaper and quicker. Our films make sense for a new development, a high-end property, or a brand film you will use for years." },
+        { q: "Can I use an AI video in a property listing?", a: "Often, but check first. Multiple listing services have their own rules on edited images and video. Some states, California among them, require a disclosure when a property picture has been digitally altered. For an unbuilt home, say clearly that the film is an artist's impression." },
+        { q: "I have one house to list. Is this right for me?", a: "Probably not for an ordinary listing. An app that animates your photos is cheaper and quicker. Our films make sense for a new development, a high-end property, or a brand film you will use for years." },
         { q: "Can you combine real drone footage with AI scenes?", a: "Yes. Send the original files. We can place the future building in the real surroundings, or continue from a real shot into rooms that are not finished." },
-        { q: "What if the design changes after the film is made?", a: "We change the scenes that show it and keep the others. That uses video time from your plan for the new scenes only, not for the whole film." },
+        { q: "What if the design changes after the film is made?", a: "We change the scenes that show it and keep the others. That uses video time from your plan for the new scenes only." },
       ],
     },
     musicVideos: {
       name: "Music Videos",
       tagline: "For artists, labels and brands with a song",
       metaTitle: "AI Music Video Production for Artists | Keplerbay",
-      metaDescription: "Music video production with AI: a full video, a visualizer or vertical clips for your release, directed and edited by our team. No crew, no locations, 3-10 days.",
+      metaDescription: "Music video production with AI: a full video, a visualizer or vertical clips for your release, directed and edited by our team and delivered in 3-10 days.",
       h1: { lead: "Music video", accent: "production" },
       intro: [
         "A music video built around your track, with a world, a story and a look of its own. Directed by people, created with AI, and cut to the beat by an editor.",
-        "Most songs never get a proper video, because one day with a crew can cost more than the recording did. Without the crew, the question is no longer what you can afford to film but what the song should look like.",
+        "Most songs never get a proper video, because one day with a crew can cost more than the recording did. Without the crew, you can choose the video by what suits the song, and the cost of filming matters much less.",
         "We follow the song. Tell us what it is about, send the lyrics and a few references, and we come back with an idea before we make a single scene.",
       ],
       useCases: {
@@ -479,7 +479,7 @@ export const videoTypesEn = {
           "Screens and backdrops for a tour or a live show",
         ],
       },
-      examples: { title: "What it can look like", text: "A short performance scene made entirely with AI: the singer, the band, the crowd and the light." },
+      examples: { title: "What an AI music video can look like", text: "A short performance scene made entirely with AI: the singer, the band, the crowd and the light." },
       buyers: [
         { plan: "pro", who: "Independent artists", text: "Teasers, a looping visualizer or a one-minute performance clip for your own release." },
         { plan: "brand", who: "Labels and artists with a single to launch", text: "Three minutes of finished video, which is a full music video for most songs." },

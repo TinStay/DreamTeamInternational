@@ -2099,18 +2099,18 @@ export const en = {
         imgAlt: "Video production studio equipment",
         seoTitle: "AI Video Production Services for Business | Keplerbay",
         seoDescription:
-          "AI video production for businesses: commercials, social ads, corporate, product, explainer, UGC, real estate and music videos. Business plans from $990/month.",
+          "AI video production for businesses: commercials, social and UGC ads, product, launch, explainer, corporate and real estate videos. Business plans from $990/month.",
         modal: {
           eyebrow: "AI Video Production",
           title: "AI videos from product shots or built from scratch",
           description:
-            "We create AI videos for TV ads, social media campaigns, tutorials, internal communications, and stories in settings traditional filming can't easily reach - from product scenes to AI avatars in unique environments.",
+            "We make AI videos for TV, social media, websites and internal use. That includes scenes that are hard or costly to film, such as your product in any setting or an AI presenter in any location.",
           stats: ["TV ads", "Social ads", "Tutorials", "AI avatars"],
           steps: [
             {
               id: "ai-video-use",
               title: "Use cases",
-              text: "AI video for product and service advertising - including TV and social media campaigns - plus educational tutorials and internal campaigns. For example, showing your team in creative settings (Olympics, football match, and more).",
+              text: "AI video for advertising products and services on TV and social media, and for tutorials and internal campaigns. For example, we can show your team at the Olympics or in a football match.",
             },
             {
               id: "ai-video-scenes",
@@ -2139,13 +2139,13 @@ export const en = {
                   id: "ai-video-benefits-1",
                   title: "Unique settings",
                   content:
-                    "Your products and services appear in memorable environments that help you stand out in your industry.",
+                    "Your products and services appear in settings your competitors cannot easily film.",
                 },
                 {
                   id: "ai-video-benefits-2",
                   title: "More accessible pricing",
                   content:
-                    "No film crews, extras, or props to hire - achieve a high-end look at a lower production cost.",
+                    "There are no film crews, extras or props to hire, so a high-end look costs less to produce.",
                 },
               ],
             },
@@ -2168,12 +2168,12 @@ export const en = {
                   id: "ai-video-needs-3",
                   title: "Style and feedback",
                   content:
-                    "Expectations for look - realistic, animated, or with VFX - plus feedback at key production stages.",
+                    "The look you want (realistic, animated or with visual effects) and your feedback at each stage of production.",
                 },
                 {
                   id: "ai-video-needs-4",
                   title: "Industry context",
-                  content: "Sector-specific information so we communicate your message clearly and accurately.",
+                  content: "Facts about your industry, so we get your message right.",
                 },
               ],
             },

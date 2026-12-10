@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { VideoTypePageView } from "@/components/services/video-type-page-view";
 import { LOCALES, getDictionary, isLocale } from "@/lib/i18n/config";
 import { localeAlternates, videoTypePath } from "@/lib/routes";
-import { jsonLd } from "@/lib/seo";
+import { jsonLd, openGraphFor } from "@/lib/seo";
 import { videoTypeGraph } from "@/lib/seo-graph";
 import { VIDEO_TYPES, VIDEO_TYPE_KEYS, VIDEO_TYPE_SERVICE, videoTypeBySlug } from "@/lib/services/video-types";
 
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       canonical: videoTypePath(page.lang, page.key),
       languages: localeAlternates(`/services/${VIDEO_TYPE_SERVICE}/${VIDEO_TYPES[page.key].slug}`),
     },
+    openGraph: openGraphFor(page.lang, { title: copy.metaTitle, description: copy.metaDescription, path: videoTypePath(page.lang, page.key) }),
   };
 }
 
