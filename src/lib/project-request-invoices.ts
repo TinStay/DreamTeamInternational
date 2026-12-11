@@ -31,3 +31,28 @@ export async function voidStaleRequestInvoices(stripe: Stripe, admin: SupabaseCl
   }
   return voided;
 }
+
+/**
+ * A change request whose invoice lapsed unpaid (the daily clean-up voided it): the request is cancelled and the video
+ * time it took when it was sent goes back to the client - until now those seconds stayed spent until the client
+ * withdrew the request themself. **Once**: only a request still `awaiting_payment` is cancelled, and the refund is made
+ * for the row that update returns, so a second run finds nothing. Mirrors `cancel_project_request()` (supabase/changes.sql).
+ * Returns the seconds given back. Never throws.
+ */
+export async function expireProjectRequest(admin: SupabaseClient, requestId: string): Promise<number> {
+  try {
+    const { data, error } = await admin
+      .from("project_requests")
+      .update({ status: "cancelled", resolved_at: new Date().toISOString() })
+      .eq("id", requestId)
+      .eq("status", "awaiting_payment")
+      .select("user_id, project_id, kind, cost_seconds");
+    const row = error ? null : data?.[0];
+    const seconds = Number(row?.cost_seconds) || 0;
+    if (!row || seconds <= 0) return 0;
+    const refund = await admin.from("credit_ledger").insert({ user_id: row.user_id, seconds, kind: "refund", project_id: row.project_id, note: `Change request expired unpaid (${row.kind})` });
+    return refund.error ? 0 : seconds;
+  } catch {
+    return 0;
+  }
+}

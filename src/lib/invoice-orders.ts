@@ -91,7 +91,7 @@ export const INVOICE_GRACE_DAYS = 3;
 export async function voidOverdueOrderInvoices(
   stripe: Stripe,
   now = new Date(),
-  onVoided?: (invoice: { id: string; orderId: string | null }) => Promise<void>,
+  onVoided?: (invoice: { id: string; orderId: string | null; requestId: string | null }) => Promise<void>,
 ): Promise<string[]> {
   const cutoff = Math.floor(now.getTime() / 1000) - INVOICE_GRACE_DAYS * 86_400;
   const voided: string[] = [];
@@ -107,7 +107,7 @@ export async function voidOverdueOrderInvoices(
       continue;
     }
     voided.push(inv.id);
-    await onVoided?.({ id: inv.id, orderId: m.order_id || null }).catch(() => undefined);
+    await onVoided?.({ id: inv.id, orderId: m.order_id || null, requestId: m.purchase_type === "project_request" ? m.request_id || null : null }).catch(() => undefined);
   }
   return voided;
 }

@@ -130,6 +130,16 @@ describe("/api/stripe/webhook", () => {
     expect(subNotify.notifySubscriptionEvent).not.toHaveBeenCalled();
   });
 
+  it("mirrors a plan as it stands in Stripe now, so a late old event cannot bring an ended plan back", async () => {
+    stripe.subscriptions.retrieve.mockResolvedValueOnce({ id: "sub_9", status: "canceled", metadata: { user_id: "u1" } } as never);
+    expect((await send("customer.subscription.updated", { id: "sub_9", status: "active", metadata: { user_id: "u1" } })).status).toBe(200);
+    expect(subs.saveSubscription).toHaveBeenLastCalledWith(expect.objectContaining({ id: "sub_9", status: "canceled" }));
+    // Stripe cannot be read: the event's own copy is mirrored.
+    stripe.subscriptions.retrieve.mockRejectedValueOnce(new Error("down"));
+    expect((await send("customer.subscription.updated", { id: "sub_9", status: "active", metadata: { user_id: "u1" } })).status).toBe(200);
+    expect(subs.saveSubscription).toHaveBeenLastCalledWith(expect.objectContaining({ id: "sub_9", status: "active" }));
+  });
+
   it("settles a paid change request for the team - and never turns it into video seconds", async () => {
     const meta = { user_id: "u1", request_id: "req-1", project_id: "p1", purchase_type: "project_request", kind: "deadline" };
     expect((await send("checkout.session.completed", session({ id: "cs_req", metadata: meta }))).status).toBe(200);
