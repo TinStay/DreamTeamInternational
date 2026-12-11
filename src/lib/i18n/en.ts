@@ -49,14 +49,14 @@ export const en = {
     titleAfter: "is the limit.",
     seoHeading:
       "Keplerbay - AI video production company: AI video ads, brand and product videos for businesses and creators in the US and worldwide",
-    subtitle: "If you can imagine it, we can deliver it - AI video and media production for your brand.",
+    subtitle: "If you can imagine it, we can deliver it - video made by AI agents and checked by people at every stage.",
     cta2: "View Our Work",
     // The English home page's tiger hero (`en-hero-section.tsx`).
     // The tiger hero's copy on the English home page (`en-hero-section.tsx`).
     mission: {
       title: "On a mission",
       text:
-        "Our mission is to bring great AI video to everyone - without pricey subscriptions, a learning curve, endless prompting or budgets burned on credits and platforms. You give us the direction; we deliver the best video for your personal project, your business, or whatever you need. Our team has delivered hundreds of videos for clients around the world.",
+        "Our mission is to bring great AI video to everyone - without pricey subscriptions, a learning curve, endless prompting or budgets burned on credits and platforms. You send us the brief. Our AI agents do the production work, and a person on our team checks every stage before the video reaches you. Our team has delivered hundreds of videos for clients around the world.",
       nudge: "Still not convinced? See for yourself."
     },
     tiger: {
@@ -842,14 +842,14 @@ export const en = {
   about: {
     metaTitle: "About us | Keplerbay",
     metaDescription:
-      "Keplerbay is an AI video production company. We write, direct and produce your video with AI tools, for brands and creators in the US and worldwide.",
+      "Keplerbay is an AI video production company. AI agents produce your video and our team reviews every stage, for brands and creators in the US and worldwide.",
     eyebrow: "About us",
     title1: "We make",
     title2: "AI video",
     crossed: ["no learning curve", "no prompts"],
     imageAlt: "The San Francisco skyline at dusk under the Bay Bridge",
     story:
-      "We're a team of AI video professionals from across the world, with roots in entrepreneurship, IT, video production, filmmaking and editing. At Keplerbay, we take your idea, write it, direct it and produce the finished film with the best AI tools - so you don't need to write a single prompt, learn any software or hire a crew. Social media ads, corporate videos, TV ads, product videos, brand mascots, launch and explainer videos, UGC-style ads, real estate and music videos: all made fully online, for brands and creators in the USA, Europe and worldwide. Choose a pack, send your brief, and get your video in 3-10 days - yours to use anywhere. Our team is ready to make your next video.",
+      "We're a team of AI video professionals from across the world, with roots in entrepreneurship, IT, video production, filmmaking and editing. At Keplerbay, AI agents and people make each video together. You send the brief, our agents write, generate and edit, and a person on our team reviews the script, the scenes and the final cut before it reaches you. You never write a prompt, learn software or hire a crew. Social media ads, corporate videos, TV ads, product videos, brand mascots, launch and explainer videos, UGC-style ads, real estate and music videos: all made fully online, for brands and creators in the USA, Europe and worldwide. Choose a pack, send your brief, and get your video in 3-10 days - yours to use anywhere. Our team is ready to make your next video.",
     team: {
       eyebrow: "Our team",
       title1: "The people behind",
@@ -859,7 +859,7 @@ export const en = {
     mission: {
       eyebrow: "Our mission",
       title: "Great AI video, without the complexity",
-      text: "To put great AI video within reach of everyone. No pricey subscriptions, no learning curve, no endless prompting, no budgets burned on credits and platforms. You bring the direction; we deliver the finished video - for your business, your brand or your own project."
+      text: "To put great AI video within reach of everyone. No pricey subscriptions, no learning curve, no endless prompting, no budgets burned on credits and platforms. You bring the direction. Our AI agents do the production work, our team checks every stage, and you get the finished video - for your business, your brand or your own project."
     },
     vision: {
       eyebrow: "Our vision",
@@ -1193,7 +1193,7 @@ export const en = {
     eyebrow: "What we make",
     title1: "Find the package that",
     title2: "fits your needs",
-    subtitle: "Every kind of video your brand needs - scripted, produced and delivered by our team. Pick a format, then the plan that fits.",
+    subtitle: "Every kind of video your brand needs - produced by our AI agents and reviewed by our team at every stage. Pick a format, then the plan that fits.",
     getPackage: "Get your package",
     seeExamples: "See examples",
     compare: "Get a package",
@@ -1281,7 +1281,7 @@ export const en = {
     home: {
       title: "AI Video Production Company for Brands & Creators | Keplerbay",
       description:
-        "Keplerbay makes AI video ads, brand, product and explainer videos for businesses and creators in the US and abroad. One video from $299, plans from $389/month.",
+        "AI video ads, brand, product and explainer videos, made by AI agents and reviewed by people at every stage. One video from $299, plans from $389/month.",
       keywords: [
         "AI video production",
         "AI video production company",
@@ -1299,7 +1299,7 @@ export const en = {
       ],
     },
     organizationDescription:
-      "Keplerbay is an AI video production company. Its team writes, directs and produces finished AI videos - social media ads, TV ads, corporate, product, explainer and UGC-style videos, brand mascots, real estate and music videos - for businesses and creators in the United States, Europe and worldwide, fully online. One video costs from $299; monthly plans start at $389 for individuals and $990 for businesses. Videos are delivered in 3-10 days and clients own the files.",
+      "Keplerbay is an AI video production company where AI agents and people work together: the agents write, generate and edit, and a person on the team reviews every stage before delivery. It makes finished AI videos - social media ads, TV ads, corporate, product, explainer and UGC-style videos, brand mascots, real estate and music videos - for businesses and creators in the United States, Europe and worldwide, fully online. One video costs from $299; monthly plans start at $389 for individuals and $990 for businesses. Videos are delivered in 3-10 days and clients own the files.",
     // The address the structured data gives: the legal seat of DT A I, as in the terms. A US office goes here once one exists.
     city: "Sofia",
     region: "Sofia City",
@@ -1327,7 +1327,7 @@ export const en = {
     stepLabel: "Step",
     title1: "How it",
     title2: "works",
-    subtitle: "No prompting, no credits, no learning curve. Four simple steps from idea to finished video - we do the heavy lifting.",
+    subtitle: "Four steps from your brief to the finished video. AI agents do the production work, and a person on our team checks every stage.",
     steps: [
       {
         title: "Choose Your Package",
@@ -1348,12 +1348,12 @@ export const en = {
         ]
       },
       {
-        title: "We Create",
-        description: "Our team writes, directs and produces your video with the best AI tools, adds voiceover, music and subtitles.",
+        title: "Agents Create, People Check",
+        description: "Our AI agents write, generate and edit your video. A person on our team reviews the script, the scenes and the final cut before anything moves on.",
         more: [
-          "Script and shot-by-shot storyboard written by our team",
-          "Scenes generated and directed with the best AI tools for your idea",
-          "Voiceover, music, subtitles and colour finished for you"
+          "Script and shot-by-shot storyboard drafted by AI agents and approved by a person",
+          "Scenes generated with the best AI tools for your idea and checked one by one",
+          "Voiceover, music, subtitles and colour reviewed before the video reaches you"
         ]
       },
       {
@@ -2086,7 +2086,7 @@ export const en = {
     catalogName: "AI video services",
     ctaHeading: "Ready to get started?",
     ctaSubtitle:
-      "Pick your plan, send us your brief and our team makes the video. The prices are listed, so you know what you pay before you order.",
+      "Pick your plan and send us your brief. Our AI agents produce the video and our team reviews every stage. The prices are listed, so you know what you pay before you order.",
     modal: {
       close: "Close",
       contactCta: "Get your plan",
@@ -2273,6 +2273,11 @@ export const en = {
         key: "process",
         label: "How we work",
         items: [
+          {
+            id: "who-makes-it",
+            q: "Who makes my video: AI or people?",
+            a: "Both, working together. Our AI agents do the production work: they draft the script and storyboard, generate the scenes and assemble the edit. A person on our team reviews each of those stages and sends back anything that is off. The finished video is approved by a person before it is delivered to you.",
+          },
           {
             id: "turnaround",
             q: "How long does a video take?",

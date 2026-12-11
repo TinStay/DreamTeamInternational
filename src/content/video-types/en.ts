@@ -62,7 +62,7 @@ export const videoTypesEn = {
       steps: [
         { title: "Send your brief", text: "Tell us the goal, the audience and where the video will run. Add your logo, product photos and brand guidelines." },
         { title: "Agree the script", text: "Bring your own script, or have us write one (included in the Brand plan, an add-on on the other plans). Nothing goes into production before you are happy with the story." },
-        { title: "We produce it", text: "Our team directs, generates and edits every scene, then adds the voiceover and music." },
+        { title: "Agents produce, people check", text: "Our AI agents generate and edit every scene and add the voiceover and music. A person on our team reviews each stage before it moves on." },
         { title: "Review and publish", text: "Watch it in your account, ask for changes within your plan's revisions, then download the final files." },
       ],
     },
@@ -72,10 +72,10 @@ export const videoTypesEn = {
       name: "AI Commercials & TV Ads",
       tagline: "For TV, streaming and YouTube",
       metaTitle: "AI Commercials & TV Ad Production | Keplerbay",
-      metaDescription: `AI commercial production for TV, streaming and YouTube: scripted, directed and edited by our team, with no shoot. Delivered in 3-10 days. Plans from ${LOCAL}/month.`,
+      metaDescription: `AI commercial production for TV, streaming and YouTube: made by AI agents and reviewed by our team at every stage. Delivered in 3-10 days. Plans from ${LOCAL}/month.`,
       h1: { lead: "AI commercials", accent: "and TV ads" },
       intro: [
-        "A commercial that looks like a big production, without the shoot. Our team writes, directs and edits your ad, and creates every scene with AI.",
+        "A commercial that looks like a big production, without the shoot. Our AI agents write, generate and edit your ad, and a person on our team reviews every stage.",
         "A traditional commercial is priced by its crew, cast, locations and shooting days. An AI commercial has none of those, so the budget goes into the idea and the picture.",
         "It also removes the limits of a set. A street at sunrise, a storm at sea or a product the size of a building costs no more to show than a kitchen table.",
       ],
@@ -150,7 +150,7 @@ export const videoTypesEn = {
       name: "Social Media Video Ads",
       tagline: "For Reels, TikTok, Shorts and feeds",
       metaTitle: "AI Social Media Video Ads Production | Keplerbay",
-      metaDescription: `AI video ads for Instagram Reels, TikTok, YouTube Shorts and Facebook, made by our team every month. Voiceover and subtitles included. Plans from ${LOCAL}/month.`,
+      metaDescription: `AI video ads for Instagram Reels, TikTok, YouTube Shorts and Facebook, made by AI agents and checked by our team. Voiceover included. Plans from ${LOCAL}/month.`,
       h1: { lead: "Social media", accent: "video ads" },
       intro: [
         "Short video ads for Reels, TikTok and Shorts, made by a production team and delivered every month, so your campaigns always have something new to run.",
@@ -462,10 +462,10 @@ export const videoTypesEn = {
       name: "Music Videos",
       tagline: "For artists, labels and brands with a song",
       metaTitle: "AI Music Video Production for Artists | Keplerbay",
-      metaDescription: "Music video production with AI: a full video, a visualizer or vertical clips for your release, directed and edited by our team and delivered in 3-10 days.",
+      metaDescription: "Music video production with AI: a full video, a visualizer or vertical clips for your release, made by AI agents, reviewed by our team, delivered in 3-10 days.",
       h1: { lead: "Music video", accent: "production" },
       intro: [
-        "A music video built around your track, with a world, a story and a look of its own. Directed by people, created with AI, and cut to the beat by an editor.",
+        "A music video built around your track, with a world, a story and a look of its own. Created by AI agents, cut to the beat, and reviewed by a person at every stage.",
         "Most songs never get a proper video, because one day with a crew can cost more than the recording did. Without the crew, you can choose the video by what suits the song, and the cost of filming matters much less.",
         "We follow the song. Tell us what it is about, send the lyrics and a few references, and we come back with an idea before we make a single scene.",
       ],

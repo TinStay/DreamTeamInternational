@@ -83,7 +83,7 @@ const PRICE_WORDS: Record<
 
 const FACT_WORDS: Record<Language, Record<string, string>> = {
   en: {
-    what: "What we do: finished AI videos made by our team - you send a brief, we write, direct and produce the video. No filming, prompting or software needed on your side.",
+    what: "What we do: finished AI videos made by AI agents and people together - you send a brief, our AI agents write, generate and edit the video, and a person on our team reviews every stage before delivery. No filming, prompting or software needed on your side.",
     who: "For: businesses, brands and agencies (Business plans) and creators and individuals (Individual plans).",
     where: "Where: the United States first, Europe and worldwide - the whole process runs online.",
     rights:
