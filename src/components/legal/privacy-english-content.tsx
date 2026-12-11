@@ -124,7 +124,8 @@ export function PrivacyEnglishContent() {
       </ul>
       <p>
         <strong>AI and your materials.</strong>{" "}We use your briefs and files only to make your project. To produce your
-        video, they may be processed by the AI tools we work with, on our instructions and only for that purpose. We do not
+        video, they are processed by our team and by AI agents: software we set up that works with third-party AI models
+        and tools, on our instructions and only for that purpose. We do not
         use your materials to train AI models unless you agree to it in writing.
       </p>
 

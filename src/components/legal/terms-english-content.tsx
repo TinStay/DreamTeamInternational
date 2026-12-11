@@ -45,6 +45,13 @@ export function TermsEnglishContent() {
         Contractor&apos;s side are free and do not count as revisions. Any additional changes are charged separately due to
         the direct technological costs of a new AI generation.
       </p>
+      <p>
+        <strong>1.5. How the work is done:</strong>{" "}The Contractor produces the videos with AI agents (software the
+        Contractor has set up, working with third-party AI models and tools) together with the Contractor&apos;s team.
+        The Client&apos;s brief and files may be processed by these agents and tools for the purpose of the project, as
+        described in the Privacy Policy. The Contractor decides how the work is divided between its team and its AI
+        agents, and remains responsible to the Client for the delivered video.
+      </p>
 
       <h2>2. Prices, Payment and Subscriptions</h2>
       <p>
