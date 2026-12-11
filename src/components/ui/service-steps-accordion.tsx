@@ -127,7 +127,7 @@ export function ServiceStepsAccordion({
               value={step.id}
               className="overflow-hidden rounded-lg border border-border/60 bg-card dark:border-slate-800"
             >
-              <AccordionTrigger className="group/accordion-trigger shrink-0 cursor-pointer px-4 py-3 hover:no-underline [&_[data-slot=accordion-trigger-icon]]:hidden">
+              <AccordionTrigger level={2} className="group/accordion-trigger shrink-0 cursor-pointer px-4 py-3 hover:no-underline [&_[data-slot=accordion-trigger-icon]]:hidden">
                 <div className="flex w-full items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <div

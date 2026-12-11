@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
+import { addEurEquivalent } from "@/lib/eur-equivalent";
 import { hasLiveSubscription } from "@/lib/subscriptions";
 
 /**
@@ -54,6 +55,8 @@ export async function sendOrderInvoice(stripe: Stripe, order: OrderInvoice): Pro
     ...tax.taxBehavior,
     ...tax.taxCode,
   });
+  // The tax base and the VAT in euro, at the ECB's rate (Bulgarian VAT law; `lib/eur-equivalent.ts`).
+  await addEurEquivalent(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   return stripe.invoices.sendInvoice(finalized.id ?? "");
 }
@@ -91,7 +94,7 @@ export const INVOICE_GRACE_DAYS = 3;
 export async function voidOverdueOrderInvoices(
   stripe: Stripe,
   now = new Date(),
-  onVoided?: (invoice: { id: string; orderId: string | null }) => Promise<void>,
+  onVoided?: (invoice: { id: string; orderId: string | null; requestId: string | null }) => Promise<void>,
 ): Promise<string[]> {
   const cutoff = Math.floor(now.getTime() / 1000) - INVOICE_GRACE_DAYS * 86_400;
   const voided: string[] = [];
@@ -107,7 +110,7 @@ export async function voidOverdueOrderInvoices(
       continue;
     }
     voided.push(inv.id);
-    await onVoided?.({ id: inv.id, orderId: m.order_id || null }).catch(() => undefined);
+    await onVoided?.({ id: inv.id, orderId: m.order_id || null, requestId: m.purchase_type === "project_request" ? m.request_id || null : null }).catch(() => undefined);
   }
   return voided;
 }
@@ -122,11 +125,18 @@ export async function planProduct(stripe: Stripe, planKey: string, name: string)
   return created.id;
 }
 
-/** One period from `from`, less an hour: Stripe refuses an anchor later than the plan's next natural billing date. */
+/**
+ * One period from `from`, less an hour: Stripe refuses an anchor later than the plan's next natural billing date. A day
+ * the next month does not have is the month's last one, as Stripe counts it (31 January -> 28 February): a plain
+ * `setUTCMonth(+1)` rolled over into March, Stripe refused the anchor and the paid plan never started.
+ */
 export function nextPeriodAnchor(interval: "month" | "year", from = new Date()): number {
+  const months = interval === "year" ? 12 : 1;
   const next = new Date(from);
-  if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1);
-  else next.setUTCMonth(next.getUTCMonth() + 1);
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  next.setUTCDate(Math.min(from.getUTCDate(), lastDay));
   return Math.floor(next.getTime() / 1000) - 3600;
 }
 

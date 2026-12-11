@@ -9,13 +9,13 @@ import { SiteHeader } from "@/components/site-header";
 import { MobileNav } from "@/components/mobile-nav";
 import { Footer } from "@/components/footer";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
-import { QuoteFormSection } from "@/components/quote-form/quote-form-section";
 import { GradientBlurPageBg } from "@/components/ui/gradient-blur-bg";
 import { ctaPillClassName } from "@/components/ui/button";
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { EmbedCover } from "@/components/projects/showcase-primitives";
 import { bunnyBackgroundEmbedSrc, bunnyPlayerEmbedSrc, bunnyThumbnailUrl, type BunnyVideo } from "@/lib/bunny-stream";
+import { planPath } from "@/lib/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { MAIN_WITH_FIXED_PAGE_BG_CLASS } from "@/lib/page-shell";
 import type { StoryClip } from "@/lib/projects";
@@ -26,8 +26,8 @@ import { YOUTUBE_EMBED_BASE, YOUTUBE_IFRAME_ALLOW, YOUTUBE_REFERRER_POLICY } fro
 /*
  * The shared kit behind the long-form case studies ("stories") - every story
  * page is its own brand world (palette, surfaces, section order), built from
- * these: the page shell (header, reading progress, breadcrumbs, the quote
- * wizard and footer after the story), sections, eyebrows, headings that rise
+ * these: the page shell (header, reading progress, breadcrumbs and
+ * the footer after the story), sections, eyebrows, headings that rise
  * word by word, facts / stats / meta strips, the expanding collage, media
  * frames (self-hosted mp4, YouTube, Bunny, or a branded placeholder) and the
  * white CTA card. Everything reveals once, on the way down (`VIEWPORT`), and
@@ -115,15 +115,13 @@ export function Reveal({ className, children, delay = 0 }: { className?: string;
  * the story's CSS tokens on the story block only (`--story-accent`,
  * `--story-muted`, `--story-line` … even `--foreground` for a story that is
  * a colour world), `accent` colours the reading-progress line, `ground`
- * paints behind the story AND the quote wizard after it, down to the footer -
+ * paints behind the story, down to the footer -
  * every story has its own, in both themes: a solid in the client's colours
  * set as `--story-ground` on `className` (light, and the `dark:` variant) and
- * painted by the ground, or Boleron's gradient. The wizard keeps the site's
- * own tokens (its cards and fields follow the theme); a colour world hands
- * `wizardHeading` white ink tokens for its heading alone. The ground runs
+ * painted by the ground, or Boleron's gradient. The ground runs
  * right down to the footer - the footer's top margin is the article's bottom
  * padding here - and the footer sits on the normal page ground. `theme`
- * locks the whole block - story, breadcrumbs and wizard - to one theme
+ * locks the whole block - story and breadcrumbs - to one theme
  * whatever the visitor's (`theme-light` / `theme-dark`, see `globals.css`);
  * the header and the footer around it keep the site's theme.
  */
@@ -141,11 +139,9 @@ export function StoryShell({
   accent,
   ground,
   className,
-  wizardHeading,
   display,
   theme,
   font,
-  wizard = true,
   breadcrumbsTheme,
   children,
 }: {
@@ -153,15 +149,12 @@ export function StoryShell({
   accent: string;
   ground?: ReactNode;
   className?: string;
-  wizardHeading?: string;
   /** The brand's display face for the large letters (`PROJECT_DISPLAY_FONT[id]`). */
   display?: string;
   /** Lock the block to one theme (the client's colours whatever the visitor's theme); unset = follows the theme. */
   theme?: "light" | "dark";
-  /** Classes for the story block alone (not the wizard) - OSMO's page runs in Manrope, body and headings. */
+  /** Classes for the story block - OSMO's page runs in Manrope, body and headings. */
   font?: string;
-  /** The quote wizard after the story (on by default); MindGuard's page ends on its own CTA instead. */
-  wizard?: boolean;
   /** Lock the breadcrumbs alone to one theme - for a story whose film runs behind them (Plasico's, dark). */
   breadcrumbsTheme?: "light" | "dark";
   children: ReactNode;
@@ -181,12 +174,6 @@ export function StoryShell({
           </div>
           <StoryDisplayContext.Provider value={display}>{children}</StoryDisplayContext.Provider>
         </div>
-        {/* Same multi-step quote wizard as the home page, on the story's ground. */}
-        {wizard ? (
-          <div className="relative z-[1]">
-            <QuoteFormSection className="mt-6" headingClassName={wizardHeading} />
-          </div>
-        ) : null}
       </article>
       <div className="relative z-10 [&>footer]:mt-0">
         <Footer />
@@ -740,8 +727,8 @@ export function MediaFrame({
 /* ------------------------------------------------------------------ cta */
 
 /**
- * The band every case study ends on: a title and the two ways in - the quote
- * pill (scrolls to the wizard below) and a contact pill (the contact page).
+ * The band every case study ends on: a title and the two ways in - the
+ * "Get your plan" pill (the price list) and a contact pill (an email).
  * A banner: the title runs wide on the left (its own width cap, so it never
  * folds into a narrow column) with the pills beside it on desktop, everything
  * stacked on phones; `center` stacks it all centred instead (Emblema's full
@@ -756,7 +743,7 @@ export function MediaFrame({
  */
 export function CtaBand({
   title,
-  quote,
+  plan,
   contact,
   tone,
   className,
@@ -769,7 +756,7 @@ export function CtaBand({
   children,
 }: {
   title: string;
-  quote: string;
+  plan: string;
   contact: string;
   tone: "light" | "dark" | "page";
   className?: string;
@@ -784,6 +771,7 @@ export function CtaBand({
   /** Decoration layers (backgrounds, marks) - rendered first, behind the copy. */
   children?: ReactNode;
 }) {
+  const { language } = useLanguage();
   const face = useStoryDisplay();
   const rise = animate === "rise";
   // The rising card staggers its copy block and its pills (both `fadeUp` children); the fading one moves as a whole.
@@ -829,8 +817,8 @@ export function CtaBand({
         {lead}
       </motion.div>
       <motion.div variants={part} className={cn("relative z-[1] flex flex-wrap items-center gap-3.5", center ? "justify-center" : "lg:justify-end")}>
-        <ButtonWithIcon href="#quote" surface={tone === "light" ? "dark" : tone === "dark" ? "light" : "auto"}>
-          {quote}
+        <ButtonWithIcon href={planPath(language)} surface={tone === "light" ? "dark" : tone === "dark" ? "light" : "auto"}>
+          {plan}
         </ButtonWithIcon>
         <Link href={emailHref()} className={cn(ctaPillClassName, "border transition-colors duration-200", outline)}>
           {contact}

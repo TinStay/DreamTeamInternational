@@ -9,7 +9,7 @@ import { AccountShell } from "@/components/account-shell";
 import { ProjectRowMedia, ProjectThumbnail } from "@/components/projects-section";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PARTNERS, PARTNER_ICON_BASE, type Partner } from "@/lib/partners";
-import { PROJECTS, type Project } from "@/lib/projects";
+import { LISTED_PROJECTS, PROJECTS, type Project } from "@/lib/projects";
 import { portfolioPath, pricingPath, projectPath } from "@/lib/routes";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -32,8 +32,7 @@ const EXTRA_LOGOS = [
 ];
 
 /** The case-study windows on this page: every project except the ones taken off it (their own pages still exist). */
-const CASE_STUDY_HIDDEN = new Set(["boleron", "plasico"]);
-const CASE_STUDY_WINDOWS = PROJECTS.filter((project) => !CASE_STUDY_HIDDEN.has(project.id));
+const CASE_STUDY_WINDOWS = LISTED_PROJECTS;
 
 /** Partners left off the logo wall (they stay in the home page's strip and elsewhere). */
 const HIDDEN_FROM_WALL = new Set(["vidos", "plasico", "smartpharmacy", "imotalert"]);

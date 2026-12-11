@@ -45,6 +45,9 @@ const sumBytes = (files: File[]) => files.reduce((n, f) => n + f.size, 0);
  * answered) and lets our team know by email (with any files they attached). In sample mode nothing is saved: the project is
  * only added to the page.
  */
+/** Whether a new project also emails the team (`/api/quote`). Off for now: the admin dashboard lists every new project. */
+const TEAM_EMAIL_ON_NEW_PROJECT: boolean = false;
+
 export function SubmitProjectDialog({
   open,
   onOpenChange,
@@ -195,9 +198,9 @@ export function SubmitProjectDialog({
         // The client's "brief received" email.
         notifyProject(project.id, "submitted");
 
-        // Tell the team by email too (no attachments: the files are in the dashboard). The project is already saved,
-        // so a failure here changes nothing for the client.
-        try {
+        // The team's email about a new project (no attachments: the files are in the dashboard). Switched off for now
+        // (`TEAM_EMAIL_ON_NEW_PROJECT`, the owner, 11-12-2026): the team reads new projects in the admin dashboard.
+        if (TEAM_EMAIL_ON_NEW_PROJECT) try {
           const fd = new FormData();
           fd.append(
             "payload",

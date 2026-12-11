@@ -27,7 +27,7 @@ export function TermsEnglishContent() {
       <h2>1. Work Process and Approvals</h2>
       <p>
         <strong>1.1. Orders:</strong>{" "}The Client orders a one-time video or a subscription at the prices published on the{" "}
-        <Link href={pricingPath("en")}>pricing page</Link>, or agrees a custom quote with the Contractor.
+        <Link href={pricingPath("en")}>pricing page</Link>, or agrees an Enterprise plan with the Contractor.
       </p>
       <p>
         <strong>1.2. Script and visualization:</strong>{" "}Scriptwriting is included in the plans that list it and is otherwise
@@ -45,6 +45,13 @@ export function TermsEnglishContent() {
         Contractor&apos;s side are free and do not count as revisions. Any additional changes are charged separately due to
         the direct technological costs of a new AI generation.
       </p>
+      <p>
+        <strong>1.5. How the work is done:</strong>{" "}The Contractor produces the videos with AI agents (software the
+        Contractor has set up, working with third-party AI models and tools) together with the Contractor&apos;s team.
+        The Client&apos;s brief and files may be processed by these agents and tools for the purpose of the project, as
+        described in the Privacy Policy. The Contractor decides how the work is divided between its team and its AI
+        agents, and remains responsible to the Client for the delivered video.
+      </p>
 
       <h2>2. Prices, Payment and Subscriptions</h2>
       <p>
@@ -57,7 +64,7 @@ export function TermsEnglishContent() {
         added at checkout or on the invoice.
       </p>
       <p>
-        <strong>2.3. Payment:</strong>{" "}Online orders are paid at checkout or by an invoice emailed to the Client. A custom quote is
+        <strong>2.3. Payment:</strong>{" "}Online orders are paid at checkout or by an invoice emailed to the Client. An Enterprise plan is
         billed by invoice. An invoice is payable by the date shown on it.
       </p>
       <p>

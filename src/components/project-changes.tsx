@@ -183,6 +183,8 @@ export function ProjectChanges({
     setRequests((prev) => [req, ...prev.filter((r) => !(r.kind === kind && r.status === "awaiting_payment"))]);
     if (req.costSeconds > 0) notifyCreditsChanged();
     if (req.status === "awaiting_payment") return (await pay(req)) ? null : c.errors.generic;
+    // A free request may have replaced one with an unpaid invoice: that invoice is closed.
+    void fetch("/api/project-requests/void", { method: "POST" }).catch(() => undefined);
     notifyProject(project.id, "change_request", { requestId: req.id });
     setNotice(c.sent);
     return null;
@@ -197,6 +199,8 @@ export function ProjectChanges({
       if (!error && data) {
         setRequests((prev) => prev.map((x) => (x.id === r.id ? requestFromRow(data as Record<string, unknown>) : x)));
         if (r.costSeconds > 0) notifyCreditsChanged();
+        // Its unpaid invoice, if one was sent, is closed in Stripe so it can no longer be paid.
+        if (r.costCents > 0) void fetch("/api/project-requests/void", { method: "POST" }).catch(() => undefined);
       } else setNotice(c.errors.generic);
     }
     setRowBusy(null);
@@ -657,7 +661,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
               <p className="text-sm font-semibold text-rose-200">{c.duration.topupTitle.replace("{n}", formatVideoTime(bought))}</p>
               <p className="mt-1 text-xs leading-relaxed text-white/60">{c.duration.topupText.replace("{price}", money(TOPUP_CENTS_PER_SECOND))}</p>
               <Link
-                href={`${pricingPath(language)}?for=business`}
+                href={`${pricingPath(language)}?for=individual`}
                 className="group mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-4 text-xs font-semibold text-white/85 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#ff8a1f]/60 hover:bg-white/10"
               >
                 {c.duration.upgrade}

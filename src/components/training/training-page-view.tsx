@@ -7,8 +7,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { GradientBlurPageBg } from "@/components/ui/gradient-blur-bg";
 import { MAIN_WITH_FIXED_PAGE_BG_CLASS } from "@/lib/page-shell";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
-import { ContactSection } from "@/components/contact-section";
-import { QuoteFormSection } from "@/components/quote-form/quote-form-section";
+import { GetPlanBand } from "@/components/get-plan-band";
 import { TrainingCardsGrid } from "./training-cards-grid";
 
 export function TrainingPageView() {
@@ -35,10 +34,8 @@ export function TrainingPageView() {
           </header>
 
           <TrainingCardsGrid />
+          <GetPlanBand className="mt-14 lg:mt-20" />
         </div>
-        {/* Under the trainings: the service cards + step form, then the contact form. */}
-        <QuoteFormSection className="mt-10 lg:mt-14" />
-        <ContactSection />
       </div>
 
       <div className="relative z-10">

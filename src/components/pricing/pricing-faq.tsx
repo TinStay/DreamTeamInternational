@@ -1,6 +1,7 @@
 "use client";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useReservedAccordionHeight } from "@/lib/use-reserved-accordion-height";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,8 @@ export function PricingFaq({ className }: { className?: string }) {
   const all = t.faq.groups.flatMap((group) => group.items);
   const items = PRICING_QUESTION_IDS.flatMap((id) => all.filter((item) => item.id === id));
 
+  const listRef = useReservedAccordionHeight<HTMLDivElement>();
+
   return (
     <section aria-labelledby="pricing-faq-title" className={cn("mx-auto w-full max-w-[860px]", className)}>
       <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#9a9ba3]">{t.plans.faq.eyebrow}</p>
@@ -41,6 +44,8 @@ export function PricingFaq({ className }: { className?: string }) {
       >
         {t.plans.faq.title}
       </h2>
+      {/* The height with the longest answer open is reserved, so the footer stays still when a question opens. */}
+      <div ref={listRef} className="relative">
       <Accordion hiddenUntilFound defaultValue={items[0] ? [items[0].id] : []} className="gap-2.5">
         {items.map((item) => (
           <AccordionItem
@@ -57,6 +62,7 @@ export function PricingFaq({ className }: { className?: string }) {
           </AccordionItem>
         ))}
       </Accordion>
+      </div>
     </section>
   );
 }

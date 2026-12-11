@@ -1,12 +1,13 @@
 import { BRAND_NAME, LEGAL_ENTITY } from "@/lib/brand";
 import { getDictionary, LOCALES, type Language } from "@/lib/i18n/config";
-import { EMAIL_PRIMARY, GOOGLE_REVIEWS, PHONE_PRIMARY } from "@/lib/contact-info";
+import { EMAIL_PRIMARY, PHONE_PRIMARY } from "@/lib/contact-info";
 import { PARTNERS } from "@/lib/partners";
 import { youtubeThumbnailUrl } from "@/lib/portfolio-highlights";
 import { AUDIENCES, type Audience, formatPrice } from "@/lib/pricing";
 import { planFacts, priceHighlights, type PlanFacts } from "@/lib/pricing-summary";
-import { PROJECTS, type Project } from "@/lib/projects";
-import { pricingPath, projectPath, projectsPath, servicePath, trainingPath } from "@/lib/routes";
+import { LISTED_PROJECTS, PROJECTS, type Project } from "@/lib/projects";
+import { pricingPath, projectPath, projectsPath, servicePath, videoTypePath, trainingPath } from "@/lib/routes";
+import { VIDEO_TYPE_KEYS, type VideoTypeKey } from "@/lib/services/video-types";
 import { ORGANIZATION_ID, OG_IMAGE_PATH, SITE_URL, WEBSITE_ID, absoluteUrl } from "@/lib/seo";
 import { SERVICE_ICONS, getServiceSlug } from "@/lib/services/constants";
 import { SOCIAL_LINKS } from "@/lib/social-links";
@@ -187,6 +188,53 @@ export function serviceNode(lang: Language, slug: string) {
   };
 }
 
+/**
+ * The page of one kind of video: the service it describes (part of the AI video service, priced from the Business plans -
+ * the ones that may advertise a business) and its questions. The questions are this page's own, so the FAQPage does not
+ * repeat the home page's.
+ */
+export function videoTypeGraph(lang: Language, key: VideoTypeKey) {
+  const copy = getDictionary(lang).videoTypes.pages[key];
+  const url = absoluteUrl(videoTypePath(lang, key));
+  return {
+    "@context": CONTEXT,
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: copy.name,
+        serviceType: copy.name,
+        description: copy.metaDescription,
+        url,
+        inLanguage: lang,
+        provider: { "@id": ORGANIZATION_ID },
+        areaServed: AREA_SERVED,
+        availableLanguage: LANGUAGES,
+        offers: {
+          "@type": "Offer",
+          url: planUrl(lang, "business"),
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            minPrice: priceHighlights().businessFrom,
+            priceCurrency: CURRENCY,
+            unitCode: "MON",
+          },
+        },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage: lang,
+        mainEntity: [copy.price, ...copy.faq].map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
+  };
+}
+
 /** The plans' list prices as one range, for the AI video service. */
 function planPriceRange(lang: Language) {
   const prices = priceHighlights();
@@ -233,8 +281,8 @@ export function organizationGraph(lang: Language) {
         // The list prices, from a one-time video to the top monthly plan (Enterprise is custom, hence the "+").
         priceRange: `${formatPrice(prices.oneTimeFrom)} - ${formatPrice(prices.highest)}+`,
         currenciesAccepted: CURRENCY,
-        // The social profiles (none while they are parked - `SOCIAL_LINKS`) and the Google listing.
-        sameAs: [...SOCIAL_LINKS.map((social) => social.href), GOOGLE_REVIEWS.mapUrl],
+        // Keplerbay's own profiles; left out while there are none (`SOCIAL_LINKS`).
+        ...(SOCIAL_LINKS.length ? { sameAs: SOCIAL_LINKS.map((social) => social.href) } : {}),
         contactPoint: [
           {
             "@type": "ContactPoint",
@@ -245,7 +293,7 @@ export function organizationGraph(lang: Language) {
             areaServed: "Worldwide",
           },
         ],
-        // What the company sells: the services, and the plans with their list prices (the full price list, with what
+        // What the company sells: the AI video service and its kinds of video, and the plans with their list prices (the full price list, with what
         // each plan includes, is `pricingGraph` on /pricing).
         hasOfferCatalog: {
           "@type": "OfferCatalog",
@@ -253,16 +301,17 @@ export function organizationGraph(lang: Language) {
           itemListElement: [
             {
               "@type": "OfferCatalog",
-              name: t.services.metaTitle,
-              itemListElement: services(lang).map((service) => ({
+              name: t.services.catalogName,
+              itemListElement: [
+                ...services(lang).map((service) => ({ name: service.title, description: service.seoDescription, url: service.url })),
+                ...VIDEO_TYPE_KEYS.map((key) => ({
+                  name: t.videoTypes.pages[key].name,
+                  description: t.videoTypes.pages[key].metaDescription,
+                  url: absoluteUrl(videoTypePath(lang, key)),
+                })),
+              ].map(({ name, description, url }) => ({
                 "@type": "Offer",
-                itemOffered: {
-                  "@type": "Service",
-                  "@id": `${service.url}#service`,
-                  name: service.title,
-                  description: service.seoDescription,
-                  url: service.url,
-                },
+                itemOffered: { "@type": "Service", "@id": `${url}#service`, name, description, url },
               })),
             },
             {
@@ -284,23 +333,6 @@ export function organizationGraph(lang: Language) {
         publisher: { "@id": ORGANIZATION_ID },
       },
     ],
-  };
-}
-
-/** The `/services` listing: every service as a list item, each a full `Service` node. */
-export function servicesListGraph(lang: Language) {
-  const t = getDictionary(lang);
-  return {
-    "@context": CONTEXT,
-    "@type": "ItemList",
-    name: t.services.metaTitle,
-    itemListElement: services(lang).map((service, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      url: service.url,
-      name: service.title,
-      item: serviceNode(lang, service.slug),
-    })),
   };
 }
 
@@ -372,7 +404,7 @@ export function projectsCollectionGraph(lang: Language) {
     publisher: { "@id": ORGANIZATION_ID },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: PROJECTS.map((project, index) => {
+      itemListElement: LISTED_PROJECTS.map((project, index) => {
         const item = t.projects.items[project.id];
         return {
           "@type": "ListItem",

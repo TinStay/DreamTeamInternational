@@ -220,7 +220,7 @@ export function PlasicoStory({ project }: { project: Project }) {
         {/* Plasico's green card: the green → lime gradient a shade darker, the pinstripes and a white light. */}
         <CtaBand
           title={story.cta.title}
-          quote={story.cta.quote}
+          plan={story.cta.plan}
           contact={story.cta.contact}
           tone="dark"
           className="rounded-3xl p-8 text-white shadow-[0_30px_90px_-30px_rgba(31,162,42,0.6)] sm:p-12 lg:p-14"

@@ -14,7 +14,7 @@ import { useSyncExternalStore } from "react";
  */
 
 export const CONSENT_COOKIE = "dt_consent";
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2;
 /** Six months, then the banner asks again (the EDPB / CNIL guidance for how long a choice may be remembered). */
 export const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 182;
 /** Dispatched on `window` to reopen the banner on its settings (the footer's "Cookie settings"). */
@@ -122,10 +122,10 @@ export function withdrawn(previous: Consent | null, next: ConsentChoice): boolea
   return (previous.analytics && !next.analytics) || (previous.marketing && !next.marketing);
 }
 
-/** What each category's vendors store, by key prefix: PostHog (`ph_…`); the Google tag (`_gcl_…`, `_ga…`) and the OpenAI pixel (`__obref`, `oaiq_…`). */
+/** What each category's vendors store, by key prefix: PostHog (`ph_…`) and Google Analytics (`_ga`, `_ga_…`, `_gid`); Google Ads (`_gcl_…`) and the OpenAI pixel (`__obref`, `oaiq_…`). */
 const VENDOR_PREFIXES: Record<ConsentCategory, string[]> = {
-  analytics: ["ph_"],
-  marketing: ["_gcl", "_ga", "_gid", "__obref", "oaiq"],
+  analytics: ["ph_", "_ga", "_gid"],
+  marketing: ["_gcl", "__obref", "oaiq"],
 };
 
 export const OPTIONAL_CATEGORIES: ConsentCategory[] = ["analytics", "marketing"];

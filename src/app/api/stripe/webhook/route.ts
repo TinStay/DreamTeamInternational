@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { creditDecision, purchaseFromMetadata, type Purchase } from "@/lib/stripe-credits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { saveSubscription } from "@/lib/subscriptions";
+import { addEurEquivalent } from "@/lib/eur-equivalent";
 import { updateOrder } from "@/lib/orders";
 import { notifyProjectEvent } from "@/lib/email/project-notifications";
 import { notifySubscriptionEvent } from "@/lib/email/subscription-notifications";
@@ -123,10 +124,31 @@ export async function POST(request: Request) {
 
   // The client's plan itself, mirrored so they are never sold a second one (see /api/checkout).
   if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-    const saved = await saveSubscription(event.data.object as Stripe.Subscription);
+    // Mirrored as the plan stands in Stripe now, not as the event remembers it: Stripe can deliver an old event late
+    // (a retried "updated: active" after the plan ended), and that would mark an ended plan live again and block the
+    // client's next order. An ended plan is taken from its own event; if Stripe cannot be read, the event's copy is used.
+    const fromEvent = event.data.object as Stripe.Subscription;
+    let current = fromEvent;
+    if (event.type !== "customer.subscription.deleted") {
+      try {
+        const fresh = await stripe.subscriptions.retrieve(fromEvent.id);
+        if (fresh?.id === fromEvent.id) current = fresh;
+      } catch {
+        current = fromEvent;
+      }
+    }
+    const saved = await saveSubscription(current);
     if (!saved) return NextResponse.json({ error: "subscription_failed" }, { status: 500 });
     // Bought, cancelled, upgraded / downgraded or ended: the client's email and the admin copy (once each; never throws).
     await notifySubscriptionEvent(stripe, event, new URL(request.url).origin);
+    return NextResponse.json({ received: true });
+  }
+
+  // A renewal's invoice, still a draft (Stripe finalizes it about an hour later): the euro line goes on it, as on the
+  // invoices the site writes itself. Needs the `invoice.created` event on the webhook endpoint (STRIPE_SETUP.md).
+  if (event.type === "invoice.created") {
+    const draft = event.data.object as Stripe.Invoice;
+    if (draft.id && draft.status === "draft") await addEurEquivalent(stripe, draft.id);
     return NextResponse.json({ received: true });
   }
 

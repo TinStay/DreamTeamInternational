@@ -103,6 +103,10 @@ describe("nextPeriodAnchor", () => {
     const from = new Date("2026-11-11T12:00:00Z");
     expect(nextPeriodAnchor("month", from)).toBe(Date.parse("2026-12-11T11:00:00Z") / 1000);
     expect(nextPeriodAnchor("year", from)).toBe(Date.parse("2027-11-11T11:00:00Z") / 1000);
+    // A day the next month does not have is that month's last day, never a day in the month after.
+    expect(nextPeriodAnchor("month", new Date("2027-01-31T12:00:00Z"))).toBe(Date.parse("2027-02-28T11:00:00Z") / 1000);
+    expect(nextPeriodAnchor("month", new Date("2027-03-31T12:00:00Z"))).toBe(Date.parse("2027-04-30T11:00:00Z") / 1000);
+    expect(nextPeriodAnchor("year", new Date("2028-02-29T12:00:00Z"))).toBe(Date.parse("2029-02-28T11:00:00Z") / 1000);
   });
 });
 

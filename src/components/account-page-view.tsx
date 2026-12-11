@@ -118,7 +118,7 @@ export function AccountPageView({
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <p className="max-w-[44ch] text-sm leading-relaxed text-white/55">{s.none}</p>
                 <Link
-                  href={`${pricingPath(language)}?for=business`}
+                  href={`${pricingPath(language)}?for=individual`}
                   className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 px-4 text-sm font-semibold text-white/85 transition-[transform,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/70 hover:bg-white/10 hover:text-white"
                 >
                   {s.seePlans}

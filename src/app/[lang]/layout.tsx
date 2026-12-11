@@ -93,9 +93,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       follow: true,
       googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
     },
-    icons: {
-      icon: "/logo/logo_short_black.png",
-    },
+    // The icons are the files beside this segment: `app/favicon.ico`, `icon.png`, `apple-icon.png` (the planet of the logo).
   };
 }
 

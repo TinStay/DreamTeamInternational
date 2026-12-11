@@ -1,5 +1,5 @@
 /**
- * Shared request hygiene for the form API routes (`/api/contact`, `/api/quote`).
+ * Shared request hygiene for the form API routes (`/api/quote`, the client's project brief, and others).
  * Everything here is isomorphic-safe except `createRateLimiter`/`clientIp`,
  * which only make sense server-side.
  */

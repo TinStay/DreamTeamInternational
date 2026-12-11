@@ -530,7 +530,7 @@ export function EmblemaStory({ project }: { project: Project }) {
       <Section tight className="pt-0 sm:pt-0 lg:pt-0">
         <CtaBand
           title={story.cta.title}
-          quote={story.cta.quote}
+          plan={story.cta.plan}
           contact={story.cta.contact}
           tone="page"
           center

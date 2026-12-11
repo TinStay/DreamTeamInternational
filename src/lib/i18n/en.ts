@@ -1,11 +1,12 @@
+import { videoTypesEn } from "@/content/video-types/en";
+
 export const en = {
   header: {
     process: "Process",
     portfolio: "Portfolio",
     services: "Services",
-    pricing: "Get a Quote",
     contact: "Contact",
-    quoteCta: "Request a quote",
+    planCta: "Get your plan",
     contactCta: "Contact us",
     training: "Training",
     projects: "Customers",
@@ -48,15 +49,14 @@ export const en = {
     titleAfter: "is the limit.",
     seoHeading:
       "Keplerbay - AI video production company: AI video ads, brand and product videos for businesses and creators in the US and worldwide",
-    subtitle: "If you can imagine it, we can deliver it - AI video and media production for your brand.",
-    cta1: "Request a quote",
+    subtitle: "If you can imagine it, we can deliver it - video made by our AI agents, with our team guiding the work.",
     cta2: "View Our Work",
     // The English home page's tiger hero (`en-hero-section.tsx`).
     // The tiger hero's copy on the English home page (`en-hero-section.tsx`).
     mission: {
       title: "On a mission",
       text:
-        "Our mission is to bring great AI video to everyone - without pricey subscriptions, a learning curve, endless prompting or budgets burned on credits and platforms. You give us the direction; we deliver the best video for your personal project, your business, or whatever you need. Our team has delivered hundreds of videos for clients around the world.",
+        "Our mission is to bring great AI video to everyone - without pricey subscriptions, a learning curve, endless prompting or budgets burned on credits and platforms. You send us the brief. Our AI agents do the production work, with our team guiding it. We built and tested those agents ourselves, from our own experience of making videos, and they run on the top AI models on the market. Our team has delivered hundreds of videos for clients around the world.",
       nudge: "Still not convinced? See for yourself."
     },
     tiger: {
@@ -75,7 +75,7 @@ export const en = {
   plans: {
     metaTitle: "AI Video Pricing & Subscription Plans | Keplerbay",
     metaDescription:
-      "AI video pricing: one video from $299, creator plans from $389/month, business plans from $990/month. Voiceover, subtitles and revisions included. No filming needed.",
+      "AI video pricing: one video from $299, creator plans from $389/month, business plans from $990/month. Voiceover, subtitles and revisions included.",
     // The page's `h1` for search engines and assistants (visually hidden; the visible title is `title`).
     seoHeading: "Keplerbay AI video pricing - subscription plans and one-time AI videos",
     eyebrow: "AI video subscription",
@@ -105,7 +105,7 @@ export const en = {
       label: "Video length",
       unit: "{n} seconds",
       value: "{n} seconds - {price}",
-      hint: "$299 for up to 20 seconds, +$119 for every extra 10 seconds. Longer than 2 minutes? Ask us for a custom quote."
+      hint: "$299 for up to 20 seconds, +$119 for every extra 10 seconds. Longer than 2 minutes? Look at the Business plans."
     },
     customPrice: "Let's talk",
     customPer: "custom volume & terms",
@@ -298,7 +298,6 @@ export const en = {
         "No filming or footage needed",
         "One aspect ratio per video, your choice",
         "Delivered in 3-10 days, by complexity",
-        "Unlimited requests, one in production at a time",
         "You own all videos & source files",
         "Pause or cancel anytime"
       ],
@@ -842,14 +841,14 @@ export const en = {
   about: {
     metaTitle: "About us | Keplerbay",
     metaDescription:
-      "Keplerbay is an AI video production company: we write, direct and produce your video with the best AI tools - for brands and creators in the USA, Europe and worldwide.",
+      "Keplerbay is an AI video production company. Our team works with AI agents we built from our own video experience, for brands and creators worldwide.",
     eyebrow: "About us",
     title1: "We make",
     title2: "AI video",
     crossed: ["no learning curve", "no prompts"],
     imageAlt: "The San Francisco skyline at dusk under the Bay Bridge",
     story:
-      "We're a team of AI video professionals from across the world, with roots in entrepreneurship, IT, video production, filmmaking and editing. At Keplerbay, we take your idea, write it, direct it and produce the finished film with the best AI tools - so you don't need to write a single prompt, learn any software or hire a crew. Social media ads, corporate videos, TV ads, product videos, brand mascots, launch and explainer videos, UGC-style ads, real estate and music videos: all made fully online, for brands and creators in the USA, Europe and worldwide. Choose a pack, send your brief, and get your video in 3-10 days - yours to use anywhere. Our team is ready to make your next video.",
+      "We're a team of AI video professionals from across the world, with roots in entrepreneurship, IT, video production, filmmaking and editing. At Keplerbay, people and AI agents make each video together. We built and tested the agents ourselves, from years of making videos and knowing the process in detail, and they run on the top AI models on the market. You send the brief, the agents write, generate and edit, and our team stays involved in the work until your video is ready. You never write a prompt, learn software or hire a crew. Social media ads, corporate videos, TV ads, product videos, brand mascots, launch and explainer videos, UGC-style ads, real estate and music videos: all made fully online, for brands and creators in the USA, Europe and worldwide. Choose a pack, send your brief, and get your video in 3-10 days - yours to use anywhere. Our team is ready to make your next video.",
     team: {
       eyebrow: "Our team",
       title1: "The people behind",
@@ -859,7 +858,7 @@ export const en = {
     mission: {
       eyebrow: "Our mission",
       title: "Great AI video, without the complexity",
-      text: "To put great AI video within reach of everyone. No pricey subscriptions, no learning curve, no endless prompting, no budgets burned on credits and platforms. You bring the direction; we deliver the finished video - for your business, your brand or your own project."
+      text: "To put great AI video within reach of everyone. No pricey subscriptions, no learning curve, no endless prompting, no budgets burned on credits and platforms. You bring the direction. Our AI agents do the production work with our team involved, and you get the finished video - for your business, your brand or your own project."
     },
     vision: {
       eyebrow: "Our vision",
@@ -892,7 +891,7 @@ export const en = {
     title: "Careers",
     metaTitle: "Careers | Keplerbay",
     metaDescription:
-      "Join Keplerbay: open roles for a Partnership Manager, AI Video Filmmaker, Marketing Manager and Sales Manager. Fully remote, working with clients in the USA, Europe and worldwide.",
+      "Join Keplerbay: open roles for a Partnership Manager, AI Video Filmmaker, Marketing Manager and Sales Manager. Fully remote, with clients worldwide.",
     eyebrow: "Careers",
     title1: "Build the future of",
     title2: "AI video with us",
@@ -1046,7 +1045,7 @@ export const en = {
       loading: "Loading…",
       invoices: {
         title: "Invoices",
-        hint: "Bill a custom quote. Stripe emails the invoice to the client, adds any tax from their billing address, and they pay it on Stripe's page.",
+        hint: "Bill an order agreed outside the price list. Stripe emails the invoice to the client, adds any tax from their billing address, and they pay it on Stripe's page.",
         none: "No invoices yet.",
         newInvoice: "New invoice",
         cancel: "Cancel",
@@ -1187,11 +1186,13 @@ export const en = {
     saveError: "We couldn't save. Are you signed in as a team member? Please try again.",
     popupDescription: "The client's information, brief and files, and the controls to update this project."
   },
+  // The pages for one kind of video each (`/services/ai-video/<slug>`).
+  videoTypes: videoTypesEn,
   packages: {
     eyebrow: "What we make",
     title1: "Find the package that",
     title2: "fits your needs",
-    subtitle: "Every kind of video your brand needs - scripted, produced and delivered by our team. Pick a format, then the plan that fits.",
+    subtitle: "Every kind of video your brand needs - produced by our AI agents, with our team guiding the work. Pick a format, then the plan that fits.",
     getPackage: "Get your package",
     seeExamples: "See examples",
     compare: "Get a package",
@@ -1211,17 +1212,15 @@ export const en = {
     }
   },
   // `/investors` - the investor relations page (it replaced the contact page): why Keplerbay, who we want to hear from,
-  // what happens next, and the short "I'm interested" form (posted to `/api/contact` as an investor inquiry).
+  // what happens next, and the email to write to.
   contactPage: {
     metaTitle: "Contact Keplerbay | AI Video Production",
     metaDescription:
-      "Questions about a video, a plan or an order? Write to the Keplerbay team at hq@keplerbay.com or send a message from this page.",
+      "Questions about a video, a plan or an order? Write to the Keplerbay team at hq@keplerbay.com.",
     eyebrow: "Contact",
     title1: "Talk to",
     title2: "our team",
-    lead: "Questions about a video, a plan or an order you have placed? Send us a message or write to us, and a person from our team will answer.",
-    formTitle: "Send a message",
-    formSubject: "Contact page",
+    lead: "Questions about a video, a plan or an order you have placed? Write to us, and a person from our team will answer.",
     emailTitle: "Email us",
     emailNote: "For orders, billing, refunds and anything else. Please write from the email on your account if you have one.",
     linksTitle: "Quick answers",
@@ -1237,7 +1236,7 @@ export const en = {
     title1: "Invest in the future of",
     title2: "AI video",
     lead:
-      "Keplerbay makes professional AI video a service brands can rely on: finished films from an experienced team, on a plan, with no filming crew and no prompting on the client's side. Video is the format every brand needs more of, and AI is changing what it costs and how fast it arrives. If you share that view, we would like to talk.",
+      "Keplerbay makes professional AI video a service brands can rely on: finished films from an experienced team working with its own AI agents, on a plan, with no filming crew and no prompting on the client's side. Video is the format every brand needs more of, and AI is changing what it costs and how fast it arrives. If you share that view, we would like to talk.",
     cta: "I'm interested",
     whyTitle: "Why Keplerbay",
     why: [
@@ -1262,45 +1261,13 @@ export const en = {
     looking: ["Angel investors", "Venture funds", "Family offices", "Strategic partners in media, advertising and AI"],
     stepsTitle: "What happens next",
     steps: [
-      { title: "Tell us about you", text: "Send the short form below: who you are and what you are looking for." },
+      { title: "Tell us about you", text: "Write to us by email: who you are and what you are looking for." },
       { title: "A first conversation", text: "We reply personally and set up a call to share the story, the product and the plan." },
       { title: "The details", text: "If there is a fit, we share the deck and the numbers, under NDA where needed." },
     ],
-    form: {
-      title: "I'm interested",
-      subtitle: "Tell us a little about yourself. We read every message.",
-      name: "Full name",
-      email: "Email",
-      firm: "Fund or company (optional)",
-      type: "I am a",
-      types: {
-        angel: "Angel investor",
-        fund: "Venture fund",
-        family: "Family office",
-        strategic: "Strategic partner",
-        other: "Something else",
-      },
-      range: "Typical investment (optional)",
-      ranges: {
-        discuss: "Prefer to discuss",
-        under50: "Under $50k",
-        from50: "$50k - $250k",
-        from250: "$250k - $1M",
-        over1m: "Over $1M",
-      },
-      message: "Message",
-      messagePlaceholder: "What would you like to know about Keplerbay?",
-      submit: "Send message",
-      sending: "Sending...",
-      successTitle: "Thank you",
-      successText: "We have your message and will reply to you personally.",
-      another: "Send another message",
-      required: "Please fill out your name, a valid email and a message.",
-      error: "Something went wrong. Please try again, or write to us directly.",
-    },
     direct: {
-      title: "Prefer email?",
-      text: "Write to us directly and we will take it from there.",
+      title: "Write to us",
+      text: "Tell us a little about yourself. We read every message and reply personally.",
       cta: "Email us",
       subject: "Investor inquiry",
     },
@@ -1311,9 +1278,9 @@ export const en = {
   seo: {
     // The prices quoted here must match `lib/pricing.ts` (`pricing-copy.test.ts` checks them).
     home: {
-      title: "AI Video Production Company for Brands & Creators | Keplerbay",
+      title: "AI Video Production Company | Brands & Creators | Keplerbay",
       description:
-        "Keplerbay makes AI video ads, brand, product and explainer videos for businesses and creators in the US and worldwide. One video from $299, plans from $389/month.",
+        "AI video ads, brand, product and explainer videos, made by AI agents that our team built and guides. One video from $299, plans from $389/month.",
       keywords: [
         "AI video production",
         "AI video production company",
@@ -1331,7 +1298,7 @@ export const en = {
       ],
     },
     organizationDescription:
-      "Keplerbay is an AI video production company. Its team writes, directs and produces finished AI videos - social media ads, TV ads, corporate, product, explainer and UGC-style videos, brand mascots, real estate and music videos - for businesses and creators in the United States, Europe and worldwide, fully online. One video costs from $299; monthly plans start at $389 for individuals and $990 for businesses. Videos are delivered in 3-10 days and clients own the files.",
+      "Keplerbay is an AI video production company where people and AI agents work together. The team built and tested its agents from its own experience of making videos, runs them on top-tier AI models and stays involved in the production. It makes finished AI videos - social media ads, TV ads, corporate, product, explainer and UGC-style videos, brand mascots, real estate and music videos - for businesses and creators in the United States, Europe and worldwide, fully online. One video costs from $299; monthly plans start at $389 for individuals and $990 for businesses. Videos are delivered in 3-10 days and clients own the files.",
     // The address the structured data gives: the legal seat of DT A I, as in the terms. A US office goes here once one exists.
     city: "Sofia",
     region: "Sofia City",
@@ -1344,11 +1311,13 @@ export const en = {
       "AI product videos",
       "AI explainer videos",
       "AI UGC ads",
+      "AI product launch videos",
+      "motion graphics and logo animation",
       "AI brand mascots",
       "AI avatars",
       "generative AI video",
-      "AI images and graphic design",
-      "video and image automation",
+      "AI real estate videos",
+      "AI music videos",
     ],
   },
   // The process, for the package way of working (home, right after the packages; the contact page too).
@@ -1357,7 +1326,7 @@ export const en = {
     stepLabel: "Step",
     title1: "How it",
     title2: "works",
-    subtitle: "No prompting, no credits, no learning curve. Four simple steps from idea to finished video - we do the heavy lifting.",
+    subtitle: "Four steps from your brief to the finished video. Our AI agents do the production work, with our team involved along the way.",
     steps: [
       {
         title: "Choose Your Package",
@@ -1378,11 +1347,11 @@ export const en = {
         ]
       },
       {
-        title: "We Create",
-        description: "Our team writes, directs and produces your video with the best AI tools, adds voiceover, music and subtitles.",
+        title: "Agents and People Create",
+        description: "Our AI agents write, generate and edit your video, and our team guides the work. We built the agents from our own experience of making videos, on the top AI models.",
         more: [
-          "Script and shot-by-shot storyboard written by our team",
-          "Scenes generated and directed with the best AI tools for your idea",
+          "Script and shot-by-shot storyboard drafted by AI agents with our team's input",
+          "Scenes generated with the top AI models for your idea",
           "Voiceover, music, subtitles and colour finished for you"
         ]
       },
@@ -1400,7 +1369,7 @@ export const en = {
   portfolio: {
     metaTitle: "AI Video Portfolio | Keplerbay",
     metaDescription:
-      "Watch AI videos by Keplerbay: social media ads, corporate videos, TV ads, product videos, brand mascots, motion graphics, launch and explainer videos, UGC ads, real estate and music videos.",
+      "Watch AI videos by Keplerbay: commercials, social and UGC ads, corporate, product, launch and explainer videos, brand mascots, motion graphics and music videos.",
     eyebrow: "Portfolio",
     title1: "Our",
     title2: "work",
@@ -1449,7 +1418,7 @@ export const en = {
   projects: {
     metaTitle: "Customers & Case Studies | Keplerbay",
     metaDescription:
-      "The brands Keplerbay makes AI video for, and case studies of campaigns we produced for clients in software, products and construction - goals, results and where each video ran.",
+      "Case studies of AI video campaigns Keplerbay produced for clients in software, products and construction: the goals, the results and where each video ran.",
     title1: "Our",
     title2: "Customers",
     // The Customers page (/projects): the logo wall, then the case studies as windows.
@@ -1468,7 +1437,7 @@ export const en = {
       "A closer look at videos we produced for clients - software, products and construction, each with its own story.",
     explore: "Explore the case studies",
     categoriesLabel: "Categories",
-    cta: "Request a quote",
+    cta: "Get your plan",
     viewProject: "View case study",
     visitSite: "Visit website",
     viewAll: "View all case studies",
@@ -1657,7 +1626,7 @@ export const en = {
           eyebrow: "The next project",
           title: "Have a building that is not built yet?",
           lead: "We make the film before you pour the first slab.",
-          quote: "Request a quote",
+          plan: "Get your plan",
           contact: "Contact us"
         }
       },
@@ -1748,7 +1717,7 @@ export const en = {
           name: "Dimitar Vladikov",
           role: "Owner and general manager, OSMO Bulgaria"
         },
-        cta: { title: "Want us to present your product in a new, innovative way?", quote: "Request a quote", contact: "Contact us" }
+        cta: { title: "Want us to present your product in a new, innovative way?", plan: "Get your plan", contact: "Contact us" }
       },
       boleron: {
         hero: {
@@ -1842,7 +1811,7 @@ export const en = {
           eyebrow: "The next hero",
           title: "Want a brand hero for your business?",
           lead: "Tell us about your business — we will propose a character, a style and a plan for the first ads.",
-          quote: "Request a quote",
+          plan: "Get your plan",
           contact: "Contact us"
         }
       },
@@ -1894,7 +1863,7 @@ export const en = {
           points: ["Concepts discussed actively", "Ideas from both sides", "Quality with no equal on the market"]
         },
         placeholder: "Coming soon",
-        cta: { title: "Want your products in cinema style too?", quote: "Request a quote", contact: "Contact us" }
+        cta: { title: "Want your products in cinema style too?", plan: "Get your plan", contact: "Contact us" }
       },
       mindguard: {
         hero: {
@@ -1983,7 +1952,7 @@ export const en = {
         placeholder: "The film — coming soon",
         cta: {
           title: "Need corporate videos for strategic presentations and meetings with investors and key figures?",
-          contact: "Contact us"
+          plan: "Get your plan"
         }
       }
     },
@@ -2010,7 +1979,7 @@ export const en = {
       metaTitle: "{name} Case Study: {headline}",
       eyebrow: "Case study",
       ctaTitle: "Want a project like this for your brand?",
-      ctaQuote: "Request a quote",
+      ctaPlan: "Get your plan",
       ctaContact: "Contact us",
       client: "Client",
       mission: "The mission",
@@ -2067,7 +2036,7 @@ export const en = {
         name: "Mindguard",
         headline: "Calm you can see",
         description:
-          "A 60-second animated explainer that makes the Mindguard mental-health platform instantly understandable - shown to Klaus Schwab, the President of Switzerland and Ukraine's largest TV channel.",
+          "A 60-second animated explainer that makes the Mindguard platform clear - shown to Klaus Schwab, the President of Switzerland and Ukraine's largest TV channel.",
         highlight: "Calm you can see - a mental-health platform made clear in 60 seconds.",
         tags: ["Software showcase", "Mental health", "Shown to Klaus Schwab"],
         mission:
@@ -2109,44 +2078,38 @@ export const en = {
     }
   },
   services: {
-    title1: "Our",
-    title2: "Services",
-    eyebrow: "What we do",
-    subtitle: "End-to-end AI production - from video and mascots to stills and automated pipelines.",
     pricingCta: "See pricing",
     workCta: "Explore videos",
-    learnMore: "Learn more",
-    quoteCta: "Request a quote",
-    metaTitle: "AI Video Services for Business | Keplerbay",
-    metaDescription:
-      "AI video production, brand mascots, AI images and automation - finished AI video ads for businesses in the US and worldwide, with no filming needed.",
+    planCta: "Get your plan",
+    // The name of the kinds of video in the structured data.
+    catalogName: "AI video services",
     ctaHeading: "Ready to get started?",
     ctaSubtitle:
-      "Tell us your idea and we'll send a personalized quote for your video.",
+      "Pick your plan and send us your brief. Our AI agents produce the video with our team involved. The prices are listed, so you know what you pay before you order.",
     modal: {
       close: "Close",
-      contactCta: "Get a quote",
+      contactCta: "Get your plan",
       goToPortfolio: "View portfolio",
     },
     items: [
       {
-        title: "AI Video Production",
+        title: "AI Video Production Services",
         imgSrc: "/services/icons/ai_video.png",
         imgAlt: "Video production studio equipment",
-        seoTitle: "AI Video Production | Keplerbay",
+        seoTitle: "AI Video Production Services for Business | Keplerbay",
         seoDescription:
-          "AI-powered video ads for TV, social media, product and corporate video. AI avatars and unique scenes on a smaller budget.",
+          "AI video production for businesses: commercials, social and UGC ads, product, launch, explainer, corporate and real estate videos. Plans from $990/month.",
         modal: {
           eyebrow: "AI Video Production",
           title: "AI videos from product shots or built from scratch",
           description:
-            "We create AI videos for TV ads, social media campaigns, tutorials, internal communications, and stories in settings traditional filming can't easily reach - from product scenes to AI avatars in unique environments.",
+            "We make AI videos for TV, social media, websites and internal use. That includes scenes that are hard or costly to film, such as your product in any setting or an AI presenter in any location.",
           stats: ["TV ads", "Social ads", "Tutorials", "AI avatars"],
           steps: [
             {
               id: "ai-video-use",
               title: "Use cases",
-              text: "AI video for product and service advertising - including TV and social media campaigns - plus educational tutorials and internal campaigns. For example, showing your team in creative settings (Olympics, football match, and more).",
+              text: "AI video for advertising products and services on TV and social media, and for tutorials and internal campaigns. For example, we can show your team at the Olympics or in a football match.",
             },
             {
               id: "ai-video-scenes",
@@ -2175,13 +2138,13 @@ export const en = {
                   id: "ai-video-benefits-1",
                   title: "Unique settings",
                   content:
-                    "Your products and services appear in memorable environments that help you stand out in your industry.",
+                    "Your products and services appear in settings your competitors cannot easily film.",
                 },
                 {
                   id: "ai-video-benefits-2",
                   title: "More accessible pricing",
                   content:
-                    "No film crews, extras, or props to hire - achieve a high-end look at a lower production cost.",
+                    "There are no film crews, extras or props to hire, so a high-end look costs less to produce.",
                 },
               ],
             },
@@ -2204,19 +2167,19 @@ export const en = {
                   id: "ai-video-needs-3",
                   title: "Style and feedback",
                   content:
-                    "Expectations for look - realistic, animated, or with VFX - plus feedback at key production stages.",
+                    "The look you want (realistic, animated or with visual effects) and your feedback at each stage of production.",
                 },
                 {
                   id: "ai-video-needs-4",
                   title: "Industry context",
-                  content: "Sector-specific information so we communicate your message clearly and accurately.",
+                  content: "Facts about your industry, so we get your message right.",
                 },
               ],
             },
             {
               id: "ai-video-pricing",
               title: "Pricing and scope",
-              text: "We work across industries and styles. Pricing is tailored to complexity and video length. After discussing your needs, we send a personalized quote.",
+              text: "We work across industries and styles. The prices are listed on our pricing page: one video on its own, or a monthly plan with a set amount of finished video.",
             },
           ],
           tabs: [
@@ -2240,232 +2203,6 @@ export const en = {
             },
           ],
           defaultTab: "products",
-        },
-      },
-      {
-        title: "Brand Mascot",
-        imgSrc: "/services/icons/ai_mascot.png",
-        imgAlt: "Colorful character illustration",
-        seoTitle: "AI Brand Mascots & Brand Characters | Keplerbay",
-        seoDescription:
-          "AI brand mascots and brand characters that carry your message - animated or realistic, with male and female voice, for posts, stories and video.",
-        modal: {
-          eyebrow: "AI Brand Mascot",
-          title: "A brand character your audience will remember",
-          description:
-            "We create AI brand mascots - brand characters that carry your company message, showcase your products and capture attention. It is one of the most effective ways for people to remember your brand.",
-          stats: ["Animated", "Realistic", "Photos & video", "Male & female voice"],
-          steps: [
-            {
-              id: "mascot-why",
-              title: "Why a mascot",
-              text: "A mascot gives your brand a face and personality - used in campaigns, on your site, in social content and videos to build recognition and trust.",
-            },
-            {
-              id: "mascot-options",
-              title: "Capabilities",
-              items: [
-                {
-                  id: "mascot-options-1",
-                  title: "Style",
-                  content: "Animated or realistic look - matched to your brand tone and target audience.",
-                },
-                {
-                  id: "mascot-options-2",
-                  title: "Formats",
-                  content: "Ready for stills, posts, stories, and AI video with one consistent, recognizable character.",
-                },
-                {
-                  id: "mascot-options-3",
-                  title: "Voice",
-                  content: "Multiple voice options - male and female - for video and spoken content.",
-                },
-              ],
-            },
-            {
-              id: "mascot-process",
-              title: "Process",
-              items: [
-                {
-                  id: "mascot-process-1",
-                  title: "Brief and quote",
-                  content: "Tell us the type and style you want. We send a personalized quote and start after approval.",
-                },
-                {
-                  id: "mascot-process-2",
-                  title: "Looks and voices",
-                  content: "We present several visual directions and suitable voice options to choose from.",
-                },
-                {
-                  id: "mascot-process-3",
-                  title: "Finalization",
-                  content: "You confirm the final look and voice. We develop the chosen style across different settings.",
-                },
-                {
-                  id: "mascot-process-4",
-                  title: "Handover",
-                  content: "You receive finished image assets and voice files of the mascot for ongoing use.",
-                },
-              ],
-            },
-          ],
-          tabs: [
-            {
-              value: "animated",
-              label: "Animated",
-              src: "/services/mascot/mascot1.jpeg",
-              alt: "Animated brand mascot",
-            },
-            {
-              value: "influencer",
-              label: "Influencer",
-              src: "/services/mascot/mascot2.jpeg",
-              alt: "Influencer mascot",
-            },
-            {
-              value: "semi-realistic",
-              label: "Semi-realistic",
-              src: "/services/mascot/mascot3.jpeg",
-              alt: "Semi-realistic brand mascot",
-            },
-          ],
-          defaultTab: "animated",
-        },
-      },
-      {
-        title: "AI Graphic Design",
-        imgSrc: "/services/icons/ai_images.png",
-        imgAlt: "Camera and photography setup",
-        seoTitle: "AI Images & Graphic Design | Keplerbay",
-        seoDescription:
-          "AI images and AI graphic design for posts, stories, web, presentations, logos, and brand documents - matched to your brand style.",
-        modal: {
-          eyebrow: "AI Graphic Design",
-          title: "Images crafted for every touchpoint",
-          description:
-            "We create AI graphic design for online posts, stories, websites, presentations, logos, and any visual material your brand needs - aligned with your identity.",
-          stats: ["Posts", "Stories", "Web", "Logos", "Documents"],
-          steps: [
-            {
-              id: "images-what",
-              title: "What we create",
-              text: "Visuals for social, web, ads, and corporate documents - ready to publish in the sizes and formats you need.",
-            },
-            {
-              id: "images-process",
-              title: "Process",
-              items: [
-                {
-                  id: "images-process-1",
-                  title: "Brief and assets",
-                  content:
-                    "Share what you need and send materials - logo, colors, references, and brand tone guidelines.",
-                },
-                {
-                  id: "images-process-2",
-                  title: "Quote and kickoff",
-                  content: "We send a personalized quote and begin work after your confirmation.",
-                },
-                {
-                  id: "images-process-3",
-                  title: "Delivery and revisions",
-                  content:
-                    "We deliver finished images and refine based on your feedback until you're satisfied.",
-                },
-              ],
-            },
-          ],
-          tabs: [
-            {
-              value: "products",
-              label: "Products",
-              src: "/services/images/image1.jpeg",
-              alt: "Product AI imagery",
-            },
-            {
-              value: "logos",
-              label: "Logos",
-              src: "/services/images/image2.jpeg",
-              alt: "AI logo design",
-            },
-            {
-              value: "graphics",
-              label: "Graphics",
-              src: "/services/images/image3.jpeg",
-              alt: "AI graphic design",
-            },
-          ],
-          defaultTab: "products",
-        },
-      },
-      {
-        title: "Video & Image Automation",
-        imgSrc: "/services/icons/ai_automation.png",
-        imgAlt: "Robotics and automation concept",
-        seoTitle: "Video & Image Automation | Keplerbay",
-        seoDescription:
-          "A repeatable process for generating AI video and AI images in a uniform style - ideal for catalogs, social feeds, and seasonal campaigns.",
-        modal: {
-          eyebrow: "AI Video Automation",
-          title: "From a few images to video - the same way every time",
-          description:
-            "When you have many products to show in a uniform, standardized way, we build a workflow that simplifies your work and quickly generates images and videos to the same standard.",
-          stats: ["Catalogs", "Social media", "Templates", "Batch output"],
-          steps: [
-            {
-              id: "auto-what",
-              title: "What it's for",
-              text: "Automations are ideal for online catalogs, social posts, seasonal campaigns, and anywhere volume and consistent style matter equally.",
-            },
-            {
-              id: "auto-process",
-              title: "Process",
-              items: [
-                {
-                  id: "auto-process-1",
-                  title: "Consultation",
-                  content: "We define scope, goals, and the level of automation you need.",
-                },
-                {
-                  id: "auto-process-2",
-                  title: "Quote",
-                  content: "We send a personalized quote based on complexity and project volume.",
-                },
-                {
-                  id: "auto-process-3",
-                  title: "Workflow design",
-                  content:
-                    "We define the pipeline, templates, and brand rules - similar to video production, but built for repeatable output.",
-                },
-                {
-                  id: "auto-process-4",
-                  title: "Testing and feedback",
-                  content: "We test with your real assets, refine, and finalize before handover.",
-                },
-                {
-                  id: "auto-process-5",
-                  title: "Handover and support",
-                  content:
-                    "You receive documentation, a setup guide, and a ready-to-use tool. We also offer long-term support and improvements.",
-                },
-              ],
-            },
-          ],
-          tabs: [
-            {
-              value: "video",
-              label: "Video",
-              src: "/services/automation/automation1.jpeg",
-              alt: "Automated AI video",
-            },
-            {
-              value: "photos",
-              label: "Photos",
-              src: "/services/automation/automation2.jpeg",
-              alt: "Automated AI photos",
-            },
-          ],
-          defaultTab: "video",
         },
       },
     ],
@@ -2536,6 +2273,11 @@ export const en = {
         label: "How we work",
         items: [
           {
+            id: "who-makes-it",
+            q: "Who makes my video: AI or people?",
+            a: "Both, working together. Our AI agents do much of the production work: they draft the script and storyboard, generate the scenes and assemble the edit. We built and tested those agents ourselves, from our experience of making videos, and they run on the top AI models on the market. People on our team are involved in the process and look after your project.",
+          },
+          {
             id: "turnaround",
             q: "How long does a video take?",
             a: "Most videos are delivered in 3-10 days, depending on the complexity and length. Enterprise clients get priority delivery. If you want the highest quality, we take the time it needs - meeting your expectations always comes first.",
@@ -2595,7 +2337,7 @@ export const en = {
           {
             id: "training",
             q: "Do you teach AI video production?",
-            a: "Yes. We offer training in AI video production - individual lessons, a community on Skool and workshops for teams - so you can learn to make your own videos. Find the details on our Training page.",
+            a: "Yes. We offer training in AI video production - individual lessons and workshops for teams - so you can learn to make your own videos. Find the details on our Training page.",
           },
           {
             id: "mascot",
@@ -2671,131 +2413,23 @@ export const en = {
       { id: "projects", value: "270+", label: "Realized Projects" },
     ],
   },
-  order: {
-    title1: "Get a",
-    title2: "Quote",
-    subtitle: "Fill out the form below to receive a personalized quote.",
-    stepNames: ["Idea", "Details", "Budget", "Summary"],
-    steps: {
-      idea: {
-        title: "Do you have an idea or plot for the video?",
-        yes: "Yes, I have an idea",
-        no: "No, let Keplerbay think of one",
-        placeholder: "Briefly describe your idea..."
-      },
-      details: {
-        title: "Video Details",
-        length: "Duration",
-        style: "Visual Style",
-        tone: "Tone & Voiceover",
-        styles: {
-          realistic: "Photorealistic AI",
-          animated: "3D / 2D Animated",
-          hybrid: "Hybrid (Real + AI)"
-        },
-        lengths: {
-          short: "Short (15-30s)",
-          medium: "Standard (60s)",
-          long: "Long (120s+)"
-        },
-        tones: {
-          dynamic: "Dynamic & Clean",
-          cinematic: "Epic & Cinematic"
-        }
-      },
-      budget: {
-        title: "Budget Range",
-        note: "* Affects 3D render qualities, revisions, and human hours."
-      },
-      summary: {
-        title: "Summary & Checkout",
-        contact: "Your Details",
-        name: "Full Name",
-        email: "Email Address",
-        company: "Company",
-        phone: "Phone Number",
-        terms: "I accept the terms and conditions"
-      }
-    },
-    buttons: {
-      back: "Back",
-      next: "Continue",
-      submit: "Submit Request"
-    }
-  },
   contact: {
-    title1: "Get In",
-    title2: "Touch",
-    subtitle: "Have a project in mind, or just want to explore what AI can do for your brand? Reach out to our team.",
     email: "Email",
     phone: "Phone",
-    address: "Address",
-    hours: "Hours",
-    hoursVal: "Mon-Fri, 9am - 6pm",
     // The legal seat of DT A I, as in the terms and the privacy policy.
     addressVal: "27-29 Nikolay Kopernik Street, floor 2, office 17, Sofia 1574, Bulgaria",
-    copyAddress: "Copy address",
-    formTitle: "Send a Message",
-    name: "Name",
-    emailLbl: "Email",
-    subject: "Subject",
-    subjectPh: "",
-    aboutOptions: {
-      order_video: "I want to order a video",
-      question: "I want to ask a question",
-      collaborate: "I want to collaborate",
-      partner: "I want to partner",
-      other: "Other",
-    },
-    foundUs: "How did you find us?",
-    foundUsPh: "",
-    foundUsOptions: {
-      google: "Google Search",
-      social: "Social media",
-      instagram: "Instagram",
-      tiktok: "TikTok",
-      youtube: "YouTube",
-      referral: "Recommendation / referral",
-      event: "Event / conference",
-      other: "Other",
-    },
-    phoneLbl: "Phone",
-    message: "Message",
-    messagePh: "Tell us about it...",
-    terms: {
-      prefix: "I agree to the",
-      link: "Terms and Conditions",
-      suffix: ".",
-    },
-    send: "Send",
-    sending: "Sending…",
-    sendSuccessTitle: "Message sent",
-    sendSuccessBody: "Thank you - we have received your message and will get back to you shortly.",
-    sendErrorTitle: "Something went wrong",
-    sendErrorBody: "We could not send your message. Please try again in a moment or email us directly."
   },
   quoteForm: {
-    title1: "Request a",
-    title2: "Quote",
-    /** Eyebrow above the wizard once a service is picked: "{service} · step 2 of 5". */
+    /** The form a client briefs a project with (`submit-project-dialog.tsx`). "step 2 of 4" above the steps. */
     stepOf: "step {current} of {total}",
-    serviceNames: {
-      video: "AI video",
-      images: "AI images",
-      mascot: "Brand mascot",
-      automation: "Automation",
-    },
     steps: {
-      service: "Service",
       script: "Script",
       goal: "Goal",
       video: "Video",
       details: "Details",
-      contact: "Contact",
     },
     back: "Back",
     next: "Next",
-    submit: "Send request",
     sending: "Sending…",
     script: {
       title: "Do you have a script ready?",
@@ -2869,136 +2503,6 @@ export const en = {
       notesLabel: "Anything else important we should know?",
       notesPh: "An upcoming event, partner requirements, past experience with video…",
     },
-    contactStep: {
-      title: "Contact details",
-      subtitle: "We'll send your quote to the email you provide.",
-      company: "Company",
-    },
-    images: {
-      specsTitle: "What images do you need?",
-      countLabel: "How many images?",
-      counts: {
-        few: "1-5",
-        some: "6-20",
-        many: "21-50",
-        bulk: "50+",
-      },
-      resolutionLabel: "Resolution",
-      resolutions: {
-        "1080p": "1080p",
-        "2k": "2K",
-        "4k": "4K",
-      },
-      ratioLabel: "Aspect ratio",
-      ratioHint: "Pick every format you need.",
-      ratios: {
-        "16:9": { label: "16:9", hint: "Landscape - web, banners, TV" },
-        "9:16": { label: "9:16", hint: "Portrait - Stories, Reels, TikTok" },
-        "4:5": { label: "4:5", hint: "Feed posts" },
-        "1:1": { label: "1:1", hint: "Square - profile, catalogue" },
-        "3:2": { label: "3:2", hint: "Photo - print, hero images" },
-        other: { label: "Other / mixed", hint: "Tell us in the brief" },
-      },
-      briefTitle: "Describe the images",
-      briefLabel: "What should the images show?",
-      briefPh: "Products, scenes, mood, colours, text on the image, what they are for…",
-      uploadLabel: "Products for the images / example images",
-      uploadHint: "Photos of the product, your logo, or examples of the look you want.",
-      linksLabel: "Links to examples (optional)",
-      linksPh: "Instagram post, website, Pinterest board…",
-      timingTitle: "Usage & timing",
-      usageLabel: "Where will the images be used?",
-      usages: {
-        website: "Website",
-        social: "Social media",
-        ads: "Paid ads",
-        shop: "Online shop / marketplace",
-        print: "Print",
-      },
-      deadlineLabel: "When do you need the images?",
-    },
-    mascot: {
-      styleTitle: "What kind of mascot?",
-      typeLabel: "Type",
-      types: {
-        "2d": { label: "2D", hint: "Illustrated, flat or shaded" },
-        "3d": { label: "3D", hint: "Rendered character with depth" },
-        unsure: { label: "Not sure yet", hint: "We'll recommend" },
-      },
-      styleLabel: "Style",
-      styles: {
-        cartoon: "Cartoon / playful",
-        realistic: "Realistic",
-        minimal: "Minimal / geometric",
-        open: "Open - surprise me",
-      },
-      usageLabel: "Where will the mascot live?",
-      usages: {
-        video: "Videos & ads",
-        social: "Social media",
-        website: "Website & app",
-        merch: "Print & merchandise",
-      },
-      briefTitle: "Tell us about the character",
-      briefLabel: "Who is the mascot and what is it like?",
-      briefPh: "Your brand, audience, the character's personality, a name if you have one…",
-      uploadLabel: "Brand assets & references",
-      uploadHint: "Logo, brand colours, sketches or examples of mascots you like.",
-      linksLabel: "Links to references (optional)",
-      linksPh: "Website, Instagram, a mascot you like…",
-      timingTitle: "Deliverables & timing",
-      deliverablesLabel: "What do you need at the end?",
-      deliverables: {
-        poses: "Set of poses",
-        expressions: "Facial expressions",
-        animation: "Animated versions",
-        stickers: "Stickers / emoji",
-        model: "3D model file",
-      },
-      deadlineLabel: "When do you need the mascot?",
-    },
-    automation: {
-      scopeTitle: "What should we automate?",
-      tasksLabel: "What do you want to produce automatically?",
-      tasks: {
-        productVideos: "Product videos",
-        socialPosts: "Social media posts",
-        adVariations: "Ad variations",
-        imageVariations: "Image variations & backgrounds",
-        personalized: "Personalized videos",
-        other: "Something else",
-      },
-      volumeLabel: "Volume per month",
-      volumes: {
-        small: "up to 10",
-        medium: "10-50",
-        large: "50-200",
-        xl: "200+",
-      },
-      briefTitle: "Describe the pipeline",
-      inputsLabel: "What do you already have?",
-      inputs: {
-        feed: "Product feed / catalogue",
-        images: "Product images",
-        texts: "Texts & scripts",
-        brandKit: "Brand kit",
-        none: "Nothing yet",
-      },
-      briefLabel: "How should it work?",
-      briefPh: "What goes in, what comes out, how often, where it gets published…",
-      uploadLabel: "Examples & materials",
-      uploadHint: "A sample of the input (feed, images) or of the result you expect.",
-      linksLabel: "Links to examples (optional)",
-      linksPh: "Your shop, a competitor's feed, an example video…",
-      timingTitle: "Destinations & timing",
-      platformsLabel: "Where will the output be published?",
-      deadlineLabel: "When would you like to start?",
-    },
-    timing: {
-      noDeadline: "No hard deadline",
-      notesLabel: "Anything else important we should know?",
-      notesPh: "Budget range, an upcoming launch, requirements from a partner…",
-    },
     upload: {
       drop: "Drop a file here or",
       browse: "browse",
@@ -3008,14 +2512,11 @@ export const en = {
       errorType: "This file type is not supported.",
       errorCount: "You can attach up to 5 files.",
     },
-    successTitle: "We received your request!",
-    successBody:
-      "We'll review the details and send you a personalized quote as soon as possible.",
-    successAgain: "New request",
-    successCta: "Explore our other services",
   },
   footer: {
-    desc: "At Keplerbay, we handle end-to-end video production using the latest AI technologies.",
+    desc: "At Keplerbay, our team and our AI agents make your videos together, from the brief to the finished film.",
+    // The footer's own heading, for screen readers and the heading outline (the columns under it are h3).
+    siteLinks: "Site links",
     orderVideo: "Order a video",
     pricing: "Pricing",
     company: "Company",
@@ -3033,7 +2534,6 @@ export const en = {
     // The small line beside the copyright: who the seller is. The full address is in the terms and the privacy policy.
     legalLine: "Keplerbay is a trading name of DT A I, Sofia, Bulgaria.",
     reviews: "Reviews",
-    googleReviews: "reviews on Google",
     copy: "Keplerbay. All rights reserved.",
     made: "Made with ♥ and AI."
   },
@@ -3060,7 +2560,7 @@ export const en = {
     settings: "Settings",
     close: "Close",
     embeds:
-      "Videos play from Bunny Stream and YouTube (privacy-enhanced mode: YouTube sets its cookies only when you press play). The Clutch review badge loads from clutch.co.",
+      "Videos play from Bunny Stream and YouTube (privacy-enhanced mode: YouTube sets its cookies only when you press play).",
     categories: {
       necessary: {
         name: "Necessary",
@@ -3070,8 +2570,8 @@ export const en = {
       },
       analytics: {
         name: "Analytics",
-        desc: "PostHog, on servers in the EU: how the site is used - pages, clicks and session recordings - so we can improve it.",
-        cookies: "ph_* (1 year)",
+        desc: "Google Analytics: visits, pages and where visitors come from. PostHog, on servers in the EU: clicks and session recordings. Both help us improve the site.",
+        cookies: "_ga, _ga_* (2 years) · ph_* (1 year)",
       },
       marketing: {
         name: "Marketing",
@@ -3095,15 +2595,8 @@ export const en = {
     viewAll: "View all programs",
     comingSoon: "Coming soon",
     modalInquiryTitle: "Interested in this program?",
-    modalInquirySubtitle: "Leave your details and we'll get back to you shortly.",
+    modalInquirySubtitle: "Write to us what you want to learn and we'll get back to you shortly.",
     inquirySubjectPrefix: "Training inquiry:",
-    inquiryFormStatePrefix: "Form: Training (page) - ",
-    inquiryForm: {
-      targetLabel: "What do you want to learn?",
-      targetPlaceholder: "e.g. prompt workflows, editing, producing short ads…",
-      whyLabel: "Why do you want to learn it?",
-      whyPlaceholder: "What are you trying to achieve / ship?",
-    },
     cards: {
       individual: {
         title: "Individual lessons",
@@ -3178,7 +2671,7 @@ export const en = {
           "Workshops for groups: design ideas, generate scene images and clips, edit together, and keep style consistent.",
         suitableFor:
           "For teams learning how to create AI videos together - from shaping an idea to a finished edit, with shared steps everyone can repeat.",
-        cta: "Request a proposal",
+        cta: "Contact us",
         image: "/trainings/corporate_banner.jpeg",
         modalIntro:
           "Hands-on workshops for your group: design and iterate on concepts, generate scene images and video clips, edit them into one piece, and keep look, characters, and pacing consistent.",
@@ -3205,7 +2698,7 @@ export const en = {
         ],
       },
     },
-    skoolUrl: "https://www.skool.com/dream-team-ai-video-2879/about",
+    skoolUrl: "",
   },
   mobileNav: {
     home: "Home",

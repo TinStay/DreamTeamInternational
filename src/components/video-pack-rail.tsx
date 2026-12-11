@@ -101,7 +101,7 @@ export function VideoPackRail() {
       {/* The two ways in, on the right under the rail: a subscription (the orange pill, the Business plans) or one video
           (the one-time Personal order, a plain text link beside it - secondary, no pill). */}
       <div className="relative z-10 mt-5 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-3 px-[max(1.25rem,3vw)] sm:justify-end">
-        <TigerCta href={`${pricingPath(language)}?for=business`} label={p.subscribe} className="tiger-cta--orange" />
+        <TigerCta href={`${pricingPath(language)}?for=individual`} label={p.subscribe} className="tiger-cta--orange" />
         <Link
           href={`${pricingPath(language)}?for=individual`}
           className="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[15px] text-white/65 transition-colors duration-200 hover:text-white"
