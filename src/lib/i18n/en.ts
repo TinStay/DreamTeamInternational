@@ -842,7 +842,7 @@ export const en = {
   about: {
     metaTitle: "About us | Keplerbay",
     metaDescription:
-      "Keplerbay is an AI video production company. Our team works with AI agents we built from our own video experience, for brands and creators in the US and worldwide.",
+      "Keplerbay is an AI video production company. Our team works with AI agents we built from our own video experience, for brands and creators worldwide.",
     eyebrow: "About us",
     title1: "We make",
     title2: "AI video",
@@ -1279,7 +1279,7 @@ export const en = {
   seo: {
     // The prices quoted here must match `lib/pricing.ts` (`pricing-copy.test.ts` checks them).
     home: {
-      title: "AI Video Production Company for Brands & Creators | Keplerbay",
+      title: "AI Video Production Company | Brands & Creators | Keplerbay",
       description:
         "AI video ads, brand, product and explainer videos, made by AI agents that our team built and guides. One video from $299, plans from $389/month.",
       keywords: [
@@ -2515,7 +2515,9 @@ export const en = {
     },
   },
   footer: {
-    desc: "At Keplerbay, we handle end-to-end video production using the latest AI technologies.",
+    desc: "At Keplerbay, our team and our AI agents make your videos together, from the brief to the finished film.",
+    // The footer's own heading, for screen readers and the heading outline (the columns under it are h3).
+    siteLinks: "Site links",
     orderVideo: "Order a video",
     pricing: "Pricing",
     company: "Company",

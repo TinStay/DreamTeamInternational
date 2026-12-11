@@ -150,7 +150,7 @@ export const videoTypesEn = {
       name: "Social Media Video Ads",
       tagline: "For Reels, TikTok, Shorts and feeds",
       metaTitle: "AI Social Media Video Ads Production | Keplerbay",
-      metaDescription: `AI video ads for Instagram Reels, TikTok, YouTube Shorts and Facebook, made by our AI agents and our team. Voiceover and subtitles included. Plans from ${LOCAL}/month.`,
+      metaDescription: `AI video ads for Instagram Reels, TikTok, YouTube Shorts and Facebook, made by our AI agents and our team. Voiceover included. Plans from ${LOCAL}/month.`,
       h1: { lead: "Social media", accent: "video ads" },
       intro: [
         "Short video ads for Reels, TikTok and Shorts, made by a production team and delivered every month, so your campaigns always have something new to run.",

@@ -44,6 +44,7 @@ export function Footer() {
   return (
     <footer className="liquid-glass relative mt-20 overflow-hidden border-t border-card-border">
       <div className="relative z-10 mx-auto max-w-[88rem] px-6 pt-12 pb-28 lg:pb-12">
+        <h2 className="sr-only">{f.siteLinks}</h2>
         {/* Five columns while the social profiles are parked (`SOCIAL_LINKS` empty), six with them. */}
         <div
           className={cn(

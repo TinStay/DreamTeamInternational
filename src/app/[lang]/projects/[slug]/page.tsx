@@ -29,7 +29,9 @@ export async function generateMetadata({
   // characters Google shows - the client and the headline are what a searcher reads, so they are never cut for it.
   const base = t.projects.detail.metaTitle.replace("{name}", item.name).replace("{headline}", item.headline);
   const branded = `${base} | ${BRAND_NAME}`;
-  const title = branded.length <= 60 ? branded : base;
+  // A headline too long for that drops the words "Case Study" (the breadcrumb and the page still say it).
+  const short = `${item.name}: ${item.headline}`;
+  const title = branded.length <= 60 ? branded : base.length <= 60 ? base : short;
   return {
     title,
     description: item.description,
