@@ -9,6 +9,7 @@ import { checkoutConsent, checkoutStudioParams, checkoutTaxAndInvoice, lineTax }
 import { invoiceSummary } from "@/lib/invoices";
 import { billingDetailsOf, parseBillingDetails, saveBillingDetails } from "@/lib/billing-details";
 import { sendOrderInvoice, voidOpenOrderInvoices } from "@/lib/invoice-orders";
+import { voidStaleRequestInvoices } from "@/lib/project-request-invoices";
 
 const isRateLimited = createRateLimiter(60_000, 10);
 
@@ -70,6 +71,8 @@ export async function POST(request: Request) {
   if (byInvoice) {
     // "Pay" pressed again: the request's earlier invoice is replaced, never doubled.
     await voidOpenOrderInvoices(stripe, customer, (m) => m.request_id === row.id);
+    // And the invoices of requests this one replaced, or that were withdrawn: they must not stay payable.
+    await voidStaleRequestInvoices(stripe, admin, customer);
     try {
       const invoice = await sendOrderInvoice(stripe, {
         customer,

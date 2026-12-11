@@ -183,6 +183,8 @@ export function ProjectChanges({
     setRequests((prev) => [req, ...prev.filter((r) => !(r.kind === kind && r.status === "awaiting_payment"))]);
     if (req.costSeconds > 0) notifyCreditsChanged();
     if (req.status === "awaiting_payment") return (await pay(req)) ? null : c.errors.generic;
+    // A free request may have replaced one with an unpaid invoice: that invoice is closed.
+    void fetch("/api/project-requests/void", { method: "POST" }).catch(() => undefined);
     notifyProject(project.id, "change_request", { requestId: req.id });
     setNotice(c.sent);
     return null;
@@ -197,6 +199,8 @@ export function ProjectChanges({
       if (!error && data) {
         setRequests((prev) => prev.map((x) => (x.id === r.id ? requestFromRow(data as Record<string, unknown>) : x)));
         if (r.costSeconds > 0) notifyCreditsChanged();
+        // Its unpaid invoice, if one was sent, is closed in Stripe so it can no longer be paid.
+        if (r.costCents > 0) void fetch("/api/project-requests/void", { method: "POST" }).catch(() => undefined);
       } else setNotice(c.errors.generic);
     }
     setRowBusy(null);
