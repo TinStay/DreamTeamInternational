@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { jsonLd as jsonLdHtml } from "@/lib/seo";
+import { useReservedAccordionHeight } from "@/lib/use-reserved-accordion-height";
 
 /*
  * The FAQ: the questions in topics (`faq.groups` - packs & pricing, your
@@ -41,6 +42,7 @@ export function FaqSection({ className }: { className?: string }) {
   const { t, language } = useLanguage();
   const faq = t.faq;
   const [active, setActive] = useState<string>(faq.groups[0]?.key ?? "pricing");
+  const listRef = useReservedAccordionHeight<HTMLDivElement>();
 
   // FAQPage structured data — read by Google (rich results) and AI answer engines.
   const jsonLd = {
@@ -104,6 +106,9 @@ export function FaqSection({ className }: { className?: string }) {
           </JourneyItem>
 
           <JourneyItem index={1} from="right" className="min-w-0 flex-1">
+            {/* The height of the tallest topic with its longest answer open is reserved, so the footer under the
+                questions stays still when one opens or the topic changes. */}
+            <div ref={listRef} className="relative">
             {faq.groups.map((group) => (
               // Every topic stays in the HTML (`keepMounted` - an inactive one is `hidden`) and so does every closed
               // answer (`hiddenUntilFound`), so crawlers and AI assistants read the whole FAQ, not just the open topic.
@@ -133,6 +138,7 @@ export function FaqSection({ className }: { className?: string }) {
                 </motion.div>
               </TabsContent>
             ))}
+            </div>
           </JourneyItem>
         </Tabs>
       </div>

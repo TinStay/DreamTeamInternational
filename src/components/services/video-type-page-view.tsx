@@ -10,6 +10,7 @@ import { GetPlanBand } from "@/components/get-plan-band";
 import { PlanFit } from "@/components/services/plan-fit";
 import { VideoTypeCards } from "@/components/services/video-type-cards";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useReservedAccordionHeight } from "@/lib/use-reserved-accordion-height";
 import { AmbientFilm } from "@/components/ui/ambient-film";
 import { bunnyThumbnailUrl } from "@/lib/bunny-stream";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -40,6 +41,7 @@ const H2 = "font-heading text-[clamp(28px,3.6vw,56px)] leading-[1] font-black up
 const SPLIT = "grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16";
 
 export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
+  const questionsRef = useReservedAccordionHeight<HTMLDivElement>();
   const { t, language } = useLanguage();
   const shared = t.videoTypes.shared;
   const copy = t.videoTypes.pages[kind];
@@ -174,6 +176,8 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
           </Link>
         </div>
         {/* Closed answers stay in the HTML, so search engines and assistants read every one. */}
+        {/* The height with the longest answer open is reserved, so the page below stays still when a question opens. */}
+        <div ref={questionsRef} className="relative">
         <Accordion hiddenUntilFound defaultValue={[questions[0].q]} className="gap-2.5">
           {questions.map((item) => (
             <AccordionItem
@@ -190,6 +194,7 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
             </AccordionItem>
           ))}
         </Accordion>
+        </div>
       </section>
 
       <VideoTypeCards title={shared.related} relatedTo={kind} className={SECTION} />
