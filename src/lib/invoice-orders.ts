@@ -122,11 +122,18 @@ export async function planProduct(stripe: Stripe, planKey: string, name: string)
   return created.id;
 }
 
-/** One period from `from`, less an hour: Stripe refuses an anchor later than the plan's next natural billing date. */
+/**
+ * One period from `from`, less an hour: Stripe refuses an anchor later than the plan's next natural billing date. A day
+ * the next month does not have is the month's last one, as Stripe counts it (31 January -> 28 February): a plain
+ * `setUTCMonth(+1)` rolled over into March, Stripe refused the anchor and the paid plan never started.
+ */
 export function nextPeriodAnchor(interval: "month" | "year", from = new Date()): number {
+  const months = interval === "year" ? 12 : 1;
   const next = new Date(from);
-  if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1);
-  else next.setUTCMonth(next.getUTCMonth() + 1);
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  next.setUTCDate(Math.min(from.getUTCDate(), lastDay));
   return Math.floor(next.getTime() / 1000) - 3600;
 }
 
