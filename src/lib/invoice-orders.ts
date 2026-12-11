@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
+import { addEurEquivalent } from "@/lib/eur-equivalent";
 import { hasLiveSubscription } from "@/lib/subscriptions";
 
 /**
@@ -54,6 +55,8 @@ export async function sendOrderInvoice(stripe: Stripe, order: OrderInvoice): Pro
     ...tax.taxBehavior,
     ...tax.taxCode,
   });
+  // The tax base and the VAT in euro, at the ECB's rate (Bulgarian VAT law; `lib/eur-equivalent.ts`).
+  await addEurEquivalent(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   return stripe.invoices.sendInvoice(finalized.id ?? "");
 }
