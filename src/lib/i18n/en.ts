@@ -298,7 +298,6 @@ export const en = {
         "No filming or footage needed",
         "One aspect ratio per video, your choice",
         "Delivered in 3-10 days, by complexity",
-        "Unlimited requests, one in production at a time",
         "You own all videos & source files",
         "Pause or cancel anytime"
       ],
