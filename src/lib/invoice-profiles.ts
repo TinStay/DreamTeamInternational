@@ -8,16 +8,23 @@ import { LEGAL_NAME_FULL, LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
  * - `bg` - a client in Bulgaria: in Bulgarian, 20% VAT, the company named in Cyrillic.
  * - `intl_zero` - a company outside Bulgaria that gave its tax ID at checkout: 0% VAT under чл. 21, ал. 2 ЗДДС
  *   (Fiverr / Israel, MindGuard / Switzerland), plus the reverse-charge line for an EU business.
- * - `intl_vat` - a person outside Bulgaria: Bulgarian VAT, no exemption line.
+ * - `intl_vat` - a person (or a company with no VAT number) in another EU country: Bulgarian VAT, no exemption line.
+ * - `third_person` - a person outside the EU: no VAT under чл. 21, ал. 6 ЗДДС.
  *
- * Video production is a general service (the owner, 08-11-2026; tax code `txcd_20030000`): a person pays 20% wherever
- * they are (чл. 21, ал. 1), a company that gives its tax ID pays none - Stripe Tax charges the same.
+ * The rules are the accountant's table of 11-11-2026 ("ДДС по клиенти"): Bulgaria 20%; an EU company with a VAT number
+ * none (чл. 21, ал. 2, reverse charge); an EU company without one and an EU person 20%; a company outside the EU none
+ * (чл. 21, ал. 2); **a person outside the EU none (чл. 21, ал. 6)**. Stripe Tax would charge that last one 20% (video
+ * production is a general service, tax code `txcd_20030000`), so the customer is marked `tax_exempt: exempt`
+ * (`applyInvoiceProfile`) - and unmarked again if their country becomes an EU one.
  *
  * Stripe's invoice templates can only be made in the Dashboard, so the same texts are written onto the **Stripe customer**
  * (`invoice_settings.footer` / `custom_fields`, `preferred_locales`) once their country is known. Every invoice for that
  * customer - a site payment, a renewal, one the team sends, one made by hand in the Dashboard - then carries them.
  */
-export type InvoiceProfileKey = "bg" | "intl_zero" | "intl_vat";
+export type InvoiceProfileKey = "bg" | "intl_zero" | "intl_vat" | "third_person";
+
+/** Set on a customer this module made tax-exempt itself, so it only ever undoes its own mark (never the team's). */
+export const AUTO_EXEMPT_KEY = "auto_tax_exempt";
 
 /** EU member states (ISO 3166-1 alpha-2), Bulgaria included. */
 export const EU_COUNTRIES = new Set([
@@ -30,7 +37,8 @@ export function invoiceProfileFor(country: string | null | undefined, hasTaxId: 
   const code = (country ?? "").trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(code)) return null;
   if (code === "BG") return "bg";
-  return companyAbroad || hasTaxId ? "intl_zero" : "intl_vat";
+  if (companyAbroad || hasTaxId) return "intl_zero";
+  return EU_COUNTRIES.has(code) ? "intl_vat" : "third_person";
 }
 
 /** The bank line under every invoice. The IBAN is read from the environment only - it is never written in the code. */
@@ -68,7 +76,7 @@ export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | nul
   const footer = `${LEGAL_NAME_FULL} · UIC ${LEGAL_UIC} · VAT ${LEGAL_VAT} · ${EN_ADDRESS}${bankLine}`;
   const customFields = [{ name: "Date of supply", value: "Same as the invoice date" }];
   if (key === "intl_zero") {
-    customFields.push({ name: "VAT / ДДС", value: "0% - чл. 21, ал. 2 от ЗДДС" });
+    customFields.push({ name: "VAT", value: "0% - Art. 21, para. 2 of the Bulgarian VAT Act" });
     if (EU_COUNTRIES.has((country ?? "").toUpperCase())) {
       customFields.push({ name: "Reverse charge", value: "Art. 196 Directive 2006/112/EC" });
     } else if (companyNumber) {
@@ -76,6 +84,7 @@ export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | nul
       customFields.push({ name: "Client company no.", value: companyNumber.slice(0, 140) });
     }
   }
+  if (key === "third_person") customFields.push({ name: "VAT", value: "0% - Art. 21, para. 6 of the Bulgarian VAT Act" });
   customFields.push({ name: "Payment terms", value: "By the due date shown above" });
   return { footer, customFields, locales: ["en"] };
 }
@@ -99,7 +108,14 @@ export async function applyInvoiceProfile(stripe: Stripe, customerId: string): P
     if (!key) return null;
     const settings = invoiceSettingsFor(key, country, bankDetails(), customer.metadata?.company_number ?? "");
     const current = customer.invoice_settings;
+    // A person outside the EU pays no VAT: the customer is marked exempt, and unmarked when that stops being true.
+    const autoExempt = customer.metadata?.[AUTO_EXEMPT_KEY] === "true";
+    const exempt: { tax_exempt?: "exempt" | "none"; flag?: string } =
+      key === "third_person"
+        ? customer.tax_exempt === "exempt" ? {} : { tax_exempt: "exempt", flag: "true" }
+        : autoExempt && customer.tax_exempt === "exempt" ? { tax_exempt: "none", flag: "" } : {};
     const same =
+      !exempt.tax_exempt &&
       customer.metadata?.invoice_profile === key &&
       current?.footer === settings.footer &&
       JSON.stringify(current?.custom_fields ?? []) === JSON.stringify(settings.customFields);
@@ -107,7 +123,8 @@ export async function applyInvoiceProfile(stripe: Stripe, customerId: string): P
       await stripe.customers.update(customerId, {
         preferred_locales: settings.locales,
         invoice_settings: { footer: settings.footer, custom_fields: settings.customFields },
-        metadata: { invoice_profile: key },
+        ...(exempt.tax_exempt ? { tax_exempt: exempt.tax_exempt } : {}),
+        metadata: { invoice_profile: key, ...(exempt.flag !== undefined ? { [AUTO_EXEMPT_KEY]: exempt.flag } : {}) },
       });
     }
     return key;

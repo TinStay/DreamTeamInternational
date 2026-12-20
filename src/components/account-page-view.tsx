@@ -160,7 +160,7 @@ export function AccountPageView({
                       </span>
                     </td>
                     <td className="py-3 pr-4 text-white/80">{formatVideoTime(order.seconds)}</td>
-                    <td className="py-3 pr-4 font-semibold tabular-nums">{formatPrice(order.amountCents / 100)}</td>
+                    <td className="py-3 pr-4 font-semibold tabular-nums">{formatPrice(order.amountCents / 100, order.currency === "eur" ? "eur" : "usd")}</td>
                     <td className="py-3">
                       <span className={order.status === "paid" ? "text-emerald-300" : order.status === "pending" ? "text-white/60" : "text-[#ffb066]"}>{o.status[order.status] ?? order.status}</span>
                     </td>

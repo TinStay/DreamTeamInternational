@@ -7,6 +7,7 @@ import { IconAlertTriangle, IconChevronRight, IconClock, IconFolderFilled, IconM
 import { ACCOUNT_CARD } from "@/components/account-shell";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { InboxCard, hasMissingPayment } from "@/components/admin/inbox-card";
+import { EuThresholdCard } from "@/components/admin/eu-threshold-card";
 import { StatusChip } from "@/components/project-status-chip";
 import { TeamProjectPopup } from "@/components/team-project-popup";
 import { TeamClientsView } from "@/components/team-clients-view";
@@ -159,6 +160,8 @@ export function TeamDashboardView({
         {stat(d.stats.delivered, counts.delivered)}
         {stat(d.stats.overdue, overdue, "warn")}
       </div>
+
+      <EuThresholdCard className="mt-3" />
 
       {/* The lists: Projects or Clients, switched by the chip (the light slides to the chosen one). */}
       <section ref={listRef} className="mt-10 scroll-mt-24">

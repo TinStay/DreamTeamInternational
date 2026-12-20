@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
-import { addEurEquivalent } from "@/lib/eur-equivalent";
+import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
+import { toBulgarianLine, toBulgarianMemo } from "@/lib/invoice-language";
 import { hasLiveSubscription } from "@/lib/subscriptions";
 
 /**
@@ -23,6 +24,8 @@ export const isInvoiceOrder = (m: Stripe.Metadata | null | undefined) => m?.flow
 export type OrderInvoice = {
   customer: string;
   amountCents: number;
+  /** Dollars unless the client is in the European Union (`currencyForCountry`). */
+  currency?: "usd" | "eur";
   /** The invoice's one line. */
   line: string;
   /** The memo above the lines (what happens next, the renewal). */
@@ -30,33 +33,36 @@ export type OrderInvoice = {
   metadata: Stripe.MetadataParam;
   /** The customer already carries their invoice texts (`lib/invoice-profiles.ts`). */
   profiled: boolean;
+  /** A client in Bulgaria: the line and the memo are written in Bulgarian (`lib/invoice-language.ts`). */
+  bulgarian?: boolean;
 };
 
-/** Writes, finalizes and emails one order's invoice (USD, before tax; Stripe Tax on top when it is on). */
+/** Writes, finalizes and emails one order's invoice (in the order's currency, before tax; Stripe Tax on top when it is on). */
 export async function sendOrderInvoice(stripe: Stripe, order: OrderInvoice): Promise<Stripe.Invoice> {
   const tax = lineTax();
+  const currency = order.currency ?? "usd";
   const invoice = await stripe.invoices.create({
     customer: order.customer,
-    currency: "usd",
+    currency,
     collection_method: "send_invoice",
     days_until_due: INVOICE_DUE_DAYS,
     automatic_tax: { enabled: taxEnabled() },
     pending_invoice_items_behavior: "exclude",
     ...(order.profiled ? {} : { footer: INVOICE_FOOTER }),
-    ...(order.memo ? { description: order.memo } : {}),
+    ...(order.memo ? { description: order.bulgarian ? toBulgarianMemo(order.memo) : order.memo } : {}),
     metadata: { ...order.metadata, flow: INVOICE_FLOW },
   });
   await stripe.invoiceItems.create({
     customer: order.customer,
     invoice: invoice.id,
-    currency: "usd",
+    currency,
     amount: order.amountCents,
-    description: order.line,
+    description: order.bulgarian ? toBulgarianLine(order.line) : order.line,
     ...tax.taxBehavior,
     ...tax.taxCode,
   });
-  // The tax base and the VAT in euro, at the ECB's rate (Bulgarian VAT law; `lib/eur-equivalent.ts`).
-  await addEurEquivalent(stripe, invoice.id ?? "");
+  // The tax base and the VAT in euro on an invoice in dollars, then its number in our series (`lib/invoice-numbers.ts`).
+  await prepareInvoiceDraft(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   return stripe.invoices.sendInvoice(finalized.id ?? "");
 }
@@ -168,7 +174,7 @@ export async function startInvoicedSubscription(stripe: Stripe, invoice: { id: s
       billing_cycle_anchor: nextPeriodAnchor(interval, invoice.paidAt ? new Date(invoice.paidAt * 1000) : new Date()),
       proration_behavior: "none",
       automatic_tax: { enabled: taxEnabled() },
-      items: [{ price_data: { currency: "usd", unit_amount: amount, recurring: { interval }, product, ...tax.taxBehavior } }],
+      items: [{ price_data: { currency: m.currency === "eur" ? "eur" : "usd", unit_amount: amount, recurring: { interval }, product, ...tax.taxBehavior } }],
       metadata: {
         user_id: m.user_id,
         plan_key: m.plan_key,

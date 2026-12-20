@@ -105,7 +105,9 @@ export const en = {
       label: "Video length",
       unit: "{n} seconds",
       value: "{n} seconds - {price}",
-      hint: "$299 for up to 20 seconds, +$119 for every extra 10 seconds. Longer than 2 minutes? Look at the Business plans."
+      hint: "$299 for up to 20 seconds, +$119 for every extra 10 seconds. Longer than 2 minutes? Look at the Business plans.",
+      // The same line for a visitor priced in euro: {base} and {extra} come from the euro price list.
+      hintIn: "{base} for up to 20 seconds, +{extra} for every extra 10 seconds. Longer than 2 minutes? Look at the Business plans."
     },
     customPrice: "Let's talk",
     customPer: "custom volume & terms",
@@ -292,6 +294,8 @@ export const en = {
         missing: []
       }
     },
+    // The currency switch beside the billing toggle: dollars, or euro for the European Union.
+    currency: { label: "Currency", usd: "$ USD", eur: "€ EUR" },
     everyPlan: {
       title: "Every plan includes",
       items: [
@@ -305,7 +309,8 @@ export const en = {
       revisionText:
         "= one round of changes per video, covering up to 30% of the video's length (e.g. up to 9 seconds of a 30-second video). Fixes for errors on our side are always free and don't count as a revision.",
       scriptTerm: "Scriptwriting add-on",
-      scriptText: "= $100 per 30 seconds of video (included in Brand). Without it, you provide the script or voiceover text."
+      scriptText: "= $100 per 30 seconds of video (included in Brand). Without it, you provide the script or voiceover text.",
+      scriptTextEur: "= €90 per 30 seconds of video (included in Brand). Without it, you provide the script or voiceover text."
     },
     // Under the Business plans: a company is saved on its account before it orders (business-details-card.tsx).
     companyFirst: {
@@ -315,7 +320,9 @@ export const en = {
     note: {
       individual:
         "Prices in USD, before tax - any sales tax or VAT is added at checkout. Individual plans are for personal and creator use - advertising a business requires a Business plan.",
-      business: "Prices in USD, before tax - any sales tax or VAT is added at checkout. Business plans include full commercial use."
+      business: "Prices in USD, before tax - any sales tax or VAT is added at checkout. Business plans include full commercial use.",
+      // Shown under the cards while the prices are in euro.
+      eur: "Prices in EUR for clients in the European Union, before tax - VAT is added on the invoice. Clients elsewhere are priced and invoiced in USD."
     },
     // The questions under the plans (`pricing-faq.tsx`) - picked from `faq.groups` by id, so the answers live in one place.
     faq: {
@@ -541,7 +548,8 @@ export const en = {
       due: "Due {date}",
       view: "View",
       pay: "Pay now",
-      pdf: "PDF"
+      pdf: "PDF",
+      bgCopy: "BG copy"
     },
     currentPlan: "Current plan",
     timeLeft: "Video time left",
@@ -1051,7 +1059,7 @@ export const en = {
         cancel: "Cancel",
         line: "Description",
         linePlaceholder: "e.g. 60-second product film, 16:9 + 9:16",
-        amount: "Amount (USD, before tax)",
+        amount: "Amount (before tax; EUR for a client in the EU, USD otherwise)",
         addLine: "Add a line",
         removeLine: "Remove line",
         dueIn: "Due in (days)",
@@ -1074,6 +1082,18 @@ export const en = {
       }
     },
     stats: { total: "All projects", new: "New briefs", inWork: "In work", inReview: "In review", delivered: "Delivered", overdue: "Overdue" },
+    // The admin dashboard's watch on the 10,000 euro limit for sales to EU clients without a VAT number.
+    euThreshold: {
+      title: "EU sales without a VAT number {year}",
+      amount: "{total} of {limit}",
+      loading: "Loading…",
+      failed: "Could not read Stripe",
+      hint: "Before VAT, all EU countries together (Bulgaria not counted). Past the limit, the client's own country's VAT applies - tell the accountant before it is reached.",
+      near: "Close to the limit. Tell the accountant now - past it, the client's own country's VAT applies.",
+      over: "The limit is passed. Stop and call the accountant: these sales now need the client's own country's VAT.",
+      count: "{n} invoices counted.",
+      missing: "{n} more in dollars have no euro value recorded, so the real total is higher."
+    },
     search: "Search project or client",
     stageFilter: "Filter by stage",
     all: "All",
@@ -2223,7 +2243,7 @@ export const en = {
           {
             id: "cost",
             q: "How much does an AI video cost?",
-            a: "Personal is a single video for $299 (up to 20 seconds, +$119 for every extra 10 seconds). Monthly plans start at $389 a month for individuals (Creator, 40 seconds of video a month; Pro, 1 minute for $629) and at $990 a month for businesses (Local, 1.5 minutes; Brand, 3 minutes for $3,490). Enterprise is priced around your campaigns. All prices are in US dollars, before tax, on the Pricing page - any sales tax or VAT is added at checkout.",
+            a: "Personal is a single video for $299 (up to 20 seconds, +$119 for every extra 10 seconds). Monthly plans start at $389 a month for individuals (Creator, 40 seconds of video a month; Pro, 1 minute for $629) and at $990 a month for businesses (Local, 1.5 minutes; Brand, 3 minutes for $3,490). Enterprise is priced around your campaigns. All prices are in US dollars (in euro for clients in the European Union), before tax, on the Pricing page - any sales tax or VAT is added at checkout.",
           },
           {
             id: "one-time-vs-subscription",

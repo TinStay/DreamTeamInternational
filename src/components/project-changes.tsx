@@ -31,6 +31,7 @@ import {
   DURATION_STEP,
   FORMAT_OPTIONS,
   TOPUP_CENTS_PER_SECOND,
+  requestCostIn,
   canRequest,
   deadlineCost,
   formatsOf,
@@ -48,6 +49,8 @@ import type { ClientProject } from "@/lib/client-projects";
 import { cn } from "@/lib/utils";
 import { InvoiceOrderDialog, type OrderDetails, type OrderResult, type SentInvoice } from "@/components/invoice-order-dialog";
 import { formatMoney } from "@/components/invoice-list";
+import { useCurrency } from "@/lib/use-currency";
+import type { Currency } from "@/lib/pricing";
 
 const PEARL = "bg-[linear-gradient(115deg,#ff5e00,#ff9a3c)]";
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -60,8 +63,11 @@ const KIND_ICON: Record<ChangeKind, ReactNode> = {
   revision: <IconRefresh className="size-full" stroke={2.4} aria-hidden />,
 };
 
-/** "$59.50" for cents with a remainder, "$150" for whole dollars. */
-const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/** "$59.50" for cents with a remainder, "$150" for whole units - in euro for a client in the European Union. */
+const money = (cents: number, currency: Currency = "usd") =>
+  `${currency === "eur" ? "€" : "$"}${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/** A request's price as the client will be charged: the database's dollar cents, or their euro price. */
+const shownIn = (currency: Currency) => (cents: number, kind: string) => money(requestCostIn(currency, kind, cents), currency);
 
 /**
  * "Change this project", at the foot of the project page: while a project is being made the client can ask to move its
@@ -89,6 +95,7 @@ export function ProjectChanges({
   /** Told which kinds have a request waiting for the team, so the drawer's facts can say so. */
   onPendingChange?: (pending: PendingChanges) => void;
 }) {
+  const currency = useCurrency();
   const { t } = useLanguage();
   const c = t.account.projectsPage.changes;
   const credits = useCredits(!sample, sample ? SAMPLE_CREDITS : undefined);
@@ -222,11 +229,12 @@ export function ProjectChanges({
     if (r.kind === "format") return c.summary.format.replace("{format}", String(d.format ?? ""));
     return c.summary.revision;
   };
+  const shown = shownIn(currency);
   const costOf = (r: ProjectRequest) =>
     r.costCents > 0 && r.costSeconds > 0
-      ? c.costMixed.replace("{n}", formatVideoTime(r.costSeconds)).replace("{amount}", money(r.costCents))
+      ? c.costMixed.replace("{n}", formatVideoTime(r.costSeconds)).replace("{amount}", shown(r.costCents, r.kind))
       : r.costCents > 0
-        ? money(r.costCents)
+        ? shown(r.costCents, r.kind)
         : r.costSeconds > 0
           ? c.costSeconds.replace("{n}", formatVideoTime(r.costSeconds))
           : c.free;
@@ -309,7 +317,7 @@ export function ProjectChanges({
                 {r.status === "awaiting_payment" ? (
                   <button type="button" disabled={rowBusy === r.id || sample} onClick={() => void payNow(r)} className={cn("inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-white transition-[transform,opacity] duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50", PEARL)}>
                     <IconCreditCardFilled className="size-3.5" aria-hidden />
-                    {c.payNow.replace("{amount}", money(r.costCents))}
+                    {c.payNow.replace("{amount}", shown(r.costCents, r.kind))}
                   </button>
                 ) : null}
                 {r.status === "awaiting_payment" || (r.status === "requested" && !r.paidAt && r.costCents === 0) ? (
@@ -331,7 +339,7 @@ export function ProjectChanges({
             if (!next) setBillingFor(null);
           }}
           title={c.invoiceTitle.replace("{kind}", summary(billingFor))}
-          price={formatMoney(billingFor.costCents)}
+          price={formatMoney(requestCostIn(currency, billingFor.kind, billingFor.costCents), currency)}
           afterPaid={t.plans.invoiceOrder.afterPaid.request}
           submit={payWithDetails}
         />
@@ -393,6 +401,7 @@ function Frame({ ratio, box, picked, icon }: { ratio: [number, number]; box: num
 }
 
 function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeKind; project: ClientProject; balance: number; onClose: () => void; onSend: SendFn }) {
+  const currency = useCurrency();
   const { t, language } = useLanguage();
   const c = t.account.projectsPage.changes;
   const current = project.durationSeconds ?? 0;
@@ -623,11 +632,12 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
     else if (costCents === 0) onClose();
   }
 
+  const shown = shownIn(currency);
   const costLabel =
     costCents > 0 && costSeconds > 0
-      ? c.costMixed.replace("{n}", formatVideoTime(costSeconds)).replace("{amount}", money(costCents))
+      ? c.costMixed.replace("{n}", formatVideoTime(costSeconds)).replace("{amount}", shown(costCents, kind))
       : costCents > 0
-        ? money(costCents)
+        ? shown(costCents, kind)
         : costSeconds > 0
           ? c.costSeconds.replace("{n}", formatVideoTime(costSeconds))
           : c.free;
@@ -659,7 +669,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
           >
             <div className="mt-5 rounded-2xl border border-rose-400/35 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(244,63,94,0.14),transparent_60%),rgba(255,255,255,0.02)] p-4">
               <p className="text-sm font-semibold text-rose-200">{c.duration.topupTitle.replace("{n}", formatVideoTime(bought))}</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/60">{c.duration.topupText.replace("{price}", money(TOPUP_CENTS_PER_SECOND))}</p>
+              <p className="mt-1 text-xs leading-relaxed text-white/60">{c.duration.topupText.replace("{price}", shown(TOPUP_CENTS_PER_SECOND, "duration"))}</p>
               <Link
                 href={`${pricingPath(language)}?for=individual`}
                 className="group mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-4 text-xs font-semibold text-white/85 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#ff8a1f]/60 hover:bg-white/10"
@@ -697,7 +707,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
           className="group inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[linear-gradient(115deg,#ff5e00_0%,#ff8a1f_45%,#ffb066_100%)] px-6 text-[15px] font-bold text-white shadow-[0_14px_34px_-14px_rgba(255,106,20,0.85)] transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-12px_rgba(255,106,20,1)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
         >
           {costCents > 0 ? <IconCreditCardFilled className="size-[18px]" aria-hidden /> : null}
-          {busy ? c.sending : costCents > 0 ? c.pay.replace("{amount}", money(costCents)) : c.send}
+          {busy ? c.sending : costCents > 0 ? c.pay.replace("{amount}", shown(costCents, kind)) : c.send}
           <IconArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
         </button>
         <button type="button" onClick={onClose} className="inline-flex h-12 cursor-pointer items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white/80 transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white">

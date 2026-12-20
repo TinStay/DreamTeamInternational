@@ -46,7 +46,7 @@ const displayDate = (iso: string) => iso.split("-").reverse().join("-");
 /** Minor units converted to euro cents at the ECB's rate. */
 export const toEurCents = (minor: number, rate: number) => Math.round(minor / rate);
 
-/** The footer line itself: Bulgarian on a Bulgarian client's invoice, both languages on every other. */
+/** The footer line itself: in Bulgarian on a Bulgarian client's invoice, in English on every other (one language per invoice). */
 export function eurLine(amounts: { baseMinor: number; vatMinor: number; currency: string }, ecb: EcbRate, bulgarian: boolean): string {
   const code = amounts.currency.toUpperCase();
   const base = money(toEurCents(amounts.baseMinor, ecb.rate), bulgarian);
@@ -54,7 +54,7 @@ export function eurLine(amounts: { baseMinor: number; vatMinor: number; currency
   const rate = bulgarian ? String(ecb.rate).replace(".", ",") : String(ecb.rate);
   const date = displayDate(ecb.date);
   if (bulgarian) return `Равностойност в евро (чл. 26 ЗДДС): данъчна основа ${base} EUR · ДДС ${vat} EUR · курс на ЕЦБ от ${date}: 1 EUR = ${rate} ${code}`;
-  return `Equivalent in euro / Равностойност в евро (чл. 26 ЗДДС): tax base / данъчна основа EUR ${base} · VAT / ДДС EUR ${vat} · ECB rate of / курс на ЕЦБ от ${date}: EUR 1 = ${code} ${rate}`;
+  return `Equivalent in euro (Art. 26 of the Bulgarian VAT Act): tax base EUR ${base} · VAT EUR ${vat} · ECB rate of ${date}: EUR 1 = ${code} ${rate}`;
 }
 
 /**

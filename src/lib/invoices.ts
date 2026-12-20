@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
-import { addEurEquivalent } from "@/lib/eur-equivalent";
+import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
+import { customerCurrency } from "@/lib/client-currency";
 import { applyInvoiceProfile } from "@/lib/invoice-profiles";
 
 /** One invoice, as the client's account page and the team's client window show it. */
@@ -92,9 +93,11 @@ export async function sendCustomInvoice(stripe: Stripe, customerId: string, user
   const tax = lineTax();
   // The client's invoice texts (Bulgarian / international) from their address; the plain footer while it is unknown.
   const profiled = (await applyInvoiceProfile(stripe, customerId)) !== null;
+  // Euro for a client in the European Union, dollars anywhere else: the amounts the team typed are in that currency.
+  const currency = await customerCurrency(stripe, customerId);
   const invoice = await stripe.invoices.create({
     customer: customerId,
-    currency: "usd",
+    currency,
     collection_method: "send_invoice",
     days_until_due: draft.daysUntilDue,
     automatic_tax: { enabled: taxEnabled() },
@@ -107,15 +110,15 @@ export async function sendCustomInvoice(stripe: Stripe, customerId: string, user
     await stripe.invoiceItems.create({
       customer: customerId,
       invoice: invoice.id,
-      currency: "usd",
+      currency,
       amount: line.amountCents,
       description: line.description,
       ...tax.taxBehavior,
       ...tax.taxCode,
     });
   }
-  // The tax base and the VAT in euro, at the ECB's rate (Bulgarian VAT law; `lib/eur-equivalent.ts`).
-  await addEurEquivalent(stripe, invoice.id ?? "");
+  // The tax base and the VAT in euro on an invoice in dollars, then its number in our series (`lib/invoice-numbers.ts`).
+  await prepareInvoiceDraft(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   return stripe.invoices.sendInvoice(finalized.id ?? "");
 }

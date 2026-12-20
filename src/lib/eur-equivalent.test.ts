@@ -18,9 +18,9 @@ describe("the euro line on an invoice", () => {
       "Равностойност в евро (чл. 26 ЗДДС): данъчна основа 914,97 EUR · ДДС 182,99 EUR · курс на ЕЦБ от 11-12-2026: 1 EUR = 1,082 USD",
     );
     const en = eurLine({ baseMinor: 99000, vatMinor: 0, currency: "usd" }, ecb, false);
-    expect(en).toContain("tax base / данъчна основа EUR 914.97");
-    expect(en).toContain("VAT / ДДС EUR 0.00");
-    expect(en).toContain("11-12-2026: EUR 1 = USD 1.082");
+    expect(en).toBe("Equivalent in euro (Art. 26 of the Bulgarian VAT Act): tax base EUR 914.97 · VAT EUR 0.00 · ECB rate of 11-12-2026: EUR 1 = USD 1.082");
+    // One language per invoice: no Cyrillic on an English invoice.
+    expect(en).not.toMatch(/[\u0400-\u04FF]/);
   });
 
   it("adds the line after the company footer of a draft, once, and never to a euro invoice", async () => {

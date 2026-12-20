@@ -14,7 +14,7 @@ export function orderRow(spec: CheckoutSpec, userId: string, billing: Billing) {
     billing: spec.oneTime ? null : billing,
     seconds: spec.seconds,
     amount_cents: spec.amountCents,
-    currency: "usd",
+    currency: spec.currency,
     status: "pending" as OrderStatus,
   };
 }

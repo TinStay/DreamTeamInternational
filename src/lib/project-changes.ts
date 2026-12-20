@@ -1,4 +1,4 @@
-import { ONE_TIME } from "@/lib/pricing";
+import { ONE_TIME, ONE_TIME_EUR, type Currency } from "@/lib/pricing";
 import type { ClientProject, ProjectStatus } from "@/lib/client-projects";
 
 /**
@@ -20,6 +20,25 @@ export const DURATION_STEP = 5;
 export const MAX_FILM_SECONDS = 600;
 /** A second bought outside a plan: the one-time order's price for extra length ($119 per 10 seconds). */
 export const TOPUP_CENTS_PER_SECOND = Math.round((ONE_TIME.extra * 100) / ONE_TIME.step);
+
+/**
+ * A request's price in euro. The database prices every request in dollar cents (`request_project_change()`); a client in
+ * the European Union pays the euro list instead - each kind's unit price swapped for its euro one (the owner, 11-12-2026:
+ * converted and rounded): a day sooner 45, a revision 45, a second of video 10.90 (the one-time order's 109 per 10 s).
+ */
+export const EUR_REQUEST_UNITS: Record<ChangeKind, { usd: number; eur: number }> = {
+  deadline: { usd: CHANGE_PRICES.deadlinePerDayCents, eur: 4500 },
+  revision: { usd: CHANGE_PRICES.extraRevisionCents, eur: 4500 },
+  duration: { usd: TOPUP_CENTS_PER_SECOND, eur: Math.round((ONE_TIME_EUR.extra * 100) / ONE_TIME.step) },
+  format: { usd: TOPUP_CENTS_PER_SECOND, eur: Math.round((ONE_TIME_EUR.extra * 100) / ONE_TIME.step) },
+};
+
+/** What a request priced in dollar cents costs in the client's currency (cents of it). */
+export function requestCostIn(currency: Currency, kind: string, usdCents: number): number {
+  const unit = (EUR_REQUEST_UNITS as Record<string, { usd: number; eur: number } | undefined>)[kind];
+  if (currency !== "eur" || !unit || usdCents <= 0) return usdCents;
+  return Math.round((usdCents / unit.usd) * unit.eur);
+}
 
 /** Seconds a request costs, split into what the video time covers and what is bought (and for how much). */
 export function splitCost(seconds: number, balance: number): { fromBalance: number; bought: number; cents: number } {

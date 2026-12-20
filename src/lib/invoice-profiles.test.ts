@@ -12,9 +12,12 @@ describe("invoiceProfileFor", () => {
     expect(invoiceProfileFor("DE", true)).toBe("intl_zero");
     expect(invoiceProfileFor("IL", true)).toBe("intl_zero");
   });
-  it("gives a person abroad the invoice with VAT, inside the EU and outside it", () => {
+  it("gives a person in the EU the invoice with VAT, and a person outside it the one without (the accountant's table)", () => {
     expect(invoiceProfileFor("FR", false)).toBe("intl_vat");
-    expect(invoiceProfileFor("US", false)).toBe("intl_vat");
+    expect(invoiceProfileFor("US", false)).toBe("third_person");
+    expect(invoiceProfileFor("CH", false)).toBe("third_person");
+    const fields = invoiceSettingsFor("third_person", "US", null).customFields;
+    expect(fields).toContainEqual({ name: "VAT", value: "0% - Art. 21, para. 6 of the Bulgarian VAT Act" });
   });
   it("gives a customer marked reverse-charge the 0% invoice, with or without a tax ID", () => {
     expect(invoiceProfileFor("US", false, true)).toBe("intl_zero");
@@ -44,7 +47,7 @@ describe("invoiceSettingsFor", () => {
     expect(swiss.footer).toContain("DT A I Ltd.");
     expect(swiss.footer).not.toContain("ДТ Ей Ай");
     expect(swiss.footer).not.toContain("IBAN");
-    expect(swiss.customFields).toContainEqual({ name: "VAT / ДДС", value: "0% - чл. 21, ал. 2 от ЗДДС" });
+    expect(swiss.customFields).toContainEqual({ name: "VAT", value: "0% - Art. 21, para. 2 of the Bulgarian VAT Act" });
     expect(swiss.customFields.some((f) => f.name === "Reverse charge")).toBe(false);
     const german = invoiceSettingsFor("intl_zero", "DE", null);
     expect(german.customFields.some((f) => f.name === "Reverse charge")).toBe(true);
@@ -55,7 +58,7 @@ describe("invoiceSettingsFor", () => {
     }
   });
   it("gives the invoice with VAT no exemption line", () => {
-    expect(invoiceSettingsFor("intl_vat", "FR", null).customFields.some((f) => f.name === "VAT / ДДС")).toBe(false);
+    expect(invoiceSettingsFor("intl_vat", "FR", null).customFields.some((f) => f.name === "VAT")).toBe(false);
   });
 });
 
@@ -83,6 +86,25 @@ describe("applyInvoiceProfile", () => {
     const { stripe, update } = stripeWith({ address: null });
     expect(await applyInvoiceProfile(stripe, "cus_1")).toBeNull();
     expect(update).not.toHaveBeenCalled();
+  });
+  it("marks a person outside the EU exempt from VAT, and unmarks them when they move into the EU", async () => {
+    const us = stripeWith({ address: { country: "US" } as Stripe.Address, tax_exempt: "none" });
+    expect(await applyInvoiceProfile(us.stripe, "cus_1")).toBe("third_person");
+    expect(us.update).toHaveBeenCalledWith("cus_1", expect.objectContaining({ tax_exempt: "exempt", metadata: { invoice_profile: "third_person", auto_tax_exempt: "true" } }));
+
+    const moved = stripeWith({ address: { country: "DE" } as Stripe.Address, tax_exempt: "exempt", metadata: { auto_tax_exempt: "true", invoice_profile: "third_person" } });
+    expect(await applyInvoiceProfile(moved.stripe, "cus_1")).toBe("intl_vat");
+    expect(moved.update).toHaveBeenCalledWith("cus_1", expect.objectContaining({ tax_exempt: "none", metadata: { invoice_profile: "intl_vat", auto_tax_exempt: "" } }));
+
+    // An exemption the team set by hand in Stripe is never undone.
+    const byHand = stripeWith({ address: { country: "DE" } as Stripe.Address, tax_exempt: "exempt" });
+    await applyInvoiceProfile(byHand.stripe, "cus_1");
+    expect(byHand.update).toHaveBeenCalledWith("cus_1", expect.not.objectContaining({ tax_exempt: expect.anything() }));
+
+    // A person in the EU or in Bulgaria is never marked.
+    const fr = stripeWith({ address: { country: "FR" } as Stripe.Address, tax_exempt: "none" });
+    await applyInvoiceProfile(fr.stripe, "cus_1");
+    expect(fr.update).toHaveBeenCalledWith("cus_1", expect.not.objectContaining({ tax_exempt: expect.anything() }));
   });
   it("never throws", async () => {
     const stripe = { customers: { retrieve: vi.fn().mockRejectedValue(new Error("down")) } } as unknown as Stripe;

@@ -46,8 +46,8 @@ export function InvoiceOrderDialog({
   onOpenChange: (open: boolean) => void;
   /** What is being ordered, e.g. "Creator - monthly plan". */
   title: string;
-  /** Its price before tax, e.g. "$389.00 / month". */
-  price: string;
+  /** Its price before tax, e.g. "$389.00 / month" - or a function of the billing country picked in the window (euro in the EU). */
+  price: string | ((country: string) => string);
   /** The renewal sentence of a plan (subscriptions only). */
   renewal?: string | null;
   /** What happens once the invoice is paid. */
@@ -159,7 +159,7 @@ export function InvoiceOrderDialog({
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ff8a1f]">{c.eyebrow}</p>
             <DialogTitle className="mt-2 pr-12 font-heading text-3xl font-black uppercase leading-none">{title}</DialogTitle>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-heading text-2xl font-black tracking-[-0.01em]">{price}</span>
+              <span className="font-heading text-2xl font-black tracking-[-0.01em]">{typeof price === "function" ? price(form.country) : price}</span>
               <span className="text-[13px] text-[#9a9ba3]">{c.plusTax}</span>
             </p>
             <DialogDescription className="mt-4 rounded-xl border border-white/[0.09] bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-white/75">

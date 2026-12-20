@@ -191,7 +191,7 @@ export function TeamClientInvoices({ userId, sample = false }: { userId: string;
         </p>
       ) : null}
 
-      {invoices === null ? <p className="mt-3 text-sm text-white/45">{t.team.clients.loading}</p> : <InvoiceList invoices={invoices} />}
+      {invoices === null ? <p className="mt-3 text-sm text-white/45">{t.team.clients.loading}</p> : <InvoiceList bulgarianCopy invoices={invoices} />}
     </div>
   );
 }

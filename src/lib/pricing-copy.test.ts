@@ -71,3 +71,35 @@ describe("the prices in the copy", () => {
     expect(organization.priceRange).toBe(`${formatPrice(prices.oneTimeFrom)} - ${formatPrice(prices.highest)}+`);
   });
 });
+
+describe("the euro price list (clients in the European Union)", () => {
+  it("prices every plan that has a dollar price, a little under it", async () => {
+    const { PLANS, EUR_PRICES, planPrice, currencyForCountry, oneTimeCost, formatPrice } = await import("@/lib/pricing");
+    for (const plan of [...PLANS.individual, ...PLANS.business]) {
+      if (plan.price == null) continue;
+      const eur = planPrice(plan, "eur")!;
+      expect(EUR_PRICES[plan.key]).toBe(eur);
+      expect(eur).toBeLessThan(plan.price);
+      expect(eur).toBeGreaterThan(plan.price * 0.85);
+    }
+    expect(currencyForCountry("de")).toBe("eur");
+    expect(currencyForCountry("BG")).toBe("eur");
+    expect(currencyForCountry("US")).toBe("usd");
+    expect(currencyForCountry("GB")).toBe("usd");
+    expect(currencyForCountry(null)).toBe("usd");
+    expect(oneTimeCost(40, "eur")).toBe(279 + 2 * 109);
+    expect(formatPrice(3190, "eur")).toBe("€3,190");
+  });
+
+  it("orders and change requests are priced in the client's currency", async () => {
+    const { checkoutFor } = await import("@/lib/checkout");
+    const { requestCostIn } = await import("@/lib/project-changes");
+    expect(checkoutFor("local", "monthly", undefined, "eur")).toMatchObject({ amountCents: 89000, currency: "eur" });
+    expect(checkoutFor("local", "annual", undefined, "eur")).toMatchObject({ amountCents: 890000, currency: "eur" });
+    expect(checkoutFor("local", "monthly")).toMatchObject({ amountCents: 99000, currency: "usd" });
+    expect(requestCostIn("eur", "deadline", 10000)).toBe(9000);
+    expect(requestCostIn("eur", "revision", 4900)).toBe(4500);
+    expect(requestCostIn("eur", "duration", 11900)).toBe(10900);
+    expect(requestCostIn("usd", "duration", 11900)).toBe(11900);
+  });
+});

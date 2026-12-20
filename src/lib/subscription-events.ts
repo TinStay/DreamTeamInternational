@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { PLAN_SECONDS } from "@/lib/credits";
-import { PLANS, planPricing, type PlanKey } from "@/lib/pricing";
+import { PLANS, planPricing, type PlanKey, EUR_PRICES } from "@/lib/pricing";
 import { isLiveStatus } from "@/lib/subscription-status";
 
 /**
@@ -38,8 +38,12 @@ export const monthlyCents = (p: PlanPrice) => (p.interval === "year" ? p.amountC
 export function planForPrice(p: PlanPrice): PlanKey | null {
   for (const plan of [...PLANS.individual, ...PLANS.business]) {
     if (plan.oneTime || plan.custom || plan.price == null) continue;
-    const cents = p.interval === "year" ? planPricing(plan.price, "annual").annualTotal * 100 : plan.price * 100;
-    if (cents === p.amountCents) return plan.key;
+    // The dollar list and the euro one (clients in the European Union): either price is this plan.
+    for (const price of [plan.price, EUR_PRICES[plan.key]]) {
+      if (price == null) continue;
+      const cents = p.interval === "year" ? planPricing(price, "annual").annualTotal * 100 : price * 100;
+      if (cents === p.amountCents) return plan.key;
+    }
   }
   return null;
 }
