@@ -1,5 +1,6 @@
 "use client";
 
+import type { Currency } from "@/lib/pricing";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { supabaseConfigured } from "@/lib/supabase/config";
@@ -7,6 +8,8 @@ import { isLiveStatus } from "@/lib/subscription-status";
 import type { Billing } from "@/lib/pricing";
 
 /** Exactly what the signed-in client bought, for the plan card and the plan details window. */
+const currencyOf = (value: unknown): Currency => (String(value ?? "").toLowerCase() === "eur" ? "eur" : "usd");
+
 export type MyPlan =
   | {
       kind: "subscription";
@@ -15,10 +18,12 @@ export type MyPlan =
       billing: Billing | null;
       /** Per billing period, in cents (null until the webhook has mirrored it). */
       amountCents: number | null;
+      /** The currency it was bought in: dollars, or euro in the European Union. */
+      currency: Currency;
       periodEnd: string | null;
       cancelAtPeriodEnd: boolean;
     }
-  | { kind: "one_time"; planKey: string; seconds: number; amountCents: number; paidAt: string | null }
+  | { kind: "one_time"; planKey: string; seconds: number; amountCents: number; currency: Currency; paidAt: string | null }
   | { kind: "none" };
 
 /** Fired after the client changes their plan (cancel / resume), so every plan card reads it again. */
@@ -57,7 +62,7 @@ export function useMyPlan(enabled = true, fallback?: MyPlan): MyPlan | null {
 
       const { data: sub } = await supabase
         .from("subscriptions")
-        .select("plan_key, status, billing, amount_cents, current_period_end, cancel_at_period_end")
+        .select("plan_key, status, billing, amount_cents, currency, current_period_end, cancel_at_period_end")
         .eq("user_id", auth.user.id)
         .order("updated_at", { ascending: false })
         .limit(1)
@@ -69,6 +74,7 @@ export function useMyPlan(enabled = true, fallback?: MyPlan): MyPlan | null {
           status: String(sub.status),
           billing: billingOf(sub.billing),
           amountCents: typeof sub.amount_cents === "number" ? sub.amount_cents : null,
+          currency: currencyOf(sub.currency),
           periodEnd: sub.current_period_end ?? null,
           cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
         });
@@ -76,7 +82,7 @@ export function useMyPlan(enabled = true, fallback?: MyPlan): MyPlan | null {
 
       const { data: order } = await supabase
         .from("orders")
-        .select("plan_key, purchase_type, billing, seconds, amount_cents, paid_at")
+        .select("plan_key, purchase_type, billing, seconds, amount_cents, currency, paid_at")
         .eq("user_id", auth.user.id)
         .eq("status", "paid")
         .order("created_at", { ascending: false })
@@ -84,10 +90,10 @@ export function useMyPlan(enabled = true, fallback?: MyPlan): MyPlan | null {
         .maybeSingle();
       if (order && order.purchase_type === "subscription" && !sub) {
         // Paid a moment ago: the order is settled, the subscription mirror not yet.
-        return done({ kind: "subscription", planKey: String(order.plan_key), status: "active", billing: billingOf(order.billing), amountCents: Number(order.amount_cents) || null, periodEnd: null, cancelAtPeriodEnd: false });
+        return done({ kind: "subscription", planKey: String(order.plan_key), status: "active", billing: billingOf(order.billing), amountCents: Number(order.amount_cents) || null, currency: currencyOf(order.currency), periodEnd: null, cancelAtPeriodEnd: false });
       }
       if (order && order.purchase_type === "one_time") {
-        return done({ kind: "one_time", planKey: String(order.plan_key), seconds: Number(order.seconds) || 0, amountCents: Number(order.amount_cents) || 0, paidAt: order.paid_at ?? null });
+        return done({ kind: "one_time", planKey: String(order.plan_key), seconds: Number(order.seconds) || 0, amountCents: Number(order.amount_cents) || 0, currency: currencyOf(order.currency), paidAt: order.paid_at ?? null });
       }
       done({ kind: "none" });
     })();

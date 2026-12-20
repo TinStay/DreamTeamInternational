@@ -5,7 +5,7 @@ import Link from "next/link";
 import { IconCheck, IconDiamondFilled, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { ONE_TIME, formatPrice, oneTimeCost, planPricing, type Billing, type Plan, type PlanTint } from "@/lib/pricing";
+import { ONE_TIME, ONE_TIME_EUR, formatPrice, oneTimeCost, planPrice, planPricing, type Billing, type Currency, type Plan, type PlanTint } from "@/lib/pricing";
 
 /**
  * One plan's card, after the client's "AI Video Subscription Plans" file, on its dark palette: a black card washed
@@ -37,12 +37,15 @@ const fill = (template: string, values: Record<string, string | number>) =>
 export function PricingCard({
   plan,
   billing,
+  currency = "usd",
   href,
   onBuy,
   busy = false,
 }: {
   plan: Plan;
   billing: Billing;
+  /** Dollars, or euro for a visitor in the European Union. */
+  currency?: Currency;
   /** Where a custom plan goes (the contact page). */
   href: string;
   /** Buying a pack: called for every plan that is not custom (the page starts the checkout); a one-time plan passes its length. */
@@ -52,9 +55,12 @@ export function PricingCard({
   const { t } = useLanguage();
   const p = t.plans;
   const copy = p.tiers[plan.key];
+  const price = planPrice(plan, currency);
+  const fmt = (amount: number) => formatPrice(amount, currency);
+  const otc = (seconds: number) => oneTimeCost(seconds, currency);
   const subscription = !plan.oneTime && !plan.custom && plan.price !== undefined;
   const annual = billing === "annual" && subscription;
-  const pricing = plan.price !== undefined ? planPricing(plan.price, billing) : null;
+  const pricing = price !== undefined ? planPricing(price ?? 0, billing) : null;
   // The one-time video's length, on the slider.
   const [secs, setSecs] = useState<number>(ONE_TIME.baseSecs);
   const s = p.lengthSlider;
@@ -91,18 +97,18 @@ export function PricingCard({
           </>
         ) : plan.oneTime && plan.price !== undefined ? (
           <>
-            <span className="font-heading text-4xl font-black leading-none tracking-[-0.02em] tabular-nums" aria-live="polite">{formatPrice(oneTimeCost(secs))}</span>
+            <span className="font-heading text-4xl font-black leading-none tracking-[-0.02em] tabular-nums" aria-live="polite">{fmt(otc(secs))}</span>
             <span className="text-[13.5px] text-[#9a9ba3]">{p.oneTimePer}</span>
           </>
         ) : pricing && plan.price !== undefined ? (
           <>
             {annual ? (
               <span className="font-heading text-[22px] font-extrabold text-[#ff1f5a] line-through decoration-2">
-                {formatPrice(plan.price)}
+                {fmt(price ?? 0)}
               </span>
             ) : null}
             <span className="font-heading text-4xl font-black leading-none tracking-[-0.02em]">
-              {formatPrice(pricing.perMonth)}
+              {fmt(pricing.perMonth)}
             </span>
             <span className="text-[13.5px] text-[#9a9ba3]">{annual ? p.perMonthAnnual : p.perMonth}</span>
           </>
@@ -111,8 +117,8 @@ export function PricingCard({
       {subscription && pricing ? (
         <p className="mt-2 text-[13px] font-semibold text-[#9a9ba3]">
           {annual
-            ? fill(p.savedAnnual, { amount: formatPrice(pricing.saved), total: formatPrice(pricing.annualTotal) })
-            : fill(p.saveAnnual, { amount: formatPrice(pricing.saved), n: pricing.percent })}
+            ? fill(p.savedAnnual, { amount: fmt(pricing.saved), total: fmt(pricing.annualTotal) })
+            : fill(p.saveAnnual, { amount: fmt(pricing.saved), n: pricing.percent })}
         </p>
       ) : null}
 
@@ -135,7 +141,7 @@ export function PricingCard({
               step={ONE_TIME.step}
               value={secs}
               onChange={(e) => setSecs(Number(e.target.value))}
-              aria-valuetext={fill(s.value, { n: secs, price: formatPrice(oneTimeCost(secs)) })}
+              aria-valuetext={fill(s.value, { n: secs, price: fmt(otc(secs)) })}
               className="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-[#ff6a14] [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#ff8a1f] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[linear-gradient(115deg,#ff5e00,#ffb066)] [&::-webkit-slider-thumb]:shadow-[0_0_14px_rgba(255,110,20,0.65)] [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110"
               style={{ background: `linear-gradient(90deg, #ff6a14 0%, #ffb066 ${((secs - ONE_TIME.baseSecs) / (ONE_TIME.maxSecs - ONE_TIME.baseSecs)) * 100}%, rgba(255,255,255,0.1) ${((secs - ONE_TIME.baseSecs) / (ONE_TIME.maxSecs - ONE_TIME.baseSecs)) * 100}%)` }}
             />
@@ -143,7 +149,7 @@ export function PricingCard({
               <span>{fill(s.unit, { n: ONE_TIME.baseSecs })}</span>
               <span>{fill(s.unit, { n: ONE_TIME.maxSecs })}</span>
             </div>
-            <p className="mt-2 text-[12.5px] text-[#9a9ba3]">{s.hint}</p>
+            <p className="mt-2 text-[12.5px] text-[#9a9ba3]">{currency === "eur" ? fill(s.hintIn, { base: fmt(ONE_TIME_EUR.base), extra: fmt(ONE_TIME_EUR.extra) }) : s.hint}</p>
           </div>
         ) : (
           <p className="mt-1.5 text-[12.5px] text-[#9a9ba3]">{copy.volumeNote}</p>
@@ -151,7 +157,7 @@ export function PricingCard({
         {plan.secs && pricing ? (
           <p className="mt-2">
             <span className={PEARL_TAG}>
-              {fill(p.vsOneTime, { n: Math.round((1 - pricing.perMonth / oneTimeCost(plan.secs)) * 100) })}
+              {fill(p.vsOneTime, { n: Math.round((1 - pricing.perMonth / otc(plan.secs)) * 100) })}
             </span>
           </p>
         ) : null}
@@ -208,7 +214,7 @@ export function PricingCard({
           the period, that it renews until cancelled, and that cancelling is online. Stripe's checkout repeats it. */}
       {subscription && pricing ? (
         <p className="mt-2.5 text-center text-[12px] leading-snug text-[#9a9ba3]">
-          {fill(p.renewal, { total: formatPrice(annual ? pricing.annualTotal : plan.price ?? 0) })}{" "}
+          {fill(p.renewal, { total: fmt(annual ? pricing.annualTotal : price ?? 0) })}{" "}
           {annual ? p.renewalAnnual : p.renewalMonthly}
         </p>
       ) : null}

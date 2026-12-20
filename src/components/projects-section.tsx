@@ -21,7 +21,7 @@ import { bunnyMp4Url, bunnyThumbnailUrl, type BunnyVideo } from "@/lib/bunny-str
 import { youtubeThumbnailUrl } from "@/lib/portfolio-highlights";
 import { projectDisplayFont } from "@/lib/project-fonts";
 import { PROJECTS, type Project, type ProjectCategoryKey } from "@/lib/projects";
-import { projectPath } from "@/lib/routes";
+import { planPath, projectPath } from "@/lib/routes";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -303,7 +303,7 @@ export function ProjectRow({ project, index, flip = index % 2 === 1 }: { project
 }
 
 /**
- * Case-study list (`/projects`): title + quote CTA on top and every project
+ * Case-study list (`/projects`): title + "Get your plan" on top and every project
  * in `PROJECTS` (all of them have a case study) as a row - the film on one
  * side, the copy on the other, the sides alternating down the page. The
  * category menu that used to sit on the left is gone.
@@ -316,7 +316,7 @@ export function ProjectsSection({
   variant?: "home" | "page";
   className?: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const p = t.projects;
   const Heading = variant === "page" ? "h1" : "h2";
 
@@ -328,9 +328,8 @@ export function ProjectsSection({
             {p.title1} <span className="text-section-accent">{p.title2}</span>
           </Heading>
           <p className="max-w-2xl text-lg text-muted-foreground">{p.subtitle}</p>
-          {/* The site's main CTA, as everywhere else, under the line - down to the page's own service cards (the
-              wizard, `#quote`). */}
-          <ButtonWithIcon href="#quote" surface="auto" className="mt-6">
+          {/* The site's main CTA, as everywhere else, under the line: the price list. */}
+          <ButtonWithIcon href={planPath(language)} surface="auto" className="mt-6">
             {p.cta}
           </ButtonWithIcon>
         </header>

@@ -19,7 +19,7 @@ const LINK =
  * date and a Pay link), and links to Stripe's hosted page and the PDF. The account page and the team's client window
  * both show it.
  */
-export function InvoiceList({ invoices }: { invoices: InvoiceSummary[] }) {
+export function InvoiceList({ invoices, bulgarianCopy = false }: { invoices: InvoiceSummary[]; /** The team's view: a link to each invoice's Bulgarian copy (the company's record). */ bulgarianCopy?: boolean }) {
   const { t } = useLanguage();
   const v = t.account.invoices;
   if (invoices.length === 0) return <p className="mt-2 text-sm text-white/55">{v.empty}</p>;
@@ -56,6 +56,11 @@ export function InvoiceList({ invoices }: { invoices: InvoiceSummary[] }) {
                     <a href={inv.hostedUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
                       {inv.status === "open" ? v.pay : v.view}
                       <IconExternalLink className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+                    </a>
+                  ) : null}
+                  {bulgarianCopy && inv.status !== "draft" ? (
+                    <a href={`/api/team/invoices/bg?id=${encodeURIComponent(inv.id)}`} target="_blank" rel="noopener noreferrer" className={LINK}>
+                      {v.bgCopy}
                     </a>
                   ) : null}
                   {inv.pdfUrl ? (

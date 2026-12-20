@@ -30,7 +30,7 @@ const open = (plan: MyPlan) => {
 
 describe("PlanDetailsDialog", () => {
   it("shows an annual subscription exactly as bought, with its features, the revision rule and Upgrade", () => {
-    const dialog = open({ kind: "subscription", planKey: "brand", status: "active", billing: "annual", amountCents: 3490000, periodEnd: "2027-10-07T00:00:00Z", cancelAtPeriodEnd: false });
+    const dialog = open({ kind: "subscription", planKey: "brand", status: "active", billing: "annual", amountCents: 3490000, currency: "usd", periodEnd: "2027-10-07T00:00:00Z", cancelAtPeriodEnd: false });
     const w = within(dialog);
     expect(w.getByRole("heading", { name: dict.plans.tiers.brand.name })).toBeTruthy();
     expect(w.getByText(d.subscription)).toBeTruthy();
@@ -50,14 +50,14 @@ describe("PlanDetailsDialog", () => {
   });
 
   it("says Ends on for a subscription cancelled at the period's end", () => {
-    const w = within(open({ kind: "subscription", planKey: "creator", status: "active", billing: "monthly", amountCents: 38900, periodEnd: "2026-11-07T00:00:00Z", cancelAtPeriodEnd: true }));
+    const w = within(open({ kind: "subscription", planKey: "creator", status: "active", billing: "monthly", amountCents: 38900, currency: "usd", periodEnd: "2026-11-07T00:00:00Z", cancelAtPeriodEnd: true }));
     expect(w.getByText(d.ends)).toBeTruthy();
     expect(w.queryByText(d.renews)).toBeNull();
     expect(w.getByText("$389")).toBeTruthy();
   });
 
   it("shows a one-time video with its length, price and the way to order another - no Upgrade", () => {
-    const w = within(open({ kind: "one_time", planKey: "personal", seconds: 60, amountCents: 77500, paidAt: "2026-10-05T12:00:00Z" }));
+    const w = within(open({ kind: "one_time", planKey: "personal", seconds: 60, amountCents: 77500, currency: "usd", paidAt: "2026-10-05T12:00:00Z" }));
     expect(w.getByText(d.oneTime)).toBeTruthy();
     expect(w.getByText("$775")).toBeTruthy();
     expect(w.getByText(d.oneTimePaid)).toBeTruthy();
@@ -69,11 +69,11 @@ describe("PlanDetailsDialog", () => {
   it("invites a client without a plan to pick one", () => {
     const w = within(open({ kind: "none" }));
     expect(w.getByRole("heading", { name: d.noneTitle })).toBeTruthy();
-    expect(w.getByRole("link", { name: new RegExp(d.seePlans) }).getAttribute("href")).toBe("/en/pricing?for=business");
+    expect(w.getByRole("link", { name: new RegExp(d.seePlans) }).getAttribute("href")).toBe("/en/pricing?for=individual");
   });
 
   it("shows the video time per month once, without repeating the period", () => {
-    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, periodEnd: null, cancelAtPeriodEnd: false }));
+    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, currency: "usd", periodEnd: null, cancelAtPeriodEnd: false }));
     expect(w.getByText(`${dict.plans.tiers.pro.volume} ${dict.plans.tiers.pro.volumeUnit}`)).toBeTruthy();
     expect(w.queryByText(/every month/)).toBeNull();
   });
@@ -81,7 +81,7 @@ describe("PlanDetailsDialog", () => {
   it("cancels a subscription after asking, at the end of the paid period, then offers to resume", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ cancelAtPeriodEnd: true, periodEnd: "2026-11-08T00:00:00Z" }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, periodEnd: "2026-11-08T00:00:00Z", cancelAtPeriodEnd: false }));
+    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, currency: "usd", periodEnd: "2026-11-08T00:00:00Z", cancelAtPeriodEnd: false }));
 
     fireEvent.click(w.getByRole("button", { name: d.cancel }));
     // Nothing happens before the client confirms - and they can back out.
@@ -102,7 +102,7 @@ describe("PlanDetailsDialog", () => {
   it("resumes a cancelled subscription", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ cancelAtPeriodEnd: false, periodEnd: "2026-11-08T00:00:00Z" }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, periodEnd: "2026-11-08T00:00:00Z", cancelAtPeriodEnd: true }));
+    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, currency: "usd", periodEnd: "2026-11-08T00:00:00Z", cancelAtPeriodEnd: true }));
     fireEvent.click(w.getByRole("button", { name: d.resume }));
     await waitFor(() => expect(w.getByRole("button", { name: d.cancel })).toBeTruthy());
     expect(fetchMock).toHaveBeenCalledWith("/api/subscription", expect.objectContaining({ body: JSON.stringify({ action: "resume" }) }));
@@ -111,7 +111,7 @@ describe("PlanDetailsDialog", () => {
 
   it("says so when cancelling fails, and keeps the plan as it was", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "failed" }), { status: 502 })));
-    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, periodEnd: "2026-11-08T00:00:00Z", cancelAtPeriodEnd: false }));
+    const w = within(open({ kind: "subscription", planKey: "pro", status: "active", billing: "monthly", amountCents: 62900, currency: "usd", periodEnd: "2026-11-08T00:00:00Z", cancelAtPeriodEnd: false }));
     fireEvent.click(w.getByRole("button", { name: d.cancel }));
     fireEvent.click(w.getByRole("button", { name: d.cancelConfirm }));
     await waitFor(() => expect(w.getByRole("alert").textContent).toBe(d.cancelError));
@@ -119,7 +119,7 @@ describe("PlanDetailsDialog", () => {
   });
 
   it("offers no cancel button for a one-time video", () => {
-    const w = within(open({ kind: "one_time", planKey: "personal", seconds: 20, amountCents: 29900, paidAt: null }));
+    const w = within(open({ kind: "one_time", planKey: "personal", seconds: 20, amountCents: 29900, currency: "usd", paidAt: null }));
     expect(w.queryByRole("button", { name: d.cancel })).toBeNull();
   });
 });

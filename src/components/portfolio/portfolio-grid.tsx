@@ -93,7 +93,7 @@ function YoutubePreview({ id, tall }: { id: string; tall: boolean }) {
  * pointer, or on a touch screen while it is the tile in the middle of the screen (`active`: one at a time, whichever its
  * source). A click opens the full player.
  */
-function Tile({ item, active, label, playLabel, onOpen }: { item: PortfolioItem; active: boolean; label: string; playLabel: string; onOpen: () => void }) {
+export function Tile({ item, active, label, playLabel, onOpen }: { item: PortfolioItem; active: boolean; label: string; playLabel: string; onOpen: () => void }) {
   const [hovered, setHovered] = useState(false);
   const [preview, setPreview] = useState(false);
   const coarse = useMediaQuery("(hover: none)");
@@ -158,7 +158,7 @@ function Tile({ item, active, label, playLabel, onOpen }: { item: PortfolioItem;
 }
 
 /** The full player over the page (Escape / the backdrop / the X close it). */
-function Lightbox({ item, label, closeLabel, onClose }: { item: PortfolioItem | null; label: string; closeLabel: string; onClose: () => void }) {
+export function Lightbox({ item, label, closeLabel, onClose }: { item: PortfolioItem | null; label: string; closeLabel: string; onClose: () => void }) {
   const tall = item?.orientation === "tall";
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loaded = item !== null && loadedId === item.id;
@@ -210,7 +210,7 @@ function Lightbox({ item, label, closeLabel, onClose }: { item: PortfolioItem | 
  * On a touch screen: the tile nearest the middle of the screen once the page has stopped moving, the one that plays.
  * A wait after the last scroll event, so a fling through the grid starts no players on its way.
  */
-function useCentreTile(enabled: boolean, tiles: unknown) {
+export function useCentreTile(enabled: boolean, tiles: unknown) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return;

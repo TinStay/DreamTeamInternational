@@ -85,7 +85,7 @@ describe("ProjectChanges", () => {
     fireEvent.change(slider, { target: { value: "60" } });
     expect(dialog.getByText(c.costMixed.replace("{n}", "45 sec").replace("{amount}", "$178.50"))).toBeTruthy();
     expect(dialog.getByText(c.duration.topupTitle.replace("{n}", "15 sec"))).toBeTruthy();
-    expect(dialog.getByRole("link", { name: new RegExp(c.duration.upgrade) }).getAttribute("href")).toBe("/en/pricing?for=business");
+    expect(dialog.getByRole("link", { name: new RegExp(c.duration.upgrade) }).getAttribute("href")).toBe("/en/pricing?for=individual");
     expect(dialog.getByRole("button", { name: (n) => n.includes(c.pay.replace("{amount}", "$178.50")) })).toBeTruthy();
   });
 

@@ -8,12 +8,15 @@ import { MAIN_WITH_FIXED_PAGE_BG_CLASS } from "@/lib/page-shell";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { FeatureShowcase } from "@/components/ui/feature-showcase";
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
-import { QuoteFormSection } from "@/components/quote-form/quote-form-section";
+import { GetPlanBand } from "@/components/get-plan-band";
+import { VideoTypeCards } from "@/components/services/video-type-cards";
+import { VIDEO_TYPE_SERVICE } from "@/lib/services/video-types";
+import { planPath } from "@/lib/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { getServiceIconBySlug, getServiceKey } from "@/lib/services/constants";
+import { getServiceIconBySlug } from "@/lib/services/constants";
 
 export function ServiceDetailPageView({ slug }: { slug: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const icon = getServiceIconBySlug(slug);
   const service = icon
     ? t.services.items.find((item) => item.imgSrc === icon)
@@ -22,7 +25,6 @@ export function ServiceDetailPageView({ slug }: { slug: string }) {
   // Server route already 404s unknown slugs; guard defensively.
   if (!service) return null;
   const { modal } = service;
-  const serviceKey = icon ? getServiceKey(icon) : undefined;
 
   return (
     <main className={MAIN_WITH_FIXED_PAGE_BG_CLASS}>
@@ -49,19 +51,25 @@ export function ServiceDetailPageView({ slug }: { slug: string }) {
             tabs={modal.tabs}
             defaultTab={modal.defaultTab}
             className="bg-transparent px-0 py-0 md:py-0"
-            // The main CTA, a size up: scrolls to the wizard below, already on this service's first step.
+            // The main CTA, a size up: the price list.
             action={
-              <ButtonWithIcon href="#quote" surface="auto" size="lg">
-                {t.services.quoteCta}
+              <ButtonWithIcon href={planPath(language)} surface="auto" size="lg">
+                {t.services.planCta}
               </ButtonWithIcon>
             }
           />
         </div>
       </div>
 
-      {/* The quote wizard, opened straight on this service's flow (its cards step is one "back" away). */}
-      <div className="relative z-10 w-full pb-16 lg:pb-20">
-        <QuoteFormSection initialService={serviceKey} />
+      {/* The kinds of video, each with its own page (the AI video service only). */}
+      {slug === VIDEO_TYPE_SERVICE ? (
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 text-white lg:pb-20 xl:max-w-[86rem]">
+          <VideoTypeCards title={t.videoTypes.shared.kindsTitle} text={t.videoTypes.shared.kindsText} />
+        </div>
+      ) : null}
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 lg:pb-20 xl:max-w-[86rem]">
+        <GetPlanBand />
       </div>
 
       <div className="relative z-10">

@@ -10,7 +10,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { formatDateDisplay } from "@/lib/dates";
 import { formatVideoTime } from "@/lib/account-info";
 import { EMAIL_PRIMARY } from "@/lib/contact-info";
-import { PLANS, formatPrice, planPricing } from "@/lib/pricing";
+import { PLANS, formatPrice, planPrice, planPricing } from "@/lib/pricing";
 import { pricingPath } from "@/lib/routes";
 import { notifyPlanChanged, type MyPlan } from "@/lib/supabase/use-my-plan";
 import { cn } from "@/lib/utils";
@@ -76,12 +76,13 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
   let per = "";
   if (plan?.kind === "subscription") {
     const billing = plan.billing ?? "monthly";
-    const list = def?.price != null ? (billing === "annual" ? planPricing(def.price, "annual").annualTotal : def.price) : null;
+    const listed = def ? planPrice(def, plan.currency) : undefined;
+    const list = listed != null ? (billing === "annual" ? planPricing(listed, "annual").annualTotal : listed) : null;
     const cents = plan.amountCents ?? (list != null ? list * 100 : null);
-    price = cents != null ? formatPrice(cents / 100) : null;
+    price = cents != null ? formatPrice(cents / 100, plan.currency) : null;
     per = d.perPeriod[billing];
   } else if (plan?.kind === "one_time") {
-    price = formatPrice(plan.amountCents / 100);
+    price = formatPrice(plan.amountCents / 100, plan.currency);
     per = d.oneTimePaid;
   }
 
@@ -114,7 +115,7 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
               <DialogTitle className="mt-2 font-heading text-3xl font-black uppercase">{d.noneTitle}</DialogTitle>
               <DialogDescription className="mt-2 text-sm leading-relaxed text-white/60">{d.noneText}</DialogDescription>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href={`${pricingPath(language)}?for=business`} className={primary} onClick={() => close(false)}>
+                <Link href={`${pricingPath(language)}?for=individual`} className={primary} onClick={() => close(false)}>
                   {d.seePlans}
                   <IconArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                 </Link>
@@ -205,7 +206,7 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
                   </>
                 ) : (
                   <>
-                    <Link href={`${pricingPath(language)}?for=business`} className={primary} onClick={() => close(false)}>
+                    <Link href={`${pricingPath(language)}?for=individual`} className={primary} onClick={() => close(false)}>
                       {d.seePlans}
                       <IconArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                     </Link>

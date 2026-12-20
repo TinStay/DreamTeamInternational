@@ -56,7 +56,7 @@ export function PrivacyEnglishContent() {
       <ul>
         <li>
           <strong>Identifiers and contact details:</strong>{" "}your name, email address and phone number, your account ID, and
-          your IP address. These come from you (when you sign up, contact us or send a quote request), from Google or
+          your IP address. These come from you (when you sign up, order or contact us), from Google or
           Microsoft if you use them to sign in (they share your name and email), and automatically from your browser.
         </li>
         <li>
@@ -124,7 +124,8 @@ export function PrivacyEnglishContent() {
       </ul>
       <p>
         <strong>AI and your materials.</strong>{" "}We use your briefs and files only to make your project. To produce your
-        video, they may be processed by the AI tools we work with, on our instructions and only for that purpose. We do not
+        video, they are processed by our team and by AI agents: software we set up that works with third-party AI models
+        and tools, on our instructions and only for that purpose. We do not
         use your materials to train AI models unless you agree to it in writing.
       </p>
 
@@ -143,6 +144,10 @@ export function PrivacyEnglishContent() {
             <li>The AI production tools we use to make your video.</li>
             <li>Google and Microsoft: only if you choose them to sign in.</li>
             <li>PostHog: analytics, EU servers, only with your consent.</li>
+            <li>
+              Google Analytics: visit statistics, only with your consent. Google may process this data on servers in the United
+              States.
+            </li>
           </ul>
         </li>
         <li>
@@ -183,7 +188,7 @@ export function PrivacyEnglishContent() {
           is deleted.
         </li>
         <li>
-          <strong>Inquiries sent by form or email:</strong>{" "}for as long as we need them to answer you and follow up.
+          <strong>Inquiries sent by email:</strong>{" "}for as long as we need them to answer you and follow up.
         </li>
         <li>
           <strong>Cookies:</strong>{" "}for the durations listed in section 6.
@@ -200,8 +205,10 @@ export function PrivacyEnglishContent() {
       </p>
       <ul>
         <li>
-          <strong>Analytics (PostHog, EU servers):</strong>{" "}how the site is used, including pages visited, clicks and session
-          recordings, so we can improve it. Cookie <code>ph_*</code>, 1 year.
+          <strong>Analytics (Google Analytics; PostHog, EU servers):</strong>{" "}how the site is used, including pages visited,
+          where visitors come from, clicks and session recordings, so we can improve it. Cookies <code>_ga</code> and{" "}
+          <code>_ga_*</code> (Google Analytics, 2 years) and <code>ph_*</code> (PostHog, 1 year). Without your consent to
+          marketing, or with a Global Privacy Control signal, Google Analytics runs with its advertising features off.
         </li>
         <li>
           <strong>Marketing (Google Ads, OpenAI):</strong>{" "}whether our ads lead to inquiries, and audiences for remarketing.
@@ -213,8 +220,7 @@ export function PrivacyEnglishContent() {
         </li>
       </ul>
       <p>
-        We also use Vercel Analytics, which counts visits without cookies or personal identifiers. The Clutch review badge
-        loads from clutch.co.
+        We also use Vercel Analytics, which counts visits without cookies or personal identifiers.
       </p>
       <p>
         <strong>Global Privacy Control (GPC).</strong>{" "}If your browser sends the GPC signal, we treat it as a request to opt
@@ -276,8 +282,8 @@ export function PrivacyEnglishContent() {
 
       <h2>8. Deleting your account</h2>
       <p>
-        To delete your account, contact our support team at <Mail subject="Account deletion request" /> or through the
-        contact form, from the email address on your account. Support will take care of it:
+        To delete your account, contact our support team at <Mail subject="Account deletion request" />,
+        from the email address on your account. Support will take care of it:
       </p>
       <ul>
         <li>Any active subscription is cancelled first, so you are not charged again.</li>

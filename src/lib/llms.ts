@@ -1,10 +1,10 @@
 import { LEGAL_ENTITY } from "@/lib/brand";
 import { formatDateDisplay } from "@/lib/dates";
 import { getDictionary, type Language } from "@/lib/i18n/config";
-import { EMAIL_PRIMARY, GOOGLE_REVIEWS, PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact-info";
+import { EMAIL_PRIMARY, PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact-info";
 import { ANNUAL_PAID_MONTHS, ANNUAL_PERCENT, AUDIENCES, ONE_TIME, formatPrice } from "@/lib/pricing";
 import { planFacts, priceHighlights, type PlanFacts } from "@/lib/pricing-summary";
-import { PROJECTS } from "@/lib/projects";
+import { LISTED_PROJECTS } from "@/lib/projects";
 import {
   aboutPath,
   homePath,
@@ -15,8 +15,9 @@ import {
   projectPath,
   projectsPath,
   servicePath,
-  servicesPath,
+  videoTypePath,
 } from "@/lib/routes";
+import { VIDEO_TYPE_KEYS } from "@/lib/services/video-types";
 import { absoluteUrl } from "@/lib/seo";
 import { getServiceSlug } from "@/lib/services/constants";
 import { SOCIAL_LINKS } from "@/lib/social-links";
@@ -71,7 +72,7 @@ const PRICE_WORDS: Record<
     oneTime: (plan) => `${formatPrice(plan.price!)} one-time, no subscription`,
     subscription: (plan) =>
       `${formatPrice(plan.price!)} per month, or ${formatPrice(plan.annualTotal!)} a year billed annually (≈ ${formatPrice(plan.annualTotal! / 12)}/month)`,
-    custom: "custom pricing, quoted for your volume and terms",
+    custom: "custom pricing for your volume and terms",
     popular: "most popular",
     includes: "Includes",
     annual: `Annual billing: pay for ${ANNUAL_PAID_MONTHS} months, get 12 (${ANNUAL_PERCENT}% off), on every monthly plan.`,
@@ -82,7 +83,7 @@ const PRICE_WORDS: Record<
 
 const FACT_WORDS: Record<Language, Record<string, string>> = {
   en: {
-    what: "What we do: finished AI videos made by our team - you send a brief, we write, direct and produce the video. No filming, prompting or software needed on your side.",
+    what: "What we do: finished AI videos made by AI agents and people together - you send a brief, AI agents the team built from its own video experience, running on top-tier AI models, write, generate and edit the video, with the team involved in the process. No filming, prompting or software needed on your side.",
     who: "For: businesses, brands and agencies (Business plans) and creators and individuals (Individual plans).",
     where: "Where: the United States first, Europe and worldwide - the whole process runs online.",
     rights:
@@ -146,8 +147,6 @@ function section(lang: Language, full: boolean) {
   for (const item of t.plans.everyPlan.items) lines.push(`- ${item}`);
   lines.push(`- ${f.rights}`);
   lines.push(`- ${f.legal}`);
-  lines.push(`- Google: ${GOOGLE_REVIEWS.rating}/5 (${GOOGLE_REVIEWS.count} ${t.footer.googleReviews}) - ${GOOGLE_REVIEWS.reviewsUrl}`);
-  lines.push(`- ${t.footer.reviews}: Clutch, Google`);
   lines.push("");
 
   lines.push(`## ${h.pricing}`, "", ...pricing(lang, full));
@@ -157,11 +156,16 @@ function section(lang: Language, full: boolean) {
     lines.push(`- **${service.title}** - ${service.seoDescription} ${service.url}`);
     if (full) lines.push(`  - ${service.modal.description}`);
   }
+  for (const key of VIDEO_TYPE_KEYS) {
+    const kind = t.videoTypes.pages[key];
+    lines.push(`- **${kind.name}** - ${kind.metaDescription} ${absoluteUrl(videoTypePath(lang, key))}`);
+    if (full) for (const buyer of kind.buyers) lines.push(`  - ${buyer.who} (${t.plans.tiers[buyer.plan].name} plan): ${buyer.text}`);
+  }
   lines.push(`- ${f.formats}: ${Object.values(t.packages.items).map((item) => `${item.title} (${item.line})`).join("; ")}`);
   lines.push("");
 
   lines.push(`## ${h.cases}`, "");
-  for (const project of PROJECTS) {
+  for (const project of LISTED_PROJECTS) {
     const item = t.projects.items[project.id];
     lines.push(`- **${item.name}** - ${item.headline}. ${item.description} ${absoluteUrl(projectPath(lang, project.id))}`);
     if (full) lines.push(`  - ${item.highlight} (${item.tags.join(" · ")})`);
@@ -195,7 +199,6 @@ function section(lang: Language, full: boolean) {
   lines.push(`## ${h.pages}`, "");
   lines.push(`- ${t.legal.home}: ${absoluteUrl(homePath(lang))}`);
   lines.push(`- ${t.header.pricingPage}: ${absoluteUrl(pricingPath(lang))}`);
-  lines.push(`- ${t.header.services}: ${absoluteUrl(servicesPath(lang))}`);
   lines.push(`- ${t.header.projects}: ${absoluteUrl(projectsPath(lang))}`);
   lines.push(`- ${t.header.portfolio}: ${absoluteUrl(portfolioPath(lang))}`);
   lines.push(`- ${t.header.about}: ${absoluteUrl(aboutPath(lang))}`);

@@ -29,7 +29,6 @@ import { MobileNav } from "@/components/mobile-nav";
 import { Footer } from "@/components/footer";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { PartnerLogo } from "@/components/partner-logo";
-import { QuoteFormSection } from "@/components/quote-form/quote-form-section";
 import { GradientBlurPageBg } from "@/components/ui/gradient-blur-bg";
 import { ctaPillClassName, primaryGradientInteractiveClassName } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -43,7 +42,7 @@ import {
   type Project,
   type ProjectPlatformKey,
 } from "@/lib/projects";
-import { projectsPath } from "@/lib/routes";
+import { planPath, projectsPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { PROJECT_STORIES } from "./project-story";
 import { ClientSite, CtaBand, STORY_CONTAINER } from "./story/primitives";
@@ -124,7 +123,7 @@ function DetailRow({
   );
 }
 
-/** Case study page for one project: client logo, mission, description, stats, platforms, quote form. */
+/** Case study page for one project: client logo, mission, description, stats, platforms. */
 export function ProjectCaseStudyView({ project }: { project: Project }) {
   // Projects with a long-form story get their own page instead (see project-story.tsx).
   const Story = PROJECT_STORIES[project.id];
@@ -239,7 +238,7 @@ function ProjectCaseStudyDefault({ project }: { project: Project }) {
                     </a>
                   ) : null}
                   <Link
-                    href="#quote"
+                    href={planPath(language)}
                     className={cn(
                       ctaPillClassName,
                       "gap-2 border border-card-border bg-card-elevated text-foreground transition-colors hover:bg-muted/60"
@@ -411,13 +410,13 @@ function ProjectCaseStudyDefault({ project }: { project: Project }) {
           </div>
         </motion.div>
 
-        {/* The band every case study ends on: a quote and a contact way in. */}
+        {/* The band every case study ends on: the plans and a contact way in. */}
         <div className={cn("mt-16 lg:mt-20", STORY_CONTAINER)}>
           {project.world ? (
             // The client's world as a card: its dark ground, a lighter light, the dot grid and a ring in its accent.
             <CtaBand
               title={d.ctaTitle}
-              quote={d.ctaQuote}
+              plan={d.ctaPlan}
               contact={d.ctaContact}
               tone="dark"
               className="rounded-3xl p-8 text-white sm:p-12 lg:p-14"
@@ -443,7 +442,7 @@ function ProjectCaseStudyDefault({ project }: { project: Project }) {
           ) : (
             <CtaBand
               title={d.ctaTitle}
-              quote={d.ctaQuote}
+              plan={d.ctaPlan}
               contact={d.ctaContact}
               tone="page"
               className="rounded-3xl border border-card-border bg-card p-8 text-card-foreground shadow-elevated-soft sm:p-12"
@@ -451,8 +450,6 @@ function ProjectCaseStudyDefault({ project }: { project: Project }) {
           )}
         </div>
 
-        {/* Same multi-step quote wizard as the home page. */}
-        <QuoteFormSection className="mt-6" />
       </div>
 
       {/* The ground runs right down to the footer (its top margin is the padding above). */}

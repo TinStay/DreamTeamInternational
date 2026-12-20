@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ServiceDetailPageView } from "@/components/services/service-detail-page-view";
 import { localeAlternates } from "@/lib/routes";
 import { LOCALES, isLocale, getDictionary, type Language } from "@/lib/i18n/config";
-import { jsonLd } from "@/lib/seo";
+import { jsonLd, openGraphFor } from "@/lib/seo";
 import { serviceNode } from "@/lib/seo-graph";
 import { SERVICE_SLUGS, getServiceIconBySlug } from "@/lib/services/constants";
 
@@ -38,6 +38,7 @@ export async function generateMetadata({
       canonical: `/${lang}/services/${slug}`,
       languages: localeAlternates(`/services/${slug}`),
     },
+    openGraph: openGraphFor(lang, { title: service.seoTitle, description: service.seoDescription, path: `/${lang}/services/${slug}` }),
   };
 }
 

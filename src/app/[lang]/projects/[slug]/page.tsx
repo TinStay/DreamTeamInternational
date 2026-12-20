@@ -3,16 +3,16 @@ import { notFound } from "next/navigation";
 import { ProjectCaseStudyView } from "@/components/projects/project-case-study-view";
 import { localeAlternates, projectPath } from "@/lib/routes";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
-import { PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
+import { LISTED_PROJECTS, UNLISTED_PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
 import { BRAND_NAME } from "@/lib/brand";
 import { jsonLd, openGraphFor } from "@/lib/seo";
 import { caseStudyGraph, projectImage } from "@/lib/seo-graph";
 
-// Every case study is pre-rendered; unknown slugs / locales 404.
+// Every case study on the site is pre-rendered; unknown slugs / locales, and the ones taken off the site, 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((lang) => PROJECT_KEYS.map((slug) => ({ lang, slug })));
+  return LOCALES.flatMap((lang) => LISTED_PROJECTS.map((project) => ({ lang, slug: project.id })));
 }
 
 export async function generateMetadata({
@@ -29,10 +29,14 @@ export async function generateMetadata({
   // characters Google shows - the client and the headline are what a searcher reads, so they are never cut for it.
   const base = t.projects.detail.metaTitle.replace("{name}", item.name).replace("{headline}", item.headline);
   const branded = `${base} | ${BRAND_NAME}`;
-  const title = branded.length <= 60 ? branded : base;
+  // A headline too long for that drops the words "Case Study" (the breadcrumb and the page still say it).
+  const short = `${item.name}: ${item.headline}`;
+  const title = branded.length <= 60 ? branded : base.length <= 60 ? base : short;
   return {
     title,
     description: item.description,
+    // A case study that is off the site's lists is not offered to search engines either.
+    ...(UNLISTED_PROJECT_KEYS.has(slug) ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `/${lang}/projects/${slug}`,
       languages: localeAlternates(`/projects/${slug}`),
@@ -57,7 +61,7 @@ export default async function LocaleProjectPage({
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const project = getProject(slug);
-  if (!project) notFound();
+  if (!project || UNLISTED_PROJECT_KEYS.has(slug)) notFound();
   return (
     <>
       {/* The case study as structured data: the page about the client, its film as a VideoObject (`lib/seo-graph.ts`). */}

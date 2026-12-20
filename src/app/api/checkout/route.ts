@@ -1,3 +1,4 @@
+import { customerCurrency } from "@/lib/client-currency";
 import { NextResponse } from "next/server";
 import { checkoutFor, isBilling } from "@/lib/checkout";
 import { getDictionary } from "@/lib/i18n/config";
@@ -64,10 +65,12 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => ({}))) as { plan?: unknown; billing?: unknown; seconds?: unknown; details?: unknown };
   const billing = isBilling(body.billing) ? body.billing : "monthly";
-  const spec = checkoutFor(String(body.plan ?? ""), billing, body.seconds);
-  if (!spec) return NextResponse.json({ error: "invalid_plan" }, { status: 400 });
+  // Checked in dollars first (is this a plan that can be ordered at all?); the price itself is set below, once the
+  // client's billing country - and so their currency - is known.
+  const draft = checkoutFor(String(body.plan ?? ""), billing, body.seconds);
+  if (!draft) return NextResponse.json({ error: "invalid_plan" }, { status: 400 });
   // One plan per client: a second subscription would bill them twice. (One-time packs can always be added on top.)
-  if (!spec.oneTime && (await hasLiveSubscription(stripe, auth.user.id))) {
+  if (!draft.oneTime && (await hasLiveSubscription(stripe, auth.user.id))) {
     return NextResponse.json({ error: "already_subscribed" }, { status: 409 });
   }
 
@@ -76,14 +79,19 @@ export async function POST(request: Request) {
   const details = byInvoice ? parseBillingDetails(body.details) : null;
   if (byInvoice && !details) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
 
-  const name = (getDictionary("en").plans.tiers as Record<string, { name: string }>)[spec.planKey]?.name ?? spec.planKey;
+  const name = (getDictionary("en").plans.tiers as Record<string, { name: string }>)[draft.planKey]?.name ?? draft.planKey;
   const origin = new URL(request.url).origin;
   // The client's one Stripe customer: their invoices, billing address and tax ID stay together across purchases.
   const customer = await customerFor(stripe, auth.user.id, { email: auth.user.email });
   if (!customer) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   if (details && !(await saveBillingDetails(stripe, customer, details))) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
   // A returning client's invoice texts (Bulgarian / international, with or without VAT), from the address Stripe holds.
-  const profiled = (await applyInvoiceProfile(stripe, customer)) !== null;
+  const invoiceProfile = await applyInvoiceProfile(stripe, customer);
+  const profiled = invoiceProfile !== null;
+  // Euro for a client in the European Union, dollars anywhere else - by the country their invoice is made for.
+  const currency = await customerCurrency(stripe, customer);
+  const spec = checkoutFor(String(body.plan ?? ""), billing, body.seconds, currency);
+  if (!spec) return NextResponse.json({ error: "invalid_plan" }, { status: 400 });
   const orderId = await createPendingOrder(spec, auth.user.id, billing);
   const metadata = { user_id: auth.user.id, plan_key: spec.planKey, seconds: String(spec.seconds), purchase_type: spec.oneTime ? "one_time" : "subscription", ...(spec.oneTime ? {} : { billing }), ...(orderId ? { order_id: orderId } : {}) };
 
@@ -102,13 +110,15 @@ export async function POST(request: Request) {
       const invoice = await sendOrderInvoice(stripe, {
         customer,
         amountCents: spec.amountCents,
+        currency: spec.currency,
         line: spec.oneTime ? `${productName} of AI video` : `${productName}, ${billing} plan - first ${period} (${spec.seconds} seconds of AI video)`,
         memo: spec.oneTime
           ? "Your video time is added to your account as soon as this invoice is paid."
           : `Your plan starts as soon as this invoice is paid. It then renews every ${period} by invoice at this price until you cancel, which you can do at any time from your account.`,
         // `amount_cents`: the plan's price before tax - what each later period is invoiced at.
-        metadata: { ...metadata, amount_cents: String(spec.amountCents) },
+        metadata: { ...metadata, amount_cents: String(spec.amountCents), currency: spec.currency },
         profiled,
+        bulgarian: invoiceProfile === "bg",
       });
       await updateOrder(orderId, { stripe_session_id: invoice.id ?? undefined });
       const summary = invoiceSummary(invoice);
@@ -132,7 +142,7 @@ export async function POST(request: Request) {
       {
         quantity: 1,
         price_data: {
-          currency: "usd",
+          currency: spec.currency,
           unit_amount: spec.amountCents,
           ...tax.taxBehavior,
           product_data: { name: productName, description: `${spec.seconds} seconds of AI video`, ...tax.taxCode },

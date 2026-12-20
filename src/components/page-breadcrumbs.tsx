@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { homePath } from "@/lib/routes";
 import { absoluteUrl, breadcrumbList, jsonLd } from "@/lib/seo";
 import { getServiceIconBySlug } from "@/lib/services/constants";
+import { videoTypeBySlug } from "@/lib/services/video-types";
 import { isProjectKey } from "@/lib/projects";
 import {
   Breadcrumb,
@@ -69,6 +70,9 @@ function segmentToLabel(
     default: {
       // Project slug -> client name (e.g. "boleron" -> "Boleron").
       if (isProjectKey(segment)) return t.projects.items[segment].name;
+      // A kind of video (e.g. "ai-commercials" -> "AI Commercials & TV Ads").
+      const kind = videoTypeBySlug(segment);
+      if (kind) return t.videoTypes.pages[kind].name;
       // Service slug -> service title (e.g. "ai-video" -> "AI Видео Продукция").
       const icon = getServiceIconBySlug(segment);
       const service = icon
@@ -97,9 +101,11 @@ export function PageBreadcrumbs({ className, lastLabel }: { className?: string; 
   const langPrefix = homePath(language);
   const trimmed =
     parts[0] === "en" ? parts.slice(1) : parts;
-  const crumbs = trimmed.map((seg, idx) => {
+  const crumbs = trimmed.flatMap((seg, idx) => {
+    // `/services` is only a redirect to the AI video service, the next crumb.
+    if (seg === "services" && idx < trimmed.length - 1) return [];
     const href = `${langPrefix}/${trimmed.slice(0, idx + 1).join("/")}`;
-    return { seg, href, label: lastLabel && idx === trimmed.length - 1 ? lastLabel : segmentToLabel(seg, t) };
+    return [{ seg, href, label: lastLabel && idx === trimmed.length - 1 ? lastLabel : segmentToLabel(seg, t) }];
   });
 
   // The same trail as structured data (rendered on the server like the rest of this component), so every inner

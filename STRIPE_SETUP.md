@@ -25,6 +25,7 @@ delivered digitally, sold as one-off orders and monthly plans. Add the payout ba
 - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
   `checkout.session.expired`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created`,
   `customer.subscription.updated`, `customer.subscription.deleted`
+- `invoice.created` - puts the euro line (tax base and VAT in EUR at the ECB's rate, `lib/eur-equivalent.ts`) on each renewal invoice while it is still a draft. Without it, renewals in USD go out without the line; the invoices the site writes itself always carry it.
 - Optional: `invoice.voided` - marks the order of a voided invoice "not completed" (the invoice flow, section 6a).
 - Copy its **signing secret** → `STRIPE_WEBHOOK_SECRET`.
 

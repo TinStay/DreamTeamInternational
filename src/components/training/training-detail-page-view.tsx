@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { IconChevronLeft, IconExternalLink } from "@tabler/icons-react";
+import { IconChevronLeft, IconExternalLink, IconMail } from "@tabler/icons-react";
 import { SiteHeader } from "@/components/site-header";
 import { MobileNav } from "@/components/mobile-nav";
 import { Footer } from "@/components/footer";
@@ -13,10 +13,9 @@ import { MAIN_WITH_FIXED_PAGE_BG_CLASS } from "@/lib/page-shell";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { homePath } from "@/lib/routes";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
-import { Button, buttonVariants, primaryGradientInteractiveClassName } from "@/components/ui/button";
+import { buttonVariants, primaryGradientInteractiveClassName } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ContactInquiryForm } from "@/components/contact-inquiry-form";
-import { scrollToElement } from "@/lib/smooth-scroll";
+import { emailHref } from "@/lib/contact-info";
 import { TrainingModalDetails, TrainingModalIncludes } from "./training-modal-rich";
 
 function getSlugFromPathname(pathname: string) {
@@ -31,7 +30,6 @@ export function TrainingDetailPageView({ slug: slugProp }: { slug?: string }) {
   const { t, language } = useLanguage();
   const tr = t.training;
   const homeHref = homePath(language);
-  const formRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() ?? "";
 
   const slug = (slugProp?.toLowerCase() ?? getSlugFromPathname(pathname) ?? "").trim();
@@ -44,6 +42,7 @@ export function TrainingDetailPageView({ slug: slugProp }: { slug?: string }) {
   }, [slug, tr.cards]);
 
   const isSkool = slug === "skool";
+  const writeHref = emailHref(`${tr.inquirySubjectPrefix} ${copy.title}`);
 
   return (
     <main className={MAIN_WITH_FIXED_PAGE_BG_CLASS}>
@@ -95,7 +94,6 @@ export function TrainingDetailPageView({ slug: slugProp }: { slug?: string }) {
               </div>
 
               <div
-                ref={formRef}
                 className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-border/20 sm:p-6"
               >
                 {isSkool ? (
@@ -121,42 +119,27 @@ export function TrainingDetailPageView({ slug: slugProp }: { slug?: string }) {
                     </Link>
                   </div>
                 ) : (
-                  <ContactInquiryForm
-                    variant="plain"
-                    subject={`${tr.inquirySubjectPrefix} ${copy.title}`}
-                    formStateBg={`${tr.inquiryFormStatePrefix}${copy.title}`}
-                    showTrainingTarget
-                    heading={
-                      <>
-                        <h2 className="font-heading text-lg font-semibold tracking-tight text-foreground md:text-xl">
-                          {tr.modalInquiryTitle}
-                        </h2>
-                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                          {tr.modalInquirySubtitle}
-                        </p>
-                      </>
-                    }
-                    className="max-w-none"
-                  />
+                  <div className="flex flex-col items-start gap-3">
+                    <h2 className="font-heading text-lg font-semibold tracking-tight text-foreground md:text-xl">{tr.modalInquiryTitle}</h2>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{tr.modalInquirySubtitle}</p>
+                    <a
+                      href={writeHref}
+                      className={cn(
+                        buttonVariants({ variant: "default", size: "default" }),
+                        primaryGradientInteractiveClassName,
+                        "h-11 rounded-full px-5 font-semibold cursor-pointer"
+                      )}
+                    >
+                      <IconMail className="mr-2 h-4 w-4" aria-hidden />
+                      {copy.cta}
+                    </a>
+                  </div>
                 )}
               </div>
             </aside>
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              className={cn(
-                "h-11 rounded-full px-5 font-semibold cursor-pointer",
-                primaryGradientInteractiveClassName
-              )}
-              onClick={() => {
-                scrollToElement(formRef.current);
-              }}
-            >
-              {tr.cards.individual.cta}
-            </Button>
-
             <Link
               href={homeHref}
               className={cn(

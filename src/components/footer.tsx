@@ -7,7 +7,8 @@ import { openConsentSettings } from "@/lib/consent";
 import { EMAIL_PRIMARY } from "@/lib/contact-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { BrandWordmark } from "@/components/ui/brand-wordmark";
-import { aboutPath, careersPath, contactProcessPath, homePath, investorsPath, portfolioPath, pricingPath, privacyPath, projectsPath, refundsPath, termsPath } from "@/lib/routes";
+import { aboutPath, careersPath, contactProcessPath, homePath, investorsPath, portfolioPath, pricingPath, privacyPath, projectsPath, refundsPath, termsPath, videoTypePath } from "@/lib/routes";
+import { isVideoTypeKey } from "@/lib/services/video-types";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,7 @@ export function Footer() {
   return (
     <footer className="liquid-glass relative mt-20 overflow-hidden border-t border-card-border">
       <div className="relative z-10 mx-auto max-w-[88rem] px-6 pt-12 pb-28 lg:pb-12">
+        <h2 className="sr-only">{f.siteLinks}</h2>
         {/* Five columns while the social profiles are parked (`SOCIAL_LINKS` empty), six with them. */}
         <div
           className={cn(
@@ -70,7 +72,7 @@ export function Footer() {
               {f.orderVideo}
             </Link>
             {STYLES.map((key) => (
-              <Link key={key} href={`${pricing}?for=business`} className={linkClass}>
+              <Link key={key} href={isVideoTypeKey(key) ? videoTypePath(language, key) : `${pricing}?for=individual`} className={linkClass}>
                 {styles[key].title}
               </Link>
             ))}
@@ -90,7 +92,7 @@ export function Footer() {
 
           {/* Company */}
           <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
-            <h4 className={headingClass}>{f.company}</h4>
+            <h3 className={headingClass}>{f.company}</h3>
             <Link href={aboutPath(language)} className={linkClass}>
               {f.aboutUs}
             </Link>
@@ -120,7 +122,7 @@ export function Footer() {
 
           {/* Resources */}
           <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
-            <h4 className={headingClass}>{f.resources}</h4>
+            <h3 className={headingClass}>{f.resources}</h3>
             <Link href={projectsPath(language)} className={linkClass}>
               {f.customers}
             </Link>
@@ -132,7 +134,7 @@ export function Footer() {
           {/* Socials: plain text links - none while the profiles are parked. */}
           {SOCIAL_LINKS.length ? (
             <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
-              <h4 className={headingClass}>{f.socials}</h4>
+              <h3 className={headingClass}>{f.socials}</h3>
               {SOCIAL_LINKS.map((s) => (
                 <a key={s.alt} href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   {s.alt}

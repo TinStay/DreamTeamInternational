@@ -1831,7 +1831,6 @@ export const bg = {
     desc: "В Keplerbay се занимаваме с цялостната изработка на видеа, използвайки най-новите AI технологии.",
     links: "Линкове",
     reviews: "Отзиви",
-    googleReviews: "отзива в Google",
     legal: "Правна ИНФО",
     terms: "Общи условия",
     privacy: "Политика за поверителност",
@@ -1861,7 +1860,7 @@ export const bg = {
     settings: "Настройки",
     close: "Затвори",
     embeds:
-      "Видеата се пускат от Bunny Stream и YouTube (в режим с повишена поверителност – YouTube поставя бисквитки само ако пуснете видео). Значката с отзиви на Clutch се зарежда от clutch.co.",
+      "Видеата се пускат от Bunny Stream и YouTube (в режим с повишена поверителност – YouTube поставя бисквитки само ако пуснете видео).",
     categories: {
       necessary: {
         name: "Необходими",
@@ -1871,8 +1870,8 @@ export const bg = {
       },
       analytics: {
         name: "Аналитични",
-        desc: "PostHog, на сървъри в ЕС: как се ползва сайтът – страници, кликове и записи на сесии – за да го подобряваме.",
-        cookies: "ph_* (1 година)",
+        desc: "Google Analytics: посещения, страници и откъде идват посетителите. PostHog, на сървъри в ЕС: кликове и записи на сесии. И двете ни помагат да подобряваме сайта.",
+        cookies: "_ga, _ga_* (2 години) · ph_* (1 година)",
       },
       marketing: {
         name: "Маркетингови",
@@ -2006,7 +2005,7 @@ export const bg = {
         ],
       },
     },
-    skoolUrl: "https://www.skool.com/dream-team-ai-video-2879/about",
+    skoolUrl: "",
   },
   mobileNav: {
     home: "Начало",

@@ -9,6 +9,9 @@ import { checkoutConsent, checkoutStudioParams, checkoutTaxAndInvoice, lineTax }
 import { invoiceSummary } from "@/lib/invoices";
 import { billingDetailsOf, parseBillingDetails, saveBillingDetails } from "@/lib/billing-details";
 import { sendOrderInvoice, voidOpenOrderInvoices } from "@/lib/invoice-orders";
+import { voidStaleRequestInvoices } from "@/lib/project-request-invoices";
+import { customerCurrency } from "@/lib/client-currency";
+import { requestCostIn } from "@/lib/project-changes";
 
 const isRateLimited = createRateLimiter(60_000, 10);
 
@@ -63,21 +66,29 @@ export async function POST(request: Request) {
     if (body.details !== undefined && (!details || !(await saveBillingDetails(stripe, customer, details)))) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
     if (!details && !(await billingDetailsOf(stripe, customer))?.address) return NextResponse.json({ error: "billing_required" }, { status: 409 });
   }
-  const profiled = (await applyInvoiceProfile(stripe, customer)) !== null;
+  const invoiceProfile = await applyInvoiceProfile(stripe, customer);
+  const profiled = invoiceProfile !== null;
+  // Euro for a client in the European Union: the request's dollar price becomes its euro one (`requestCostIn`).
+  const currency = await customerCurrency(stripe, customer);
+  const amountCents = requestCostIn(currency, String(row.kind), Number(row.cost_cents));
   const productName = `Keplerbay - ${LINE[String(row.kind)] ?? "Project change"}`;
   const tax = lineTax();
 
   if (byInvoice) {
     // "Pay" pressed again: the request's earlier invoice is replaced, never doubled.
     await voidOpenOrderInvoices(stripe, customer, (m) => m.request_id === row.id);
+    // And the invoices of requests this one replaced, or that were withdrawn: they must not stay payable.
+    await voidStaleRequestInvoices(stripe, admin, customer);
     try {
       const invoice = await sendOrderInvoice(stripe, {
         customer,
-        amountCents: Number(row.cost_cents),
+        amountCents,
+        currency,
         line: title ? `${productName} - "${title.slice(0, 120)}"` : productName,
         memo: "Your request goes to our team as soon as this invoice is paid.",
         metadata,
         profiled,
+        bulgarian: invoiceProfile === "bg",
       });
       await admin.from("project_requests").update({ stripe_session_id: invoice.id }).eq("id", row.id);
       const summary = invoiceSummary(invoice);
@@ -98,8 +109,8 @@ export async function POST(request: Request) {
       {
         quantity: 1,
         price_data: {
-          currency: "usd",
-          unit_amount: Number(row.cost_cents),
+          currency,
+          unit_amount: amountCents,
           ...tax.taxBehavior,
           product_data: { name: productName, description: title ? `For "${title.slice(0, 120)}"` : undefined, ...tax.taxCode },
         },

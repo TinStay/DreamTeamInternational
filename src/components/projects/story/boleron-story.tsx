@@ -336,11 +336,9 @@ export function BoleronStory({ project }: { project: Project }) {
       accent={BOLERON.accent}
       display={PROJECT_DISPLAY_FONT.boleron}
       className={GROUND_VARS}
-      // The client's colours whatever the visitor's theme: the block is locked light (a light wizard on the
+      // The client's colours whatever the visitor's theme: the block is locked light (the
       // gradient, the CTA card white).
       theme="light"
-      // The wizard's heading in white on the gradient; its cards and fields keep the theme's look.
-      wizardHeading="[--foreground:#fff] [--muted-foreground:rgba(255,255,255,0.78)]"
       ground={
         // Left → right: cyan → blue → violet (the theme's set, see GROUND_VARS), a soft light and the deep settle.
         <div className="absolute inset-0 overflow-hidden" aria-hidden>
@@ -571,7 +569,7 @@ export function BoleronStory({ project }: { project: Project }) {
             arcs on the right, the brand gradient as a hairline along the top and a soft blue light. */}
         <CtaBand
           title={story.cta.title}
-          quote={story.cta.quote}
+          plan={story.cta.plan}
           contact={story.cta.contact}
           tone="page"
           animate="rise"

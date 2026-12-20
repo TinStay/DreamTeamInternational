@@ -169,8 +169,18 @@ function Body({ project, sample, statusLabels, onSaved }: { project: ClientProje
       revisions: revisionRows(revisionLog),
       updated_at: new Date().toISOString(),
     };
+    // Only what the team changed in this window is written. The window may have been open while the client asked for
+    // a revision or approved: sending every field back would undo that (the stage, the revision count and its note).
+    const changed: Partial<typeof patch> = { updated_at: patch.updated_at };
+    if (status !== project.status) changed.status = patch.status;
+    if (nextStep !== (project.nextStep ?? "")) changed.next_step = patch.next_step;
+    if (manager !== (project.managerName ?? "")) changed.manager_name = patch.manager_name;
+    if (due !== (project.dueDate?.slice(0, 10) ?? "")) changed.due_date = patch.due_date;
+    if (revisions !== String(project.revisionsUsed)) changed.revisions_used = patch.revisions_used;
+    if (JSON.stringify(patch.timeline) !== JSON.stringify(timelineRows(project.timeline))) changed.timeline = patch.timeline;
+    if (JSON.stringify(patch.revisions) !== JSON.stringify(revisionRows(project.revisionHistory))) changed.revisions = patch.revisions;
     if (!sample) {
-      const { error } = await createClient().from("projects").update(patch).eq("id", project.id);
+      const { error } = await createClient().from("projects").update(changed).eq("id", project.id);
       if (error) {
         setMessage(d.saveError);
         setSaving(false);

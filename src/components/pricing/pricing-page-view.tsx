@@ -11,7 +11,7 @@ import { MAIN_WITH_FIXED_PAGE_BG_CLASS } from "@/lib/page-shell";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
-import { ANNUAL_PERCENT, AUDIENCES, PLANS, type Audience, type Billing, type Plan } from "@/lib/pricing";
+import { ANNUAL_PERCENT, AUDIENCES, PLANS, currencyForCountry, type Audience, type Billing, type Currency, type Plan } from "@/lib/pricing";
 import { openSignup } from "@/lib/signup-dialog";
 import { useAuthUser } from "@/lib/supabase/use-auth-user";
 import { emailHref } from "@/lib/contact-info";
@@ -19,9 +19,11 @@ import Link from "next/link";
 import { accountPath } from "@/lib/routes";
 import { InvoiceOrderDialog, type OrderDetails, type OrderResult } from "@/components/invoice-order-dialog";
 import { formatMoney } from "@/components/invoice-list";
+import { pickCurrency, useCurrency } from "@/lib/use-currency";
 import { checkoutFor } from "@/lib/checkout";
 
 const BILLINGS: Billing[] = ["monthly", "annual"];
+const CURRENCIES: Currency[] = ["usd", "eur"];
 
 /** A pill of the file's segmented controls. */
 function segButton(active: boolean) {
@@ -47,6 +49,8 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
   const contactHref = emailHref();
   const [audience, setAudience] = useState<Audience>(initialAudience);
   const [billing, setBilling] = useState<Billing>("monthly");
+  // Euro for a visitor in the European Union, dollars otherwise; the switch beside the billing lets them change it.
+  const currency = useCurrency();
   const user = useAuthUser();
   const [buying, setBuying] = useState<string | null>(null);
   const [buyError, setBuyError] = useState<string | null>(null);
@@ -97,7 +101,12 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
 
   // What the order window shows: the plan's name, and its price before tax as the server will invoice it.
   const o = p.invoiceOrder;
-  const spec = order ? checkoutFor(order.plan.key, order.billing, order.seconds) : null;
+  const spec = order ? checkoutFor(order.plan.key, order.billing, order.seconds, currency) : null;
+  // The price follows the billing country picked in the window - that is what the server invoices in.
+  const orderPrice = (country: string) => {
+    const priced = order ? checkoutFor(order.plan.key, order.billing, order.seconds, country ? currencyForCountry(country) : currency) : null;
+    return priced ? `${formatMoney(priced.amountCents, priced.currency)} ${priced.oneTime ? o.oneTime : priced.interval === "year" ? o.perYear : o.perMonth}` : "";
+  };
   const orderName = order ? ((p.tiers as Record<string, { name: string }>)[order.plan.key]?.name ?? order.plan.key) : "";
   const period = order?.billing === "annual" ? "year" : "month";
 
@@ -161,11 +170,22 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
                 </button>
               ))}
             </div>
+            <div
+              role="group"
+              aria-label={p.currency.label}
+              className="inline-flex gap-0.5 rounded-full border border-white/[0.09] bg-[#1b1c20] p-1"
+            >
+              {CURRENCIES.map((key) => (
+                <button key={key} type="button" aria-pressed={currency === key} onClick={() => pickCurrency(key)} className={segButton(currency === key)}>
+                  {p.currency[key]}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
             {PLANS[audience].map((plan) => (
-              <PricingCard key={plan.key} plan={plan} billing={billing} href={contactHref} onBuy={(x, secs) => void buy(x, secs)} busy={buying === plan.key} />
+              <PricingCard key={plan.key} plan={plan} billing={billing} currency={currency} href={contactHref} onBuy={(x, secs) => void buy(x, secs)} busy={buying === plan.key} />
             ))}
           </div>
           {buyError ? (
@@ -187,10 +207,10 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
               <strong className="text-[#f4f4f5]">{p.everyPlan.revisionTerm}</strong> {p.everyPlan.revisionText}
             </p>
             <p className="mt-2.5 text-[13px] text-[#9a9ba3]">
-              <strong className="text-[#f4f4f5]">{p.everyPlan.scriptTerm}</strong> {p.everyPlan.scriptText}
+              <strong className="text-[#f4f4f5]">{p.everyPlan.scriptTerm}</strong> {currency === "eur" ? p.everyPlan.scriptTextEur : p.everyPlan.scriptText}
             </p>
           </section>
-          <p className="mt-[18px] text-center text-[13px] text-[#62636b]">{p.note[audience]}</p>
+          <p className="mt-[18px] text-center text-[13px] text-[#62636b]">{currency === "eur" ? `${p.note.eur} ${p.note[audience].split(". ").slice(1).join(". ")}` : p.note[audience]}</p>
           {/* A company has to be saved on its account before it orders - that is how Stripe knows it is one. */}
           {audience === "business" ? (
             <p className="mt-2 text-center text-[13px] text-[#9a9ba3]">
@@ -210,7 +230,7 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
           open={orderOpen}
           onOpenChange={setOrderOpen}
           title={spec.oneTime ? o.packTitle.replace("{name}", orderName).replace("{seconds}", String(spec.seconds)) : o.planTitle.replace("{name}", orderName).replace("{billing}", p.billing[order.billing].toLowerCase())}
-          price={`${formatMoney(spec.amountCents)} ${spec.oneTime ? o.oneTime : spec.interval === "year" ? o.perYear : o.perMonth}`}
+          price={orderPrice}
           renewal={spec.oneTime ? null : o.renewal.replace("{period}", period)}
           afterPaid={spec.oneTime ? o.afterPaid.pack : o.afterPaid.plan}
           submit={sendOrder}

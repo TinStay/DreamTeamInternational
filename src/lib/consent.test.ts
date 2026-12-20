@@ -45,7 +45,7 @@ describe("the consent cookie", () => {
 
   it("serialises compactly and parses back", () => {
     const consent: Consent = { version: CONSENT_VERSION, analytics: false, marketing: true, at: "2026-09-22T10:00:00.000Z" };
-    expect(serializeConsent(consent)).toBe(encodeURIComponent('{"v":1,"a":0,"m":1,"t":"2026-09-22T10:00:00.000Z"}'));
+    expect(serializeConsent(consent)).toBe(encodeURIComponent(`{"v":${CONSENT_VERSION},"a":0,"m":1,"t":"2026-09-22T10:00:00.000Z"}`));
     expect(parseConsent(serializeConsent(consent))).toEqual(consent);
   });
 
@@ -53,7 +53,7 @@ describe("the consent cookie", () => {
     expect(parseConsent(null)).toBeNull();
     expect(parseConsent("")).toBeNull();
     expect(parseConsent("not json")).toBeNull();
-    expect(parseConsent(encodeURIComponent('{"v":1,"a":1,"m":1}'))).toBeNull();
+    expect(parseConsent(encodeURIComponent(`{"v":${CONSENT_VERSION},"a":1,"m":1}`))).toBeNull();
     const older = { v: CONSENT_VERSION - 1, a: 1, m: 1, t: "2026-01-01T00:00:00.000Z" };
     expect(parseConsent(encodeURIComponent(JSON.stringify(older)))).toBeNull();
   });
@@ -103,9 +103,12 @@ describe("purgeVendorStorage", () => {
     localStorage.setItem("ph_phc_key_posthog", "{}");
     sessionStorage.setItem("oaiq_cs:9vxEQCFdaKzy9yXADo8cMC", "1");
 
+    document.cookie = "_ga=GA1.1.1.1; Path=/";
+
     purgeVendorStorage(["marketing"]);
 
-    expect(cookieNames()).toEqual(["ph_phc_key_posthog"]);
+    // Google Analytics is an analytics cookie: withdrawing marketing alone leaves it.
+    expect(cookieNames().sort()).toEqual(["_ga", "ph_phc_key_posthog"]);
     expect(localStorage.getItem("ph_phc_key_posthog")).toBe("{}");
     expect(sessionStorage.length).toBe(0);
   });

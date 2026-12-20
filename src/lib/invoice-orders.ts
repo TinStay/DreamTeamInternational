@@ -1,5 +1,7 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
+import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
+import { toBulgarianLine, toBulgarianMemo } from "@/lib/invoice-language";
 import { hasLiveSubscription } from "@/lib/subscriptions";
 
 /**
@@ -22,6 +24,8 @@ export const isInvoiceOrder = (m: Stripe.Metadata | null | undefined) => m?.flow
 export type OrderInvoice = {
   customer: string;
   amountCents: number;
+  /** Dollars unless the client is in the European Union (`currencyForCountry`). */
+  currency?: "usd" | "eur";
   /** The invoice's one line. */
   line: string;
   /** The memo above the lines (what happens next, the renewal). */
@@ -29,31 +33,36 @@ export type OrderInvoice = {
   metadata: Stripe.MetadataParam;
   /** The customer already carries their invoice texts (`lib/invoice-profiles.ts`). */
   profiled: boolean;
+  /** A client in Bulgaria: the line and the memo are written in Bulgarian (`lib/invoice-language.ts`). */
+  bulgarian?: boolean;
 };
 
-/** Writes, finalizes and emails one order's invoice (USD, before tax; Stripe Tax on top when it is on). */
+/** Writes, finalizes and emails one order's invoice (in the order's currency, before tax; Stripe Tax on top when it is on). */
 export async function sendOrderInvoice(stripe: Stripe, order: OrderInvoice): Promise<Stripe.Invoice> {
   const tax = lineTax();
+  const currency = order.currency ?? "usd";
   const invoice = await stripe.invoices.create({
     customer: order.customer,
-    currency: "usd",
+    currency,
     collection_method: "send_invoice",
     days_until_due: INVOICE_DUE_DAYS,
     automatic_tax: { enabled: taxEnabled() },
     pending_invoice_items_behavior: "exclude",
     ...(order.profiled ? {} : { footer: INVOICE_FOOTER }),
-    ...(order.memo ? { description: order.memo } : {}),
+    ...(order.memo ? { description: order.bulgarian ? toBulgarianMemo(order.memo) : order.memo } : {}),
     metadata: { ...order.metadata, flow: INVOICE_FLOW },
   });
   await stripe.invoiceItems.create({
     customer: order.customer,
     invoice: invoice.id,
-    currency: "usd",
+    currency,
     amount: order.amountCents,
-    description: order.line,
+    description: order.bulgarian ? toBulgarianLine(order.line) : order.line,
     ...tax.taxBehavior,
     ...tax.taxCode,
   });
+  // The tax base and the VAT in euro on an invoice in dollars, then its number in our series (`lib/invoice-numbers.ts`).
+  await prepareInvoiceDraft(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   return stripe.invoices.sendInvoice(finalized.id ?? "");
 }
@@ -91,7 +100,7 @@ export const INVOICE_GRACE_DAYS = 3;
 export async function voidOverdueOrderInvoices(
   stripe: Stripe,
   now = new Date(),
-  onVoided?: (invoice: { id: string; orderId: string | null }) => Promise<void>,
+  onVoided?: (invoice: { id: string; orderId: string | null; requestId: string | null }) => Promise<void>,
 ): Promise<string[]> {
   const cutoff = Math.floor(now.getTime() / 1000) - INVOICE_GRACE_DAYS * 86_400;
   const voided: string[] = [];
@@ -107,7 +116,7 @@ export async function voidOverdueOrderInvoices(
       continue;
     }
     voided.push(inv.id);
-    await onVoided?.({ id: inv.id, orderId: m.order_id || null }).catch(() => undefined);
+    await onVoided?.({ id: inv.id, orderId: m.order_id || null, requestId: m.purchase_type === "project_request" ? m.request_id || null : null }).catch(() => undefined);
   }
   return voided;
 }
@@ -122,11 +131,18 @@ export async function planProduct(stripe: Stripe, planKey: string, name: string)
   return created.id;
 }
 
-/** One period from `from`, less an hour: Stripe refuses an anchor later than the plan's next natural billing date. */
+/**
+ * One period from `from`, less an hour: Stripe refuses an anchor later than the plan's next natural billing date. A day
+ * the next month does not have is the month's last one, as Stripe counts it (31 January -> 28 February): a plain
+ * `setUTCMonth(+1)` rolled over into March, Stripe refused the anchor and the paid plan never started.
+ */
 export function nextPeriodAnchor(interval: "month" | "year", from = new Date()): number {
+  const months = interval === "year" ? 12 : 1;
   const next = new Date(from);
-  if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1);
-  else next.setUTCMonth(next.getUTCMonth() + 1);
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  next.setUTCDate(Math.min(from.getUTCDate(), lastDay));
   return Math.floor(next.getTime() / 1000) - 3600;
 }
 
@@ -158,7 +174,7 @@ export async function startInvoicedSubscription(stripe: Stripe, invoice: { id: s
       billing_cycle_anchor: nextPeriodAnchor(interval, invoice.paidAt ? new Date(invoice.paidAt * 1000) : new Date()),
       proration_behavior: "none",
       automatic_tax: { enabled: taxEnabled() },
-      items: [{ price_data: { currency: "usd", unit_amount: amount, recurring: { interval }, product, ...tax.taxBehavior } }],
+      items: [{ price_data: { currency: m.currency === "eur" ? "eur" : "usd", unit_amount: amount, recurring: { interval }, product, ...tax.taxBehavior } }],
       metadata: {
         user_id: m.user_id,
         plan_key: m.plan_key,

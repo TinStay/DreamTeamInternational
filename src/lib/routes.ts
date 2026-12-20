@@ -1,4 +1,5 @@
 import type { Language } from "@/lib/i18n/language-context";
+import { VIDEO_TYPES, VIDEO_TYPE_SERVICE, type VideoTypeKey } from "@/lib/services/video-types";
 
 /** Localized home path, matching locale segment routing. */
 export function homePath(language: Language) {
@@ -25,14 +26,24 @@ export function pricingPath(language: Language) {
   return `/${language}/pricing`;
 }
 
-/** Localized services hub path. */
+/** Where every "Get your plan" button goes: the price list, opened on the personal (Individual) plans - the owner's rule, 10-12-2026, for every general pricing button. Only a link about one named business plan, or a business client's own plan, opens the Business tab. */
+export function planPath(language: Language) {
+  return `${pricingPath(language)}?for=individual`;
+}
+
+/** The services hub: the AI video service, which lists every kind of video (`/services` redirects to it, `next.config.ts`). */
 export function servicesPath(language: Language) {
-  return `/${language}/services`;
+  return servicePath(language, VIDEO_TYPE_SERVICE);
 }
 
 /** Localized path for a single service page. */
 export function servicePath(language: Language, slug: string) {
   return `/${language}/services/${slug}`;
+}
+
+/** Localized path for the page of one kind of video (`/services/ai-video/ai-commercials`). */
+export function videoTypePath(language: Language, key: VideoTypeKey) {
+  return `${servicePath(language, VIDEO_TYPE_SERVICE)}/${VIDEO_TYPES[key].slug}`;
 }
 
 /** Localized portfolio page path. */
