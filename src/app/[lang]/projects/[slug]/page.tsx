@@ -3,16 +3,16 @@ import { notFound } from "next/navigation";
 import { ProjectCaseStudyView } from "@/components/projects/project-case-study-view";
 import { localeAlternates, projectPath } from "@/lib/routes";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
-import { PROJECT_KEYS, UNLISTED_PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
+import { LISTED_PROJECTS, UNLISTED_PROJECT_KEYS, getProject, isProjectKey } from "@/lib/projects";
 import { BRAND_NAME } from "@/lib/brand";
 import { jsonLd, openGraphFor } from "@/lib/seo";
 import { caseStudyGraph, projectImage } from "@/lib/seo-graph";
 
-// Every case study is pre-rendered; unknown slugs / locales 404.
+// Every case study on the site is pre-rendered; unknown slugs / locales, and the ones taken off the site, 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((lang) => PROJECT_KEYS.map((slug) => ({ lang, slug })));
+  return LOCALES.flatMap((lang) => LISTED_PROJECTS.map((project) => ({ lang, slug: project.id })));
 }
 
 export async function generateMetadata({
@@ -61,7 +61,7 @@ export default async function LocaleProjectPage({
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const project = getProject(slug);
-  if (!project) notFound();
+  if (!project || UNLISTED_PROJECT_KEYS.has(slug)) notFound();
   return (
     <>
       {/* The case study as structured data: the page about the client, its film as a VideoObject (`lib/seo-graph.ts`). */}

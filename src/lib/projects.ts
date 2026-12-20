@@ -246,11 +246,11 @@ export const PROJECTS: Project[] = [
  * Everything in `PROJECTS` still lists on `/projects`.
  */
 /**
- * Case studies taken off the site's lists (the owner, 2026: their films are Bulgarian). Their pages still open by
- * address, but nothing links to them, so they are kept out of the sitemap, `llms.txt` and the listing's JSON-LD, and
- * marked `noindex`.
+ * Case studies taken off the site (the owner, 16-12-2026, for now: only MindGuard is shown, the one international
+ * client; the others' films are Bulgarian). Their pages are not built - the address is a 404 - and they are out of the
+ * listing, the sitemap, `llms.txt` and the JSON-LD. To bring one back, take its key out of this set.
  */
-export const UNLISTED_PROJECT_KEYS: ReadonlySet<string> = new Set(["boleron", "plasico"]);
+export const UNLISTED_PROJECT_KEYS: ReadonlySet<string> = new Set(["boleron", "emblema", "plasico", "osmo"]);
 export const LISTED_PROJECTS: Project[] = PROJECTS.filter((project) => !UNLISTED_PROJECT_KEYS.has(project.id));
 
 export const SHOWCASE_PROJECT_KEYS = ["boleron", "emblema", "mindguard", "plasico", "osmo"] as const satisfies readonly ProjectKey[];

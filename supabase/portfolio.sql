@@ -81,6 +81,11 @@ select v.* from (values
   (21, 'bunny', 'f7556ae8-ed63-43d5-b11a-4de81b3382f8', array['launchVideos'], 'wide'),
   (22, 'bunny', '03a3e5bb-fc72-4dfc-889c-fd1d7756a391', array['ugcAds'], 'wide'),
   (23, 'bunny', 'c2a94cde-3bd4-46e8-8520-c58adf837b3c', array['realEstate'], 'wide'),
-  (24, 'bunny', 'e1561aba-3712-4fbe-a709-f6e3e7adb65b', array['musicVideos'], 'wide')
+  (24, 'bunny', 'e1561aba-3712-4fbe-a709-f6e3e7adb65b', array['musicVideos'], 'wide'),
+  (25, 'bunny', 'c5badecd-b067-4b81-bb07-b4bcdcd54713', array['productVideos','tvAds'], 'wide'),
+  (26, 'bunny', '32bb5984-0c9e-4eed-9d9c-9fb83cb69347', array['realEstate'], 'wide'),
+  (27, 'bunny', '31b98802-fb3d-4698-8636-cda3f88ef769', array['productVideos','socialAds'], 'tall'),
+  (28, 'bunny', 'f7e5360f-120b-4d39-b2bb-90cac2894081', array['productVideos','socialAds'], 'tall'),
+  (29, 'bunny', '52db242a-8417-4872-a729-31baa6af40bb', array['productVideos','socialAds'], 'tall')
 ) as v (position, source, video_id, categories, orientation)
 where not exists (select 1 from public.portfolio_videos);

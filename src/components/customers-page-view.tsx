@@ -29,6 +29,10 @@ const EXTRA_LOGOS = [
   { file: "pointrn", name: "PointRN" },
   { file: "senko", name: "Senkō" },
   { file: "hanstaiger", name: "Hanstaiger" },
+  { file: "saffier", name: "Saffier Juweliers" },
+  { file: "luxpad", name: "LUXPAD" },
+  { file: "glinet", name: "GL.iNet" },
+  { file: "shinemafia", name: "Shine Mafia" },
 ];
 
 /** The case-study windows on this page: every project except the ones taken off it (their own pages still exist). */
@@ -75,6 +79,10 @@ const COLOUR_EXTRA: Record<string, string> = {
   "together-local": "/customers/together-local.png?v=2",
   "streetlight-taco": "/customers/streetlight-taco.png",
   sinisco: "/customers/sinisco.png",
+  saffier: "/customers/saffier.png",
+  luxpad: "/customers/luxpad.png",
+  glinet: "/customers/glinet.png",
+  shinemafia: "/customers/shinemafia.png",
 };
 
 /** Clients whose white resting version is its own file (same size as the colour one, laid over it, so nothing shifts). */

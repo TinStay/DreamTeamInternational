@@ -41,6 +41,7 @@ export const VIDEO_TYPES: Record<VideoTypeKey, VideoType> = {
       { id: "5b06ab4b-b780-4e11-96fe-571b71dfa9aa", title: "Titanium Wok" },
       { id: "62fdb93f-b714-4a4f-ba64-71b6da6e56a8", title: "Streetlight Tacos" },
       { id: "1dd9d4d5-4459-48d5-9891-207b3bb9da5c", title: "iSupport" },
+      { id: "c5badecd-b067-4b81-bb07-b4bcdcd54713", title: "Saffier Juweliers" },
     ],
     tall: [],
     cases: [],
@@ -72,10 +73,14 @@ export const VIDEO_TYPES: Record<VideoTypeKey, VideoType> = {
     heroFilm: bunny("ca79ed29-dfe0-4594-aa66-769d9701a410"),
     wide: [
       { id: "1dd9d4d5-4459-48d5-9891-207b3bb9da5c", title: "iSupport" },
-      null, // waiting for the owner's film (Plasico's was here - it is in Bulgarian)
+      { id: "c5badecd-b067-4b81-bb07-b4bcdcd54713", title: "Saffier Juweliers" },
       { id: "5b06ab4b-b780-4e11-96fe-571b71dfa9aa", title: "Titanium Wok" },
     ],
-    tall: [],
+    tall: [
+      { id: "31b98802-fb3d-4698-8636-cda3f88ef769", title: "GL.iNet, Mudi V2" },
+      { id: "f7e5360f-120b-4d39-b2bb-90cac2894081", title: "Shine Mafia" },
+      { id: "52db242a-8417-4872-a729-31baa6af40bb", title: "SneedSpeed" },
+    ],
     cases: [],
   },
   explainerVideos: {
@@ -121,8 +126,8 @@ export const VIDEO_TYPES: Record<VideoTypeKey, VideoType> = {
   },
   realEstate: {
     slug: "real-estate-videos",
-    heroFilm: null,
-    wide: [null, null],
+    heroFilm: bunny("32bb5984-0c9e-4eed-9d9c-9fb83cb69347"),
+    wide: [{ id: "32bb5984-0c9e-4eed-9d9c-9fb83cb69347", title: "LUXPAD" }, null], // one more real estate film
     tall: [],
     cases: [],
   },
