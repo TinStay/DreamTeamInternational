@@ -3,13 +3,15 @@ import { LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
 import { EU_COUNTRIES } from "@/lib/invoice-profiles";
 import { toBulgarianLine } from "@/lib/invoice-language";
 import { amountInBulgarian } from "@/lib/amount-in-words";
+import { eurShares, withoutEurBracket } from "@/lib/eur-equivalent";
 
 /**
  * The Bulgarian copy of an invoice (the owner, 12-12-2026): a client outside Bulgaria gets the invoice in English, and
  * the company keeps the same invoice in Bulgarian for its records and its accountant - the same number, date, lines and
  * amounts, nothing recalculated. It is a printable page (`/api/team/invoices/bg?id=`, the team only), saved as a PDF
  * from the browser. The amounts come from the Stripe invoice; the euro figures of an invoice in another currency from
- * the metadata the euro line wrote (`lib/eur-equivalent.ts`). The wording is ours - the accountant has to confirm it.
+ * the metadata the euro line wrote (`lib/eur-equivalent.ts`) - and on such an invoice the euro amount stands in brackets
+ * beside every amount, "389,00 USD (359,52 EUR)". The wording is ours - the accountant has to confirm it.
  */
 const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const date = (unix: number | null | undefined) => {
@@ -47,8 +49,15 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
     currency !== "eur" && m.eur_rate
       ? `<p class="eur">Равностойност в евро (чл. 26 ЗДДС): данъчна основа ${amount(Number(m.eur_tax_base ?? 0), "eur")} · ДДС ${amount(Number(m.eur_vat ?? 0), "eur")} · курс на ЕЦБ от ${esc((m.eur_rate_date ?? "").split("-").reverse().join("-"))}: 1 EUR = ${esc(String(m.eur_rate).replace(".", ","))} ${currency.toUpperCase()}</p>`
       : "";
-  const lines = (invoice.lines?.data ?? [])
-    .map((line, i) => `<tr><td>${i + 1}</td><td>${esc(toBulgarianLine(line.description ?? "Услуга"))}</td><td class="n">${line.quantity ?? 1}</td><td class="n">${amount(line.amount, currency)}</td></tr>`)
+  // The euro amount in brackets beside each amount of an invoice in another currency.
+  const inEur = currency !== "eur" && Number(m.eur_rate) > 0;
+  const eurBase = Number(m.eur_tax_base ?? 0);
+  const eurVat = Number(m.eur_vat ?? 0);
+  const both = (minor: number, eurCents: number) => (inEur ? `${amount(minor, currency)} (${amount(eurCents, "eur")})` : amount(minor, currency));
+  const lineData = invoice.lines?.data ?? [];
+  const shares = inEur ? eurShares(lineData.map((line) => line.amount), Number(m.eur_rate), eurBase) : [];
+  const lines = lineData
+    .map((line, i) => `<tr><td>${i + 1}</td><td>${esc(toBulgarianLine(withoutEurBracket(line.description ?? "Услуга")))}</td><td class="n">${line.quantity ?? 1}</td><td class="n">${both(line.amount, shares[i] ?? 0)}</td></tr>`)
     .join("");
   const addressLine = [address?.line1, address?.line2, address?.postal_code, address?.city, address?.state, address?.country].filter(Boolean).join(", ");
   const ids = [...taxIds.map((v) => `ДДС № ${v}`), ...(companyNumber && taxIds.length === 0 ? [`Фирмен № ${companyNumber}`] : [])].join(" · ");
@@ -72,7 +81,7 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
   th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #777; border-bottom: 1px solid #111; padding: 6px 4px; }
   td { border-bottom: 1px solid #ddd; padding: 8px 4px; vertical-align: top; }
   .n { text-align: right; white-space: nowrap; }
-  .totals { margin-left: auto; width: 320px; }
+  .totals { margin-left: auto; width: 400px; }
   .totals td { border: 0; padding: 4px; }
   .totals tr:last-child td { border-top: 1px solid #111; font-weight: 700; font-size: 15px; padding-top: 8px; }
   .words { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; }
@@ -116,9 +125,9 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
     <tbody>${lines}</tbody>
   </table>
   <table class="totals">
-    <tr><td>Данъчна основа</td><td class="n">${amount(base, currency)}</td></tr>
-    <tr><td>ДДС</td><td class="n">${amount(vat, currency)}</td></tr>
-    <tr><td>Сума за плащане</td><td class="n">${amount(total, currency)}</td></tr>
+    <tr><td>Данъчна основа</td><td class="n">${both(base, eurBase)}</td></tr>
+    <tr><td>ДДС</td><td class="n">${both(vat, eurVat)}</td></tr>
+    <tr><td>Сума за плащане</td><td class="n">${both(total, eurBase + eurVat)}</td></tr>
   </table>
   <p class="words"><span class="label">Словом</span><strong>${esc(amountInBulgarian(total, currency))}</strong></p>
   <p class="basis">Основание: ${esc(vatBasisBg(country, company, vat))}</p>
