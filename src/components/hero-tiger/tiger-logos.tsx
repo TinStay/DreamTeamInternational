@@ -98,7 +98,7 @@ export function TigerLogos({
   regions: Record<keyof typeof REGION_FLAGS, string>;
 }) {
   return (
-    <div className="relative pb-[clamp(22px,3.5vh,40px)] max-lg:pb-[5.5rem]" aria-label={label}>
+    <div className="relative pb-[clamp(22px,3.5vh,40px)] max-lg:pb-[5.5rem]" role="group" aria-label={label}>
       <p className="text-center text-[13px] tracking-[0.04em] text-white/55">{label}</p>
       <ul className="mt-3 mb-5 flex flex-wrap items-center justify-center gap-2.5">
         {(Object.keys(REGION_FLAGS) as (keyof typeof REGION_FLAGS)[]).map((key) => {

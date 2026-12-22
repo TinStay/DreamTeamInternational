@@ -7,13 +7,20 @@ import { cn } from "@/lib/utils";
  * "Tilted Grid" turned on its side, with the tilt drawn as a curve: one row of cards round the inside of a cylinder.
  * The centre faces you flat, the ends bend toward you so each end card curves along its length, and the ends fade into
  * the page. A CSS box can't bend, so every card is cut into SLICES vertical strips, each a flat facet of the cylinder
- * showing its share of the card; the strips sit still inside their card (preserve-3d), and the card is what moves - one
- * rotateY about the cylinder's axis carries it along the arc.
+ * showing its share of the card. Every strip is placed on the cylinder itself (its card's angle plus its own), in a flat
+ * stacking context: the strips paint in order, each over its neighbour's spare pixel. (They used to sit in a preserve-3d
+ * card that turned as one; overlapping facets cross each other in 3D there, and the browser cut and re-joined them along
+ * those crossings - a source of hairlines.)
+ *
+ * **Nothing may be layered inside a strip.** Each strip is one `<canvas>` and the picture, the film and the shade under
+ * the title are all painted into it; the title and the corner mark are whole pieces, each on its own facet above the
+ * strips. A picture, a film and a caption stacked per strip were separate layers in the browser, each softened at the
+ * strip's edges, and what lay under showed through at every join: thin lines down the card (the owner, 22-12-2026).
  *
  * Adapted from the original (a CSS-only loop) so people can drive it: the row's position is one number - how far it
  * has turned, in degrees - that drifts on its own (`speed`), follows a mouse or finger drag 1:1 with a fling that eases
  * out, and takes horizontal wheel / trackpad scrolling (vertical wheel and vertical swipes stay the page's). Each frame
- * writes one transform per card (a handful of style writes - no layout, no React render); a card picks up its next item
+ * writes one transform per strip of the cards in view (no layout, no React render); a card picks up its next item
  * as it wraps round out of sight, in either direction. The loop runs only while the row is on screen and has something
  * to do (drift, a drag, a fling coming to rest), and reduced motion turns the drift off - the row still drags.
  * A click on a card (not the end of a drag) calls `onSelect` with the item's index.
@@ -21,6 +28,17 @@ import { cn } from "@/lib/utils";
 
 // Strips per card: each a few degrees of arc - too little to read as a facet.
 const SLICES = 16;
+
+/** Three pixels of the page's ground over each end of the row - see the mask. */
+const EDGE_COVER = "pointer-events-none absolute inset-y-0 w-[3px] bg-[#08080a]";
+
+// How far a strip reaches under its right-hand neighbour, in CSS pixels.
+const OVERLAP = 1;
+
+// Clear pixels over and under each strip's picture. The browser does not smooth a turned layer's own edge: the slanted top
+// and bottom of a card came out as stair steps (the owner's recording, 22-12-2026). With the picture's edge inside the
+// layer it is smoothed with the rest of it.
+const PAD = 2;
 
 // Camera distance from the screen, as a multiple of the cylinder's radius: just past the axis, so the ends come right
 // up to the lens and swell.
@@ -55,8 +73,10 @@ export type TiltedGridItem = {
   /** The card's picture. */
   src: string;
   alt?: string;
-  /** Drawn over the picture, across the curve (e.g. a title on a gradient). */
+  /** The writing on the card (a title, a line): one flat piece along its bottom left, over a dark shade. */
   caption?: React.ReactNode;
+  /** A small mark in the card's top right corner. */
+  mark?: React.ReactNode;
   /**
    * A film (an MP4) that plays over the picture while the card is on screen. A card is cut into strips to curve, so the
    * film plays in one hidden `<video>` per card and each strip draws its share of the frame onto a small canvas - one
@@ -84,8 +104,8 @@ export type TiltedGridHeroProps = {
   fade?: number;
   /** A card is never wider than this share of the row (so a phone still shows its neighbours). @default 55 */
   maxWidth?: number;
-  /** Rounding of a card's ends (any CSS length). @default 1rem */
-  radius?: string;
+  /** Rounding of a card's ends, in pixels. @default 16 */
+  radius?: number;
   /** A click on a card (not the end of a drag). */
   onSelect?: (index: number) => void;
   /** Content rendered above the row. */
@@ -103,7 +123,7 @@ export function TiltedGridHero({
   curve = 80,
   fade = 12,
   maxWidth = 55,
-  radius: cornerRadius = "1rem",
+  radius: cornerRadius = 16,
   onSelect,
   children,
   className,
@@ -119,38 +139,91 @@ export function TiltedGridHero({
   /** Whether films may play (not under reduced motion) - set by the loop's effect. */
   const filmsOn = React.useRef(false);
   const frameCount = React.useRef(0);
+  /** One film frame, taken whole and then cut into strips (shared by every card). */
+  const frameBuffer = React.useRef<HTMLCanvasElement | null>(null);
+  /** What each card's strips show now: its picture, its film or the empty ground (undefined: paint it again). */
+  const painted = React.useRef<(string | undefined)[]>([]);
+  const pictures = React.useRef(new Map<string, HTMLImageElement>());
   const bend = (Math.min(85, Math.max(5, curve)) * Math.PI) / 180;
 
   /** Each strip's canvas holds its share of a card, at up to 1.5x the screen's pixels. */
-  const sizeCanvas = React.useCallback((c: HTMLCanvasElement | null) => {
+  const sizeCanvas = React.useCallback((c: HTMLCanvasElement | null, t: number) => {
     if (!c || !tileSize.current.w) return;
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    const w = Math.max(1, Math.round((tileSize.current.w / SLICES) * dpr) + 1);
-    const h = Math.max(1, Math.round(tileSize.current.h * dpr));
+    // A strip is its share of the card plus the pixels it overlaps its neighbour by.
+    const w = Math.max(1, Math.round((tileSize.current.w / SLICES + OVERLAP) * dpr));
+    const h = Math.max(1, Math.round((tileSize.current.h + 2 * PAD) * dpr));
     if (c.width !== w || c.height !== h) {
       c.width = w;
       c.height = h;
+      // Resizing a canvas empties it: the card is painted again on the next frame.
+      painted.current[t] = undefined;
     }
   }, []);
-  const sizeCanvases = React.useCallback(() => canvases.current.forEach((row) => row?.forEach(sizeCanvas)), [sizeCanvas]);
+  const sizeCanvases = React.useCallback(() => canvases.current.forEach((row, t) => row?.forEach((c) => sizeCanvas(c, t))), [sizeCanvas]);
 
-  /** Draws a card's current film frame across its strips (cover-fit to the card), and shows them once drawn. */
-  const drawFilm = (t: number) => {
-    const v = videos.current[t];
+  /**
+   * Paints a card: the picture or film frame (cover-fit; a plain dark ground without one), the shade under the title and
+   * a hairline edge, all onto one buffer that is then cut into the strips. One buffer also means one frame: drawn straight
+   * from the playing video, strip after strip, a card could show two different frames side by side - on a cut in the film,
+   * a hard edge down the card (the owner's recording, 22-12-2026).
+   */
+  const paint = (t: number, source: HTMLVideoElement | HTMLImageElement | null) => {
     const row = canvases.current[t];
-    if (!v || !row || v.readyState < 2 || !v.videoWidth) return;
-    const va = v.videoWidth / v.videoHeight;
-    const srcW = va > aspectRatio ? v.videoHeight * aspectRatio : v.videoWidth;
-    const srcH = va > aspectRatio ? v.videoHeight : v.videoWidth / aspectRatio;
-    const x0 = (v.videoWidth - srcW) / 2;
-    const y0 = (v.videoHeight - srcH) / 2;
+    const { w: cardW, h: cardH } = tileSize.current;
+    if (!row || !cardW || !cardH) return false;
+    const buffer = (frameBuffer.current ??= document.createElement("canvas"));
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const bw = Math.max(1, Math.round(cardW * dpr));
+    const bh = Math.max(1, Math.round(cardH * dpr));
+    const full = Math.max(1, Math.round((cardH + 2 * PAD) * dpr));
+    if (buffer.width !== bw || buffer.height !== full) {
+      buffer.width = bw;
+      buffer.height = full;
+    }
+    const g = buffer.getContext("2d");
+    if (!g) return false;
+    g.clearRect(0, 0, bw, full);
+    g.save();
+    g.translate(0, PAD * dpr);
+    // The card's round corners; all round it stays clear.
+    g.beginPath();
+    g.roundRect(0, 0, bw, bh, cornerRadius * dpr);
+    g.clip();
+    g.fillStyle = "#141518";
+    g.fillRect(0, 0, bw, bh);
+    if (source) {
+      const nw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+      const nh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+      const wide = nw / nh > aspectRatio;
+      const sw = wide ? nh * aspectRatio : nw;
+      const sh = wide ? nh : nw / aspectRatio;
+      g.drawImage(source, (nw - sw) / 2, (nh - sh) / 2, sw, sh, 0, 0, bw, bh);
+    }
+    const shade = g.createLinearGradient(0, bh, 0, bh * 0.4);
+    shade.addColorStop(0, "rgba(0,0,0,0.88)");
+    shade.addColorStop(0.45, "rgba(0,0,0,0.5)");
+    shade.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = shade;
+    g.fillRect(0, bh * 0.4, bw, bh * 0.6);
+    g.strokeStyle = "rgba(255,255,255,0.12)";
+    g.lineWidth = 2 * dpr; // half of it falls outside the card
+    g.beginPath();
+    g.roundRect(0, 0, bw, bh, cornerRadius * dpr);
+    g.stroke();
+    g.restore();
+    const sharePx = bw / SLICES;
     for (let k = 0; k < SLICES; k++) {
       const c = row[k];
       const ctx = c?.getContext("2d");
       if (!c || !ctx) continue;
-      ctx.drawImage(v, x0 + (srcW * k) / SLICES, y0, (srcW / SLICES) * (1 + 1 / Math.max(1, c.width)), srcH, 0, 0, c.width, c.height);
-      if (c.style.opacity !== "1") c.style.opacity = "1";
+      // A strip takes exactly as much more of the picture as its box is wider than its share, so the spare pixels show
+      // the same thing as the neighbour that covers them.
+      const sw = k === SLICES - 1 ? sharePx : sharePx + OVERLAP * dpr;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.drawImage(buffer, k * sharePx, 0, sw, full, 0, 0, c.width, c.height);
     }
+    return true;
   };
 
   // Null until measured: the row stays hidden until then, so a first paint at the wrong size never shows.
@@ -173,15 +246,6 @@ export function TiltedGridHero({
     return () => ro.disconnect();
   }, [tileHeight, aspectRatio, gap, bend, maxWidth, sizeCanvases]);
 
-  // Fetch every picture up front: a card picks up its next one just before it comes back into view.
-  React.useEffect(() => {
-    for (const { src } of items) {
-      const img = new Image();
-      img.referrerPolicy = "origin";
-      img.src = src;
-    }
-  }, [items]);
-
   // ── the motion: one number, `turned` (degrees), drives every card ──
   const turned = React.useRef(0);
   const velocity = React.useRef(0); // degrees per ms, from a fling
@@ -193,16 +257,16 @@ export function TiltedGridHero({
   const driftFactor = React.useRef(1);
   const shownRef = React.useRef<number[]>([]);
   const layoutRef = React.useRef(layout);
-  const itemsCount = React.useRef(items.length);
+  const itemsRef = React.useRef(items);
   React.useEffect(() => {
     layoutRef.current = layout;
-    itemsCount.current = items.length;
+    itemsRef.current = items;
   });
 
   /** Puts every card where `turned` says, and hands a card its next item when it has wrapped. */
   const place = React.useCallback(() => {
     const l = layoutRef.current;
-    const n = itemsCount.current;
+    const n = itemsRef.current.length;
     if (!l || !l.pitch || !n) return;
     const L = l.columns * l.pitch;
     const r = `${+(100 * arc(bend)).toFixed(3)}cqw`;
@@ -215,27 +279,40 @@ export function TiltedGridHero({
       const el = tiles.current[t];
       const visible = Math.abs(angle) <= l.limit;
       if (el) {
-        el.style.transform = `translateZ(${r}) rotateY(${angle.toFixed(4)}deg) translateZ(-${r})`;
         el.style.visibility = visible ? "visible" : "hidden";
-      }
-      const v = videos.current[t];
-      if (v && v.getAttribute("src")) {
-        if (visible && filmsOn.current) {
-          if (v.paused) void v.play().catch(() => {});
-          // Every other frame is plenty for a film behind a moving card.
-          if (frameCount.current % 2 === 0) drawFilm(t);
-        } else if (!v.paused) {
-          v.pause();
+        if (visible) {
+          // Every facet - a strip, the title, the mark - says where on the card its middle is (`data-at`, card heights).
+          for (const facet of el.querySelectorAll<HTMLElement>(":scope > [data-at]")) {
+            const own = (aspectRatio / 2 - Number(facet.dataset.at)) * l.unit;
+            facet.style.transform = `translateZ(${r}) rotateY(${(angle + own).toFixed(4)}deg) translateZ(-${r})`;
+          }
         }
       }
       // The slot this card stands for on the endless strip; items run in order as cards come on.
       const slot = t - l.columns * Math.floor(raw / L);
-      const item = mod(-slot, n);
-      if (next[t] !== item) {
-        next[t] = item;
+      const index = mod(-slot, n);
+      if (next[t] !== index) {
+        next[t] = index;
         changed = true;
-        // A new item on this card: hide its strips until the new film has drawn.
-        canvases.current[t]?.forEach((c) => c && (c.style.opacity = "0"));
+      }
+      const item = itemsRef.current[index];
+      const v = videos.current[t];
+      // The card's own film (just after a card takes a new item, its video still holds the old one).
+      const film = v && item.video && v.getAttribute("src") === item.video ? v : null;
+      const plays = visible && filmsOn.current && film !== null;
+      if (v && !plays && !v.paused) v.pause();
+      if (plays && film.paused) void film.play().catch(() => {});
+      if (!visible) continue;
+      if (plays && film.readyState >= 2 && film.videoWidth) {
+        // Every other frame is plenty for a film behind a moving card.
+        if (frameCount.current % 2 === 0 || painted.current[t] !== `film:${item.src}`) {
+          if (paint(t, film)) painted.current[t] = `film:${item.src}`;
+        }
+      } else if (painted.current[t] !== `film:${item.src}`) {
+        const picture = pictures.current.get(item.src);
+        const ready = picture?.complete && picture.naturalWidth > 0 ? picture : null;
+        const what = `${ready ? "picture" : "empty"}:${item.src}`;
+        if (painted.current[t] !== what && paint(t, ready)) painted.current[t] = what;
       }
     }
     frameCount.current += 1;
@@ -243,12 +320,25 @@ export function TiltedGridHero({
       shownRef.current = next;
       setShown(next);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- drawFilm reads refs only.
-  }, [bend]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- paint reads refs and the props below.
+  }, [bend, aspectRatio, cornerRadius]);
 
   React.useLayoutEffect(() => {
     place();
   }, [layout, items.length, place]);
+
+  // Fetch every picture up front; a card on screen is painted with it as soon as it is here.
+  React.useEffect(() => {
+    for (const { src } of items) {
+      if (pictures.current.has(src)) continue;
+      const img = new Image();
+      // The posters' pull zone only answers requests that name the site.
+      img.referrerPolicy = "origin";
+      img.onload = () => place();
+      img.src = src;
+      pictures.current.set(src, img);
+    }
+  }, [items, place]);
 
   React.useEffect(() => {
     const el = ref.current;
@@ -366,16 +456,25 @@ export function TiltedGridHero({
 
   const columns = layout?.columns ?? 0;
   const share = aspectRatio / SLICES;
-  const unit = layout?.unit ?? 0;
   const r = 100 * arc(bend);
-  const radius = `${+r.toFixed(3)}cqw`;
-  const turn = (deg: number) => `translateZ(${radius}) rotateY(${+deg.toFixed(4)}deg) translateZ(-${radius})`;
   // Every length is a multiple of the card's height, which follows the row's height until `maxWidth` caps it.
   const u = (k: number) => `calc(${+k.toFixed(4)} * min(${tileHeight}cqh, ${+(maxWidth / aspectRatio).toFixed(4)}cqw))`;
+  // The ends fade out. The browser leaves a one-pixel column at the masked box's own edge unmasked, and widening the box or
+  // clipping it only moves that column: `EDGE_COVER` lies over it (the owner's recording, 22-12-2026 - a bright line
+  // flickering at the screen's edge as the row turned).
   const mask = `linear-gradient(90deg,transparent,#000 ${fade}%,#000 ${100 - fade}%,transparent)`;
+  /** A facet's place: `at` is its middle and `width` its width, in card heights. */
+  const facet = (at: number, width: number): React.CSSProperties => ({
+    left: `calc(50% - ${u(width / 2)})`,
+    top: `calc(${axis}% - ${u(0.5)})`,
+    width: u(width),
+    height: u(1),
+  });
+  const captionWidth = aspectRatio * 0.8;
+  const markWidth = aspectRatio * 0.16;
 
   return (
-    <div ref={ref} className={cn("relative overflow-hidden", className)} {...props} style={{ containerType: "size", ...style }}>
+    <div ref={ref} role="group" className={cn("relative overflow-hidden", className)} {...props} style={{ containerType: "size", ...style }}>
       <div
         aria-hidden
         onPointerDown={onPointerDown}
@@ -401,10 +500,10 @@ export function TiltedGridHero({
         className={cn("absolute inset-0 touch-pan-y select-none transition-opacity duration-500", onSelect ? "cursor-grab active:cursor-grabbing" : "cursor-grab")}
         style={{
           opacity: layout ? 1 : 0,
-          perspective: `${+(r * CAMERA).toFixed(3)}cqw`,
-          perspectiveOrigin: `50% ${axis}%`,
           maskImage: mask,
           WebkitMaskImage: mask,
+          maskRepeat: "no-repeat",
+          WebkitMaskRepeat: "no-repeat",
         }}
       >
         {Array.from({ length: columns }, (_, t) => {
@@ -417,13 +516,11 @@ export function TiltedGridHero({
                 tiles.current[t] = node;
               }}
               onClick={onSelect && item ? () => onSelect(index % items.length) : undefined}
-              className="group/tile absolute will-change-transform"
+              // The card is only a frame for its strips, the size of the row: the strips take the pointer.
+              className={cn("group/tile pointer-events-none absolute inset-0", onSelect && "cursor-pointer")}
               style={{
-                left: `calc(50% - ${u(aspectRatio / 2)})`,
-                top: `calc(${axis}% - ${u(0.5)})`,
-                width: u(aspectRatio),
-                height: u(1),
-                transformStyle: "preserve-3d",
+                perspective: `${+(r * CAMERA).toFixed(3)}cqw`,
+                perspectiveOrigin: `50% ${axis}%`,
                 visibility: "hidden",
               }}
             >
@@ -442,56 +539,42 @@ export function TiltedGridHero({
                 />
               ) : null}
               {Array.from({ length: SLICES }, (_, k) => (
-                <div
+                <canvas
                   key={k}
-                  className="absolute top-0 overflow-hidden bg-[#141518]"
-                  style={{
-                    left: u((aspectRatio - share) / 2),
-                    // A pixel wider than its share, so neighbouring facets overlap and no hairline opens between them.
-                    width: k === SLICES - 1 ? u(share) : `calc(${u(share)} + 1px)`,
-                    height: u(1),
-                    transform: turn((aspectRatio / 2 - (k + 0.5) * share) * unit),
-                    borderTopLeftRadius: k === 0 ? cornerRadius : undefined,
-                    borderBottomLeftRadius: k === 0 ? cornerRadius : undefined,
-                    borderTopRightRadius: k === SLICES - 1 ? cornerRadius : undefined,
-                    borderBottomRightRadius: k === SLICES - 1 ? cornerRadius : undefined,
+                  ref={(node) => {
+                    (canvases.current[t] ??= [])[k] = node;
+                    sizeCanvas(node, t);
                   }}
-                >
-                  {item ? (
-                    <>
-                      <div className="absolute top-0" style={{ left: u(-k * share), width: u(aspectRatio), height: u(1) }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- one strip of a picture cut across 16 facets; the optimizer cannot serve that, and the posters' pull zone is referer-gated. */}
-                        <img
-                          src={item.src}
-                          alt=""
-                          draggable={false}
-                          referrerPolicy="origin"
-                          className="absolute inset-0 size-full max-w-none object-cover transition-transform duration-700 ease-out group-hover/tile:scale-[1.04]"
-                        />
-                      </div>
-                      {/* The film's share of the frame, over the picture (shown once the film has drawn). */}
-                      {item.video ? (
-                        <canvas
-                          ref={(node) => {
-                            (canvases.current[t] ??= [])[k] = node;
-                            sizeCanvas(node);
-                          }}
-                          aria-hidden
-                          className="absolute inset-0 size-full opacity-0 transition-opacity duration-500"
-                        />
-                      ) : null}
-                      <div className="absolute top-0" style={{ left: u(-k * share), width: u(aspectRatio), height: u(1) }}>
-                        {item.caption}
-                      </div>
-                    </>
-                  ) : null}
-                </div>
+                  data-at={(k + 0.5) * share}
+                  className="pointer-events-auto absolute will-change-transform"
+                  style={{
+                    ...facet((k + 0.5) * share, share),
+                    // Wider than its share, so it reaches under its neighbour and no gap opens between them.
+                    width: k === SLICES - 1 ? u(share) : `calc(${u(share)} + ${OVERLAP}px)`,
+                    top: `calc(${axis}% - ${u(0.5)} - ${PAD}px)`,
+                    height: `calc(${u(1)} + ${2 * PAD}px)`,
+                    // Turned about the middle of its share, not of its box: the spare pixels must not move it.
+                    transformOrigin: `${u(share / 2)} 50%`,
+                  }}
+                />
               ))}
+              {item?.caption ? (
+                <div data-at={captionWidth / 2} className="absolute flex flex-col justify-end will-change-transform" style={{ ...facet(captionWidth / 2, captionWidth), padding: u(0.07) }}>
+                  {item.caption}
+                </div>
+              ) : null}
+              {item?.mark ? (
+                <div data-at={aspectRatio - markWidth / 2} className="absolute flex items-start justify-end will-change-transform" style={{ ...facet(aspectRatio - markWidth / 2, markWidth), padding: u(0.055) }}>
+                  {item.mark}
+                </div>
+              ) : null}
             </div>
           );
         })}
       </div>
 
+      <span aria-hidden className={cn(EDGE_COVER, "left-0")} />
+      <span aria-hidden className={cn(EDGE_COVER, "right-0")} />
       {children}
     </div>
   );

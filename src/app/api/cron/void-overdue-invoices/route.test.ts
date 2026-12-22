@@ -10,6 +10,8 @@ vi.mock("@/lib/invoice-orders", () => job);
 vi.mock("@/lib/stripe", () => ({ getStripe: () => ({}) }));
 const orders = vi.hoisted(() => ({ updateOrder: vi.fn(async () => undefined) }));
 vi.mock("@/lib/orders", () => orders);
+const reminders = vi.hoisted(() => ({ sendRenewalReminders: vi.fn(async () => 2) }));
+vi.mock("@/lib/email/renewal-reminders", () => reminders);
 
 const { GET } = await import("./route");
 const SECRET = "a-long-cron-secret-for-tests";
@@ -23,7 +25,7 @@ beforeEach(() => {
 describe("/api/cron/void-overdue-invoices", () => {
   it("runs for Vercel's cron and marks the voided orders not completed", async () => {
     const res = await call(`Bearer ${SECRET}`);
-    expect(await res.json()).toEqual({ voided: 1 });
+    expect(await res.json()).toEqual({ voided: 1, reminded: 2 });
     expect(orders.updateOrder).toHaveBeenCalledWith("o1", { status: "expired" });
   });
 

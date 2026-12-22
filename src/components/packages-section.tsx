@@ -1,16 +1,14 @@
 "use client";
 
 import { AmbientFilm } from "@/components/ui/ambient-film";
-import { ScrollItem, ScrollStagger } from "@/components/ui/scroll-reveal";
 import Image from "next/image";
 import Link from "next/link";
-import { IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { TigerCta } from "@/components/hero-tiger/tiger-cta";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PACKAGE_FILMS } from "@/lib/package-films";
 import { portfolioPath, pricingPath, videoTypePath } from "@/lib/routes";
 import { isVideoTypeKey } from "@/lib/services/video-types";
-import { emailHref } from "@/lib/contact-info";
 
 /** The kinds of video in the grid, in order: the header's tabs first, then the rest. Words in `packages.items`, the
  *  picture at `public/packages/<key>.webp` (1200 x 675). */
@@ -34,9 +32,12 @@ const PACKAGES = [
  * the name on it (Archivo, on a soft black gradient) - and where there is a film for the kind (`lib/package-films.ts`)
  * it plays over the picture while the card is on screen; on hover - or keyboard focus - the picture dims to half black, the
  * name rises and its line and two buttons slide in under it: get the package (the plans) or see examples (the
- * portfolio). On a touch screen, which has no hover, the details are always shown. Under the grid, the two ways on:
- * get a package (the orange pill) or ask for something custom. With the scroll, the cards tip up out of the floor one
- * after another across the grid (`ScrollStagger` / `ScrollItem variant="flip"`).
+ * portfolio). On a touch screen, which has no hover, the details are always shown. The two buttons take the bigger
+ * size and the arrow only from a 24rem card - at 20rem "See examples" ran out of the card and was cut (the owner,
+ * 21-12-2026). Under the grid, one way on: compare the packages (the orange pill, the plans). The cards stand still: they
+ * used to tip up out of the floor with the scroll, and a card near the bottom of the screen looked cut off (the owner,
+ * 22-12-2026) - nothing about a card depends on where it is on the screen now, and it is never shorter than its open
+ * content (`min-h`).
  */
 export function PackagesSection() {
   const { t, language } = useLanguage();
@@ -54,14 +55,13 @@ export function PackagesSection() {
         <p className="mt-4 max-w-[96ch] text-[clamp(15px,1.15vw,18px)] leading-relaxed text-white/65">{p.subtitle}</p>
       </header>
 
-      <ScrollStagger start={1.05} until={0.2}>
-      <ul className="mt-10 grid grid-cols-1 gap-4 [perspective:1400px] sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 xl:grid-cols-4">
-        {PACKAGES.map((key, index) => (
-          <ScrollItem as="li" key={key} index={index} count={PACKAGES.length} variant="flip">
+      <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 xl:grid-cols-4">
+        {PACKAGES.map((key) => (
+          <li key={key}>
           <div
             // Hover / focus-within drive everything inside through `group`; on a device without hover
             // (`[@media(hover:none)]`) the open state is simply the resting one.
-            className="group @container relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#141518] shadow-[0_24px_50px_-30px_rgba(0,0,0,0.9)] transition-[transform,border-color,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:border-[#ff7a1a]/45 hover:shadow-[0_30px_60px_-28px_rgba(255,106,20,0.35)] focus-within:border-[#ff7a1a]/45"
+            className="group @container relative aspect-video min-h-[12.5rem] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141518] shadow-[0_24px_50px_-30px_rgba(0,0,0,0.9)] transition-[transform,border-color,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:border-[#ff7a1a]/45 hover:shadow-[0_30px_60px_-28px_rgba(255,106,20,0.35)] focus-within:border-[#ff7a1a]/45"
           >
             <Image
               src={`/packages/${key}.webp`}
@@ -91,18 +91,20 @@ export function PackagesSection() {
                 <div className="min-h-0 overflow-hidden">
                   <div className="translate-y-3 opacity-0 transition-[opacity,transform] duration-500 ease-out group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
                     <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-white/80">{items[key].line}</p>
-                    <div className="mt-3 flex flex-nowrap items-center gap-1.5 @[20rem]:gap-2">
+                    <div className="mt-3 flex flex-nowrap items-center gap-1.5 @[24rem]:gap-2">
                       <Link
                         href={plansHref}
-                        className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[linear-gradient(115deg,#ff5e00_0%,#ff8a1f_40%,#ffb066_100%)] px-3 text-xs font-semibold @[20rem]:px-3.5 @[20rem]:text-[13px] whitespace-nowrap text-white shadow-[0_8px_24px_-8px_rgba(255,106,20,0.7)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-8px_rgba(255,106,20,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[linear-gradient(115deg,#ff5e00_0%,#ff8a1f_40%,#ffb066_100%)] px-3 text-xs font-semibold @[24rem]:px-3.5 @[24rem]:text-[13px] whitespace-nowrap text-white shadow-[0_8px_24px_-8px_rgba(255,106,20,0.7)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-8px_rgba(255,106,20,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
                         {p.getPackage}
-                        <IconArrowUpRight className="hidden size-3.5 @[20rem]:block" aria-hidden />
+                        <IconArrowUpRight className="hidden size-3.5 @[24rem]:block" aria-hidden />
                       </Link>
                       <Link
                         // A kind with its own page opens it (examples, process, price); the others open the portfolio on their filter.
                         href={isVideoTypeKey(key) ? videoTypePath(language, key) : `${portfolioPath(language)}?category=${key}`}
-                        className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-white/40 bg-white/10 px-3 text-xs font-semibold @[20rem]:px-3.5 @[20rem]:text-[13px] whitespace-nowrap text-white backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-white/80 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        // Eleven links with the same words go to eleven pages: each says which kind it is for.
+                        aria-label={`${p.seeExamples}: ${items[key].title}`}
+                        className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-white/40 bg-white/10 px-3 text-xs font-semibold @[24rem]:px-3.5 @[24rem]:text-[13px] whitespace-nowrap text-white backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-white/80 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
                         {p.seeExamples}
                       </Link>
@@ -112,23 +114,12 @@ export function PackagesSection() {
               </div>
             </div>
           </div>
-          </ScrollItem>
+          </li>
         ))}
       </ul>
-      </ScrollStagger>
 
-      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="mt-10">
         <TigerCta href={plansHref} label={p.compare} className="tiger-cta--orange" />
-        <Link
-          href={emailHref()}
-          className="group inline-flex items-center gap-1.5 text-[15px] text-white/65 transition-colors duration-200 hover:text-white"
-        >
-          {p.custom}
-          <IconArrowRight
-            className="size-4 text-[#ff8a1f] transition-transform duration-200 ease-out group-hover:translate-x-1"
-            aria-hidden
-          />
-        </Link>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createRateLimiter, isCrossSite } from "@/lib/server/form-guards";
 import { customerFor } from "@/lib/stripe-customers";
-import { applyInvoiceProfile } from "@/lib/invoice-profiles";
+import { applyInvoiceProfile, canInvoice } from "@/lib/invoice-profiles";
 import { checkoutConsent, checkoutStudioParams, checkoutTaxAndInvoice, lineTax } from "@/lib/stripe-tax";
 import { invoiceSummary } from "@/lib/invoices";
 import { billingDetailsOf, parseBillingDetails, saveBillingDetails } from "@/lib/billing-details";
@@ -60,10 +60,14 @@ export async function POST(request: Request) {
   const customer = await customerFor(stripe, auth.user.id, { email: auth.user.email });
   if (!customer) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   const byInvoice = purchaseFlow() === "invoice";
+  if (byInvoice && !canInvoice()) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   if (byInvoice) {
     // The invoice is addressed to the client: their details as sent now, or the ones Stripe already holds.
     const details = body.details === undefined ? null : parseBillingDetails(body.details);
-    if (body.details !== undefined && (!details || !(await saveBillingDetails(stripe, customer, details)))) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
+    if (body.details !== undefined) {
+      const saved = details ? await saveBillingDetails(stripe, customer, details) : false;
+      if (saved !== true) return NextResponse.json({ error: saved || "invalid_details" }, { status: 400 });
+    }
     if (!details && !(await billingDetailsOf(stripe, customer))?.address) return NextResponse.json({ error: "billing_required" }, { status: 409 });
   }
   const invoiceProfile = await applyInvoiceProfile(stripe, customer);

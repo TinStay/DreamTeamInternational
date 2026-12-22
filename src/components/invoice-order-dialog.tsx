@@ -7,12 +7,13 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { formatMoney } from "@/components/invoice-list";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { countryOptions } from "@/lib/countries";
+import { EU_COUNTRIES } from "@/lib/invoice-profiles";
 import { formatDateDisplay } from "@/lib/dates";
 import { refundsPath, termsPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 /** The billing details an order's invoice is addressed to (`lib/billing-details.ts`). */
-export type OrderDetails = { name: string; address: { line1: string; city: string; state?: string; postal_code: string; country: string } };
+export type OrderDetails = { name: string; address: { line1: string; city: string; state?: string; postal_code: string; country: string }; company?: { number: string } | null };
 /** The invoice that went out, as the order routes return it. */
 export type SentInvoice = { number: string | null; email: string; totalCents: number; currency: string; dueAt: string | null };
 export type OrderResult = { invoice?: SentInvoice; error?: string };
@@ -23,8 +24,8 @@ const LABEL = "mb-1.5 block text-[13px] font-semibold text-white/70";
 const PILL =
   "inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-6 text-sm font-bold transition-[transform,box-shadow,background-color,filter] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0";
 
-type Form = { name: string; line1: string; city: string; state: string; postal_code: string; country: string };
-const EMPTY: Form = { name: "", line1: "", city: "", state: "", postal_code: "", country: "" };
+type Form = { name: string; companyNumber: string; line1: string; city: string; state: string; postal_code: string; country: string };
+const EMPTY: Form = { name: "", companyNumber: "", line1: "", city: "", state: "", postal_code: "", country: "" };
 
 /**
  * The order window of the **invoice flow** (`purchaseFlow()`, `lib/stripe.ts`): nothing is paid on the site - the client
@@ -58,7 +59,10 @@ export function InvoiceOrderDialog({
   const c = t.plans.invoiceOrder;
   const [form, setForm] = useState<Form>(EMPTY);
   const [email, setEmail] = useState("");
-  const [company, setCompany] = useState(false);
+  // A company saved on the client in Stripe by the team, without a number: only the address is asked then.
+  const [fixedCompany, setFixedCompany] = useState(false);
+  const [asCompany, setAsCompany] = useState(false);
+  const [payBy, setPayBy] = useState<"bank" | "link">("link");
   const [loaded, setLoaded] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,12 +75,14 @@ export function InvoiceOrderDialog({
     let alive = true;
     fetch("/api/checkout", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((json: { email?: string; name?: string; company?: boolean; address?: Partial<Form> | null } | null) => {
+      .then((json: { email?: string; name?: string; company?: boolean; companyNumber?: string; payBy?: "bank" | "link"; address?: Partial<Form> | null } | null) => {
         if (!alive) return;
         if (json) {
           setEmail(json.email ?? "");
-          setCompany(Boolean(json.company));
-          setForm({ ...EMPTY, name: json.name ?? "", ...(json.address ? { line1: json.address.line1 ?? "", city: json.address.city ?? "", state: json.address.state ?? "", postal_code: json.address.postal_code ?? "", country: json.address.country ?? "" } : {}) });
+          setPayBy(json.payBy === "bank" ? "bank" : "link");
+          setFixedCompany(Boolean(json.company) && !json.companyNumber);
+          setAsCompany(Boolean(json.companyNumber));
+          setForm({ ...EMPTY, name: json.name ?? "", companyNumber: json.companyNumber ?? "", ...(json.address ? { line1: json.address.line1 ?? "", city: json.address.city ?? "", state: json.address.state ?? "", postal_code: json.address.postal_code ?? "", country: json.address.country ?? "" } : {}) });
         }
         setLoaded(true);
       })
@@ -101,8 +107,8 @@ export function InvoiceOrderDialog({
     event.preventDefault();
     setSending(true);
     setError(null);
-    const { name, country, state, ...rest } = form;
-    const result = await submit({ name, address: { ...rest, country, ...(state.trim() ? { state } : {}) } }).catch((): OrderResult => ({ error: "failed" }));
+    const { name, companyNumber, country, state, ...rest } = form;
+    const result = await submit({ name, address: { ...rest, country, ...(state.trim() ? { state } : {}) }, ...(fixedCompany ? {} : { company: asCompany ? { number: companyNumber } : null }) }).catch((): OrderResult => ({ error: "failed" }));
     setSending(false);
     if (result.invoice) {
       setSent(result.invoice);
@@ -113,6 +119,7 @@ export function InvoiceOrderDialog({
 
   const set = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const usState = form.country === "US";
+  const vatCountry = EU_COUNTRIES.has(form.country);
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -142,7 +149,7 @@ export function InvoiceOrderDialog({
                 .replace("{email}", sent.email)}
             </DialogDescription>
             <ol className="mt-5 flex flex-col gap-2.5 text-sm text-white/75">
-              {[c.step1, c.step2, afterPaid].map((step, i) => (
+              {[c.step1, payBy === "bank" ? c.step2Bank : c.step2, afterPaid].map((step, i) => (
                 <li key={step} className="flex gap-3 rounded-xl border border-white/[0.09] bg-white/[0.04] px-3.5 py-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#ff7a1a]/15 text-xs font-bold text-[#ff8a1f]">{i + 1}</span>
                   <span>{step}</span>
@@ -163,18 +170,37 @@ export function InvoiceOrderDialog({
               <span className="text-[13px] text-[#9a9ba3]">{c.plusTax}</span>
             </p>
             <DialogDescription className="mt-4 rounded-xl border border-white/[0.09] bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-white/75">
-              {c.how.replace("{email}", email || c.yourEmail)} {afterPaid}
+              {(payBy === "bank" ? c.howBank : c.how).replace("{email}", email || c.yourEmail)} {afterPaid}
             </DialogDescription>
 
             <fieldset disabled={!loaded || sending} className="mt-6 grid gap-4 sm:grid-cols-2">
               <legend className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/50">{c.billTo}</legend>
-              {company ? (
+              {fixedCompany ? (
                 <p className="text-sm text-white/60 sm:col-span-2">{c.companyNote.replace("{name}", form.name)}</p>
               ) : (
-                <label className="sm:col-span-2">
-                  <span className={LABEL}>{c.name}</span>
-                  <input className={FIELD} value={form.name} onChange={set("name")} required minLength={2} maxLength={120} autoComplete="name" />
-                </label>
+                <>
+                  <div role="radiogroup" aria-label={c.buyer} className="grid grid-cols-2 gap-2 sm:col-span-2">
+                    {([false, true] as const).map((value) => (
+                      <button
+                        key={String(value)}
+                        type="button"
+                        role="radio"
+                        aria-checked={asCompany === value}
+                        onClick={() => setAsCompany(value)}
+                        className={cn(
+                          "h-11 cursor-pointer rounded-xl border text-sm font-semibold transition-[transform,border-color,background-color,color] duration-200 ease-out hover:-translate-y-0.5",
+                          asCompany === value ? "border-[#ff8a1f]/70 bg-[#ff7a1a]/15 text-white" : "border-white/12 bg-white/[0.03] text-white/65 hover:border-white/30 hover:text-white",
+                        )}
+                      >
+                        {value ? c.asCompany : c.asPerson}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="sm:col-span-2">
+                    <span className={LABEL}>{asCompany ? c.companyName : c.name}</span>
+                    <input className={FIELD} value={form.name} onChange={set("name")} required minLength={2} maxLength={120} autoComplete={asCompany ? "organization" : "name"} />
+                  </label>
+                </>
               )}
               <label className="sm:col-span-2">
                 <span className={LABEL}>{c.country}</span>
@@ -189,6 +215,15 @@ export function InvoiceOrderDialog({
                   ))}
                 </select>
               </label>
+              {asCompany && !fixedCompany ? (
+                <label className="sm:col-span-2">
+                  <span className={LABEL}>
+                    {vatCountry ? c.vatNumber : c.companyNumber}
+                    {form.country === "BG" ? ` (${c.optional})` : ""}
+                  </span>
+                  <input className={FIELD} value={form.companyNumber} onChange={set("companyNumber")} required={form.country !== "BG"} minLength={3} maxLength={40} />
+                </label>
+              ) : null}
               <label className="sm:col-span-2">
                 <span className={LABEL}>{c.address}</span>
                 <input className={FIELD} value={form.line1} onChange={set("line1")} required maxLength={120} autoComplete="address-line1" />

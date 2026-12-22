@@ -2,6 +2,8 @@ import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
 import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
 import { toBulgarianLine, toBulgarianMemo } from "@/lib/invoice-language";
+import { bankDetails, invoicePayBy } from "@/lib/invoice-profiles";
+import { emailInvoice, emailTeamNewOrder } from "@/lib/email/invoice-email";
 import { hasLiveSubscription } from "@/lib/subscriptions";
 
 /**
@@ -64,7 +66,13 @@ export async function sendOrderInvoice(stripe: Stripe, order: OrderInvoice): Pro
   // The tax base and the VAT in euro on an invoice in dollars, then its number in our series (`lib/invoice-numbers.ts`).
   await prepareInvoiceDraft(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
-  return stripe.invoices.sendInvoice(finalized.id ?? "");
+  // Paid by bank transfer: our own email with the PDF and the bank details. If it cannot go out, Stripe's email does -
+  // the bank account is in the invoice's footer too, so the client is never left without an invoice.
+  const bank = invoicePayBy() === "bank" ? bankDetails() : null;
+  const sent = bank && (await emailInvoice(finalized, bank)).ok ? finalized : await stripe.invoices.sendInvoice(finalized.id ?? "");
+  // A transfer is matched by hand, so the team has to know there is one to look for.
+  if (bank) await emailTeamNewOrder(finalized, order.line);
+  return sent;
 }
 
 /**

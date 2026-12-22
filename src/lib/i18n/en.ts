@@ -128,7 +128,15 @@ export const en = {
       eyebrow: "Your order",
       plusTax: "+ tax where it applies",
       how: "We'll email your invoice to {email}. Pay it from the link in that email.",
+      howBank: "We'll email your invoice and our bank details to {email}. You pay by bank transfer.",
       yourEmail: "your email",
+      buyer: "Who is ordering",
+      asPerson: "Person",
+      asCompany: "Company",
+      companyName: "Company name",
+      vatNumber: "VAT number",
+      companyNumber: "Company number (e.g. EIN)",
+      optional: "optional",
       billTo: "Invoice to",
       name: "Full name",
       companyNote: "Invoiced to {name}, the company saved on your account.",
@@ -148,10 +156,11 @@ export const en = {
       cancel: "Cancel",
       close: "Close",
       done: "Done",
-      sentTitle: "Your invoice is on its way",
-      sentText: "Invoice {number} for {total} was sent to {email}.",
+      sentTitle: "Your invoice is in your email",
+      sentText: "Invoice {number} for {total} was sent to {email}. Please check your inbox, and the spam folder if you don't see it.",
       step1: "Open the email from Keplerbay with your invoice.",
       step2: "Pay it from the link in the email.",
+      step2Bank: "Pay it by bank transfer, with the invoice number as the reference.",
       due: "Please pay by {date}. An invoice still unpaid three days after that is cancelled - you can simply order again.",
       oneTime: "one-time",
       perMonth: "/ month",
@@ -160,12 +169,13 @@ export const en = {
       packTitle: "{name} - {seconds} seconds",
       renewal: "Your plan renews every {period} by invoice at this price until you cancel, which you can do at any time from your account.",
       afterPaid: {
-        pack: "Your video time is added to your account as soon as it is paid.",
-        plan: "Your plan starts, and its video time is added to your account, as soon as it is paid.",
+        pack: "Once the payment arrives, your video time is added to your account and you can start your project.",
+        plan: "Once the payment arrives, your plan starts, its video time is added to your account and you can start your project.",
         request: "Your request goes to our team as soon as it is paid.",
       },
       errors: {
         invalid_details: "Check your name and address - the country, street, city and postal code are all needed.",
+        invalid_vat: "That VAT number does not look right. Check it and try again.",
         not_configured: "Payments aren't switched on yet - please contact us and we'll set your order up by hand.",
         already_subscribed: "You already have an active subscription. To change or add to your plan, message us and we'll switch it for you.",
         rate_limited: "Too many tries - please wait a minute.",
@@ -312,15 +322,10 @@ export const en = {
       scriptText: "= $100 per 30 seconds of video (included in Brand). Without it, you provide the script or voiceover text.",
       scriptTextEur: "= €90 per 30 seconds of video (included in Brand). Without it, you provide the script or voiceover text."
     },
-    // Under the Business plans: a company is saved on its account before it orders (business-details-card.tsx).
-    companyFirst: {
-      text: "Buying for a company? Add your company details first - a company outside Bulgaria pays no VAT.",
-      link: "Add company details",
-    },
     note: {
       individual:
-        "Prices in USD, before tax - any sales tax or VAT is added at checkout. Individual plans are for personal and creator use - advertising a business requires a Business plan.",
-      business: "Prices in USD, before tax - any sales tax or VAT is added at checkout. Business plans include full commercial use.",
+        "Prices in USD, before tax - any sales tax or VAT is added on the invoice. Individual plans are for personal and creator use - advertising a business requires a Business plan.",
+      business: "Prices in USD, before tax - any sales tax or VAT is added on the invoice. Business plans include full commercial use.",
       // Shown under the cards while the prices are in euro.
       eur: "Prices in EUR for clients in the European Union, before tax - VAT is added on the invoice. Clients elsewhere are priced and invoiced in USD."
     },
@@ -330,6 +335,22 @@ export const en = {
       title: "Questions about pricing"
     }
   },
+  // "What we bring to the table" on the home page and About (`why-us-section.tsx`): doing it yourself, or with us.
+  whyUs: {
+    eyebrow: "Why Keplerbay",
+    title1: "You skip the learning curve",
+    title2: "and get the whole video",
+    lead: "Making AI video yourself means learning new tools, paying for them and testing until something works. We have already done that part. You tell us what the video is for, and we hand you a finished one.",
+    alone: "Making it yourself",
+    withUs: "With Keplerbay",
+    rows: [
+      { label: "Learning", alone: "Weeks of tutorials and testing before the results look right.", withUs: "You write a brief in plain words. We know the tools and how to direct them." },
+      { label: "Tools", alone: "Separate subscriptions for video, images, voice and editing, plus credits for every attempt.", withUs: "One price for the video. The AI tools and our failed attempts are on us." },
+      { label: "Result", alone: "Short clips that still need a story, matching scenes, sound and an edit.", withUs: "A complete ad or film with script, scenes, voice, sound and edit." },
+      { label: "Your time", alone: "Evenings spent prompting, exporting and fixing.", withUs: "A brief at the start and your feedback at the review. Most videos take 3-10 days." }
+    ],
+    note: "You can learn to do all of this, and plenty of people do. We are here for when you need the video itself."
+  },
   // The English home page's rail of video categories, right after the hero (`video-pack-section.tsx`, `lib/video-pack.ts`).
   videoPack: {
     title: "Get your AI video pack now",
@@ -338,7 +359,7 @@ export const en = {
     preview: "Preview",
     subscribe: "Get a subscription",
     oneVideo: "Get one video",
-    carouselLabel: "The kinds of video we make - drag to explore, click to watch",
+    carouselLabel: "The kinds of video we make - drag to explore, click to open a kind's page",
     vsl: { title: "See how Keplerbay works", length: "42 sec", soon: "Video coming soon", play: "Watch it full size" },
     watch: "Watch the video",
     close: "Close",
@@ -357,9 +378,9 @@ export const en = {
         title: "Corporate Videos",
         line: "Brand films, explainers and presentations that build trust"
       },
-      brandCampaigns: {
-        title: "Brand Video Campaigns",
-        line: "A full series of on-brand videos for every channel"
+      launchVideos: {
+        title: "Launch Videos",
+        line: "Make your product or feature launch land"
       },
       ugc: {
         title: "UGC",
@@ -549,7 +570,11 @@ export const en = {
       view: "View",
       pay: "Pay now",
       pdf: "PDF",
-      bgCopy: "BG copy"
+      bgCopy: "BG copy",
+      markPaid: "Mark as paid",
+      markPaidConfirm: "Money received?",
+      markPaidBusy: "Saving…",
+      markPaidFailed: "That did not save. Try again."
     },
     currentPlan: "Current plan",
     timeLeft: "Video time left",
@@ -855,12 +880,17 @@ export const en = {
     title2: "AI video",
     crossed: ["no learning curve", "no prompts"],
     imageAlt: "The San Francisco skyline at dusk under the Bay Bridge",
-    story:
-      "We're a team of AI video professionals from across the world, with roots in entrepreneurship, IT, video production, filmmaking and editing. At Keplerbay, people and AI agents make each video together. We built and tested the agents ourselves, from years of making videos and knowing the process in detail, and they run on the top AI models on the market. You send the brief, the agents write, generate and edit, and our team stays involved in the work until your video is ready. You never write a prompt, learn software or hire a crew. Social media ads, corporate videos, TV ads, product videos, brand mascots, launch and explainer videos, UGC-style ads, real estate and music videos: all made fully online, for brands and creators in the USA, Europe and worldwide. Choose a pack, send your brief, and get your video in 3-10 days - yours to use anywhere. Our team is ready to make your next video.",
+    story: [
+      "AI can make remarkable video, but getting there on your own takes time. You choose between dozens of tools, pay for each one, learn how to prompt them, and at the end you have a folder of short clips. Turning those into an ad takes a script, a story, matching scenes, sound and an edit.",
+      "That is the part we take on. You send a brief, and you get back the full video: written, generated, edited, with voice and sound, ready to publish. Our AI agents do much of the production work, and our team is involved in the process. We built and tested those agents ourselves, from our own years of making videos.",
+      "We come from business, programming and filmmaking, and we work online with brands and creators in the USA, Europe and worldwide."
+    ],
     team: {
       eyebrow: "Our team",
       title1: "The people behind",
       title2: "the videos",
+      lead: "Three partners with three different backgrounds. Each of us covers the part of your video we know best.",
+      brings: "bringing experience in {field}",
       linkedin: "LinkedIn profile of {name}"
     },
     mission: {
@@ -1151,7 +1181,7 @@ export const en = {
       decline: "Decline",
       notePlaceholder: "Note for the client (optional)",
       paid: "paid",
-      refundNote: "Paid by card - declining does not refund it automatically: refund the payment in Stripe.",
+      refundNote: "Declining does not send the money back: refund the client by bank transfer.",
       review: "Client review",
       error: "That didn't work. Please try again."
     },
@@ -1215,8 +1245,7 @@ export const en = {
     subtitle: "Every kind of video your brand needs - produced by our AI agents, with our team guiding the work. Pick a format, then the plan that fits.",
     getPackage: "Get your package",
     seeExamples: "See examples",
-    compare: "Get a package",
-    custom: "Need something else? Tell us about it",
+    compare: "Compare packages",
     items: {
       socialAds: { title: "Social Media Ads", line: "Reels, TikToks and Shorts that stop the scroll" },
       corporate: { title: "Corporate Videos", line: "Brand films, presentations and internal comms" },
@@ -2243,7 +2272,7 @@ export const en = {
           {
             id: "cost",
             q: "How much does an AI video cost?",
-            a: "Personal is a single video for $299 (up to 20 seconds, +$119 for every extra 10 seconds). Monthly plans start at $389 a month for individuals (Creator, 40 seconds of video a month; Pro, 1 minute for $629) and at $990 a month for businesses (Local, 1.5 minutes; Brand, 3 minutes for $3,490). Enterprise is priced around your campaigns. All prices are in US dollars (in euro for clients in the European Union), before tax, on the Pricing page - any sales tax or VAT is added at checkout.",
+            a: "Personal is a single video for $299 (up to 20 seconds, +$119 for every extra 10 seconds). Monthly plans start at $389 a month for individuals (Creator, 40 seconds of video a month; Pro, 1 minute for $629) and at $990 a month for businesses (Local, 1.5 minutes; Brand, 3 minutes for $3,490). Enterprise is priced around your campaigns. All prices are in US dollars (in euro for clients in the European Union), before tax, on the Pricing page - any sales tax or VAT is added on the invoice.",
           },
           {
             id: "one-time-vs-subscription",
@@ -2298,6 +2327,11 @@ export const en = {
             a: "Both, working together. Our AI agents do much of the production work: they draft the script and storyboard, generate the scenes and assemble the edit. We built and tested those agents ourselves, from our experience of making videos, and they run on the top AI models on the market. People on our team are involved in the process and look after your project.",
           },
           {
+            id: "why-not-diy",
+            q: "Why not make the AI video myself?",
+            a: "You can, if you have the time to learn it. You would pick and pay for several AI tools, learn to prompt each one, and then write, edit and add sound to the clips they give you. With us you send a brief and get the complete video, edited, with voice and sound.",
+          },
+          {
             id: "turnaround",
             q: "How long does a video take?",
             a: "Most videos are delivered in 3-10 days, depending on the complexity and length. Enterprise clients get priority delivery. If you want the highest quality, we take the time it needs - meeting your expectations always comes first.",
@@ -2347,17 +2381,6 @@ export const en = {
             id: "rights",
             q: "Do I get full commercial usage rights to the video?",
             a: "Business plans include full commercial use, and every plan means you own your videos and source files. After final delivery the video is yours to use for advertising, social media, your website, TV and any commercial purpose.",
-          },
-        ],
-      },
-      {
-        key: "training",
-        label: "Training & more",
-        items: [
-          {
-            id: "training",
-            q: "Do you teach AI video production?",
-            a: "Yes. We offer training in AI video production - individual lessons and workshops for teams - so you can learn to make your own videos. Find the details on our Training page.",
           },
           {
             id: "mascot",
@@ -2829,7 +2852,7 @@ export const en = {
         eyebrow: "Change request",
         title: "We couldn't make this change",
         intro: "We weren't able to approve your request for {title}: {kind}.",
-        body: "Any video time you spent on it is back in your account, and a card payment is refunded. Reply to this email if you'd like to talk it through."
+        body: "Any video time you spent on it is back in your account, and any payment you made for it is refunded. Reply to this email if you'd like to talk it through."
       },
       note: "A note from the team",
       kinds: { deadline: "an earlier deadline", duration: "a longer video", format: "another format", revision: "an extra revision" } as Record<string, string>
@@ -2872,6 +2895,13 @@ export const en = {
         title: "You're on {plan} now",
         intro: "Your subscription has moved from {from} to {plan}.",
         body: "The new plan and its video time apply from your next payment."
+      },
+      renewing: {
+        subject: "Your {plan} plan renews on {date}",
+        eyebrow: "Upcoming renewal",
+        title: "Your plan renews on {date}",
+        intro: "Your annual {plan} plan renews on {date} for another year.",
+        body: "On that day we email you the invoice for the next year at the price below, plus VAT where it applies. To stop the renewal, cancel from your account before {date}. Your plan then stays active until that day."
       },
       ended: {
         subject: "Your subscription has ended",

@@ -5,6 +5,8 @@ import { invoiceSettingsFor } from "@/lib/invoice-profiles";
 describe("one language per invoice", () => {
   it("writes the site's invoice lines in Bulgarian", () => {
     expect(toBulgarianLine("Keplerbay - Personal (40 seconds) of AI video")).toBe("Keplerbay - Personal (40 секунди AI видео)");
+    expect(toBulgarianLine("Keplerbay - Personal (40 seconds of AI video)")).toBe("Keplerbay - Personal (40 секунди AI видео)");
+    expect(toBulgarianMemo("Your plan starts as soon as this invoice is paid. It then renews every year by invoice at this price until you cancel, which you can do at any time from your account.")).toContain("подновява всяка година");
     expect(toBulgarianLine("Keplerbay - Local, monthly plan - first month (90 seconds of AI video)")).toBe("Keplerbay - Local, месечен план - първи месец (90 секунди AI видео)");
     expect(toBulgarianLine("Keplerbay - Brand, annual plan - first year (180 seconds of AI video)")).toBe("Keplerbay - Brand, годишен план - първа година (180 секунди AI видео)");
     expect(toBulgarianLine('Keplerbay - Extra revision - "Spring campaign"')).toBe("Keplerbay - Допълнителна редакция - „Spring campaign“");

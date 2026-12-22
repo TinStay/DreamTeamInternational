@@ -15,10 +15,11 @@ const KINDS: Record<string, string> = {
 
 /** An invoice line in Bulgarian. */
 export function toBulgarianLine(line: string): string {
-  let m = line.match(/^(.+) \((\d+) seconds\) of AI video$/);
-  if (m) return `${m[1]} (${m[2]} секунди AI видео)`;
-  m = line.match(/^(.+), (monthly|annual) plan - first (month|year) \((\d+) seconds of AI video\)$/);
+  let m = line.match(/^(.+), (monthly|annual) plan - first (month|year) \((\d+) seconds of AI video\)$/);
   if (m) return `${m[1]}, ${m[2] === "annual" ? "годишен" : "месечен"} план - ${m[3] === "year" ? "първа година" : "първи месец"} (${m[4]} секунди AI видео)`;
+  // "(20 seconds of AI video)"; invoices before 22-12-2026 say "(20 seconds) of AI video".
+  m = line.match(/^(.+) \((\d+) seconds(?: of AI video\)|\) of AI video)$/);
+  if (m) return `${m[1]} (${m[2]} секунди AI видео)`;
   m = line.match(/^Keplerbay - ([A-Za-z ]+?)(?: - "(.*)")?$/);
   if (m && KINDS[m[1]]) return `Keplerbay - ${KINDS[m[1]]}${m[2] !== undefined ? ` - „${m[2]}“` : ""}`;
   // A renewal's line, as Stripe writes it: "1 × Keplerbay - Local (at $990.00 / month)".
@@ -31,7 +32,7 @@ const MEMOS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Your video time is added to your account as soon as this invoice is paid\.$/, () => "Видео времето се добавя към профила Ви веднага щом тази фактура бъде платена."],
   [
     /^Your plan starts as soon as this invoice is paid\. It then renews every (month|year) by invoice at this price until you cancel, which you can do at any time from your account\.$/,
-    (m) => `Планът Ви започва веднага щом тази фактура бъде платена. След това се подновява всеки${m[1] === "year" ? "а година" : " месец"} с фактура на същата цена, докато не го прекратите - можете да го направите по всяко време от профила си.`,
+    (m) => `Планът Ви започва веднага щом тази фактура бъде платена. След това се подновява ${m[1] === "year" ? "всяка година" : "всеки месец"} с фактура на същата цена, докато не го прекратите - можете да го направите по всяко време от профила си.`,
   ],
   [/^Your request goes to our team as soon as this invoice is paid\.$/, () => "Заявката Ви отива при екипа ни веднага щом тази фактура бъде платена."],
 ];

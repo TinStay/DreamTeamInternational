@@ -129,6 +129,7 @@ export function MobileNav() {
           <SheetTrigger
             render={
               <button
+                aria-label={t.a11y.menu}
                 className={cn(
                   primaryGradientInteractiveClassName,
                   "me-1 flex size-[3.25rem] shrink-0 items-center justify-center rounded-full text-white outline-none active:scale-95"
