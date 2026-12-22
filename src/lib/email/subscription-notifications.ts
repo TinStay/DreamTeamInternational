@@ -49,6 +49,7 @@ export async function notifySubscriptionEvent(stripe: Stripe, event: Stripe.Even
       periodEnd: subscriptionRow(sub)?.current_period_end ?? null,
       subscriptionId: sub.id,
       livemode: event.livemode,
+      currency: subscriptionRow(sub)?.currency ?? null,
     };
     const what = change.kind === "changed" ? `changed:${change.to.amountCents}-${change.to.interval}` : change.kind === "cancelled" ? `cancelled:${facts.periodEnd ?? ""}` : change.kind;
 

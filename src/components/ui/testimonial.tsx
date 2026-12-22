@@ -161,7 +161,7 @@ export function Testimonial({
         />
         <QuoteMark className={compact ? "right-5 -top-1 text-[5.5rem]" : "right-5 -top-2 text-[7rem]"} />
 
-        <div className="relative flex gap-1" aria-label={`${rating} / 5`}>
+        <div className="relative flex gap-1" role="img" aria-label={`${rating} / 5`}>
           {Array.from({ length: 5 }).map((_, i) => (
             <StarIcon key={i} filled={i < rating} size={compact ? 17 : 19} />
           ))}

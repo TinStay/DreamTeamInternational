@@ -212,7 +212,9 @@ export function TigerReveal({
     const center = [0.5, 0.5];
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      // Phones draw at a lower density: the picture is dimmed and moving, and a 3x screen tripled the pixels shaded.
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.75);
       const r = area.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width * dpr));
       H = Math.max(1, Math.round(r.height * dpr));
@@ -263,8 +265,9 @@ export function TigerReveal({
 
     let start = performance.now();
     let prev = performance.now();
-    let visible = true;
+    let visible = false;
     let disposed = false;
+    let wakeLoop = () => {};
 
     const im = new Image();
     im.onload = () => {
@@ -274,9 +277,17 @@ export function TigerReveal({
     };
     im.src = IMAGE_SRC;
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-    });
+    // The loop runs only while a fair part of the hero is on screen (a quarter of it, or a quarter of the window): a
+    // sliver of it peeking under the first screen kept the shader drawing every frame - on a phone, and on a machine
+    // without a graphics card (Google's speed test), that was most of the main thread's work on the page.
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const rootH = e.rootBounds?.height ?? window.innerHeight;
+        visible = e.isIntersecting && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= rootH * 0.25);
+        if (visible) wakeLoop();
+      },
+      { threshold: [0, 0.1, 0.25, 0.5] },
+    );
     io.observe(area);
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const ro = new ResizeObserver(() => {
@@ -288,8 +299,13 @@ export function TigerReveal({
 
     let raf = 0;
     const frame = (now: number) => {
+      // Off screen the loop stops altogether (no frame is asked for); `wakeLoop` starts it again.
+      if (!visible) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(frame);
-      if (!visible || !imgTex || !A || !B) return;
+      if (!imgTex || !A || !B) return;
       const dt = Math.min((now - prev) / 16.67, 3);
       prev = now;
       const time = (now - start) / 1000;
@@ -346,6 +362,12 @@ export function TigerReveal({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     raf = requestAnimationFrame(frame);
+    wakeLoop = () => {
+      if (!raf && !disposed) {
+        prev = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
 
     return () => {
       disposed = true;

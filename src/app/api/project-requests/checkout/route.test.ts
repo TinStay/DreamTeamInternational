@@ -48,6 +48,7 @@ const post = (body: unknown, origin = "http://localhost:3000") =>
 
 let n = 0;
 beforeEach(() => {
+  process.env.INVOICE_BANK_IBAN = "GB82WEST12345698765432"; // the public example IBAN: orders are paid by bank transfer
   flow.value = "checkout";
   invoicing.sendOrderInvoice.mockClear();
   invoicing.voidOpenOrderInvoices.mockClear();

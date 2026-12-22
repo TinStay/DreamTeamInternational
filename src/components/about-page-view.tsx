@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { IconBrandLinkedin, IconUsersGroup } from "@tabler/icons-react";
+import { IconBrandLinkedinFilled, IconUsersGroup } from "@tabler/icons-react";
 import { AccountShell, ACCOUNT_CARD } from "@/components/account-shell";
+import { WhyUsSection } from "@/components/why-us-section";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { openSignup } from "@/lib/signup-dialog";
 import { careersPath } from "@/lib/routes";
@@ -27,6 +28,10 @@ const RISE = {
   transition: { duration: 0.7, ease: EASE },
 } as const;
 
+/** The LinkedIn badge: their blue, a soft edge of light, a small lift when it links somewhere. */
+const LINKEDIN_BADGE =
+  "flex size-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#2a86dd_0%,#0a66c2_55%,#084f97_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-8px_rgba(10,102,194,0.9)] transition-[transform,filter] duration-200 ease-out";
+
 function initialsOf(name: string) {
   return name
     .split(/\s+/)
@@ -38,8 +43,8 @@ function initialsOf(name: string) {
 
 /**
  * `/about` (English site): the big "We make AI video" title with what you never need - no learning curve, no prompts -
- * struck through in red under it, the San Francisco skyline in a rounded frame, one text on who we are and what we do,
- * the team (name, role, a line, LinkedIn), the latest update - we are launching in the US, with the 20% first-order
+ * struck through in red under it, the film, a short text on why we do this, "what we bring" (`WhyUsSection`), the San
+ * Francisco skyline, the team in small boxes (round photo, title, the background each brings, a LinkedIn badge), the latest update - we are launching in the US, with the 20% first-order
  * discount - and "Join our team". Copy in the dictionary under `about`, the people in `lib/team-members.ts`.
  */
 export function AboutPageView() {
@@ -82,9 +87,14 @@ export function AboutPageView() {
       </motion.div>
 
       {/* Who we are, what we do */}
-      <motion.p {...RISE} className="mt-12 max-w-[60ch] text-[clamp(18px,1.7vw,26px)] leading-relaxed text-white/80 sm:mt-16">
-        {a.story}
-      </motion.p>
+      <motion.div {...RISE} className="mt-12 flex max-w-[64ch] flex-col gap-5 text-[clamp(17px,1.45vw,22px)] leading-relaxed text-white/80 sm:mt-16">
+        {a.story.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </motion.div>
+
+      {/* What we bring: doing it yourself, or with us */}
+      <WhyUsSection className="mt-20 sm:mt-28" />
 
       {/* The San Francisco skyline, spread edge to edge across the screen, between the story and the team. */}
       <motion.div
@@ -105,46 +115,51 @@ export function AboutPageView() {
             {a.team.title1} <span className="text-section-accent">{a.team.title2}</span>
           </h2>
         </motion.div>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="mt-4 max-w-[62ch] text-[clamp(15px,1.15vw,18px)] leading-relaxed text-white/70">{a.team.lead}</p>
+        <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {TEAM_MEMBERS.map((member, index) => (
             <motion.li
-              key={`${member.name}-${index}`}
+              key={member.name}
               initial={RISE.initial}
               whileInView={RISE.whileInView}
               viewport={RISE.viewport}
               transition={{ ...RISE.transition, delay: index * 0.1 }}
-              className={`${ACCOUNT_CARD} group/team relative flex flex-col overflow-hidden p-6`}
+              className={`${ACCOUNT_CARD} group/team relative overflow-hidden p-5 transition-[border-color,box-shadow] duration-300 ease-out hover:border-[#ff8a1f]/45 hover:shadow-[0_24px_60px_-30px_rgba(255,106,20,0.6)]`}
             >
-              {/* The card's ground: the soft, grainy gradient, drifting slowly. Orange and black at rest; it turns to
-                  its own colours while the pointer is over the card. A scrim keeps the writing readable on it. */}
-              <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-                <div className="team-gradient absolute -inset-[12%] bg-cover bg-center transition-[filter] duration-700 ease-out [filter:sepia(1)_saturate(5)_hue-rotate(-34deg)_brightness(0.7)_contrast(1.2)] group-hover/team:[filter:none] group-focus-within/team:[filter:none]" style={{ backgroundImage: "url(/about-gradient.jpg)" }} />
-                <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,8,10,0.86)_0%,rgba(8,8,10,0.55)_55%,rgba(8,8,10,0.25)_100%)] transition-opacity duration-700 group-hover/team:opacity-65 group-focus-within/team:opacity-65" />
-              </div>
-              {/* The photo: a big square frame across the card (the initials on the pearl where there is none yet). */}
-              <div className="relative z-10 aspect-square w-full overflow-hidden rounded-2xl p-0.5" style={{ background: PEARL }}>
-                <div className="relative flex size-full items-center justify-center overflow-hidden rounded-[14px] bg-[#141518] font-heading text-5xl font-black text-[#ffb066]">
-                  {member.photo ? (
-                    <Image src={member.photo} alt={member.name} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" className="object-cover object-top" />
-                  ) : (
-                    initialsOf(member.name)
-                  )}
+              <span aria-hidden className="pointer-events-none absolute -top-16 -left-16 size-48 bg-[radial-gradient(closest-side,rgba(255,94,0,0.2),transparent)]" />
+              <div className="relative flex items-center gap-4">
+                {/* The photo in a small circle with a pearl ring (the initials where there is none yet). */}
+                <span className="size-16 shrink-0 rounded-full p-0.5" style={{ background: PEARL }}>
+                  <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full bg-[#141518] font-heading text-lg font-black text-[#ffb066]">
+                    {member.photo ? <Image src={member.photo} alt={member.name} fill sizes="128px" className="object-cover object-top" /> : initialsOf(member.name)}
+                  </span>
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-heading text-lg font-black uppercase leading-tight">{member.name}</h3>
+                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-[#ff8a1f]">{member.role}</p>
                 </div>
+                {member.linkedin ? (
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={a.team.linkedin.replace("{name}", member.name)}
+                    className={`${LINKEDIN_BADGE} cursor-pointer hover:-translate-y-0.5 hover:brightness-115`}
+                  >
+                    <IconBrandLinkedinFilled className="size-5" aria-hidden />
+                  </a>
+                ) : (
+                  <span aria-hidden className={LINKEDIN_BADGE}>
+                    <IconBrandLinkedinFilled className="size-5" />
+                  </span>
+                )}
               </div>
-              <div className="relative z-10 mt-5 min-w-0">
-                <h3 className="font-heading text-xl font-black uppercase leading-tight">{member.name}</h3>
-                <p className="text-sm font-semibold text-[#ff8a1f]">{member.role}</p>
-              </div>
-              <p className="relative z-10 mt-4 flex-1 text-sm leading-relaxed text-white/80">{member.bio}</p>
-              <a
-                href={member.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={a.team.linkedin.replace("{name}", member.name)}
-                className="relative z-10 mt-5 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/15 text-white/75 transition-[transform,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#ff8a1f] hover:bg-[#ff8a1f]/15 hover:text-white"
-              >
-                <IconBrandLinkedin className="size-5" stroke={1.7} aria-hidden />
-              </a>
+              <p className="relative mt-4 border-t border-white/10 pt-4 text-sm leading-relaxed text-white/75">
+                <span className="font-semibold text-white">
+                  ({a.team.brings.replace("{field}", member.brings)})
+                </span>{" "}
+                {member.bio}
+              </p>
             </motion.li>
           ))}
         </ul>

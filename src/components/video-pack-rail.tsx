@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { bunnyMp4Url, bunnyThumbnailUrl, type BunnyVideo } from "@/lib/bunny-stream";
 import { VIDEO_PACK } from "@/lib/video-pack";
-import { pricingPath } from "@/lib/routes";
+import { pricingPath, servicesPath, videoTypePath } from "@/lib/routes";
 
 /** The orange pearl, as ink (the headline). */
 const PEARL_INK =
@@ -86,6 +86,7 @@ export function VideoPackRail() {
             <PackWindow
               key={item.key}
               index={index}
+              href={item.page ? videoTypePath(language, item.page) : servicesPath(language)}
               clip={item.clip}
               title={p.items[item.key].title}
               line={p.items[item.key].line}
@@ -150,10 +151,13 @@ function RailArrow({
  */
 function PackWindow({
   index,
+  href,
   clip,
   title,
   line,
 }: {
+  /** The kind's own page: a tap on the window opens it. */
+  href: string;
   /** Position in the rail: the windows rise in one after another. */
   index: number;
   clip: BunnyVideo | null;
@@ -175,7 +179,8 @@ function PackWindow({
         onScreen.current = entry.isIntersecting && !reduceMotion;
         if (onScreen.current) {
           // First time on screen: attach the film (nothing is downloaded before).
-          setSrc((current) => current ?? bunnyMp4Url(clip, 720));
+          // 360p: the window is about 300px wide on a phone, and the 720p files run to 24 MB.
+          setSrc((current) => current ?? bunnyMp4Url(clip, 360));
           void video?.play().catch(() => {});
         } else {
           video?.pause();
@@ -218,7 +223,7 @@ function PackWindow({
     >
       {/* The hover glow is its own layer behind the frame, and only its opacity changes: the browser fades it on the
           graphics card, where animating a big box-shadow repainted the frame (and the film in it) on every step. */}
-      <div className="relative isolate">
+      <Link href={href} className="relative isolate block cursor-pointer">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-8 -bottom-3 -z-10 h-2/3 rounded-full bg-[#ff6a14]/45 opacity-0 blur-2xl transition-opacity duration-[800ms] ease-out group-hover:opacity-100"
@@ -259,7 +264,7 @@ function PackWindow({
             </p>
           </div>
         </div>
-      </div>
+      </Link>
     </motion.article>
   );
 }

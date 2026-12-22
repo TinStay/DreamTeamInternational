@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { IconCoins, IconMovie, IconRoute, IconSchool, IconUserCircle } from "@tabler/icons-react";
+import { IconCoins, IconMovie, IconRoute, IconUserCircle } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { JourneyItem } from "@/components/ui/scroll-journey";
 import { sideTabClass, sideTabDiscClass } from "@/components/ui/button-with-icon";
@@ -14,7 +14,7 @@ import { useReservedAccordionHeight } from "@/lib/use-reserved-accordion-height"
 
 /*
  * The FAQ: the questions in topics (`faq.groups` - packs & pricing, your
- * account & video time, how we work, videos & rights, training), a topic menu on the left (a row of tabs on
+ * account & video time, how we work, videos & rights), a topic menu on the left (a row of tabs on
  * phones) and the topic's questions as an accordion on the right, the first
  * one open; a switch slides the new list in, an answer opens and closes with
  * the accordion's own height animation. The menu wears the side-tab dress
@@ -26,7 +26,7 @@ import { useReservedAccordionHeight } from "@/lib/use-reserved-accordion-height"
  * opened).
  */
 
-const GROUP_ICONS = { pricing: IconCoins, account: IconUserCircle, process: IconRoute, videos: IconMovie, training: IconSchool } as const;
+const GROUP_ICONS = { pricing: IconCoins, account: IconUserCircle, process: IconRoute, videos: IconMovie } as const;
 type GroupKey = keyof typeof GROUP_ICONS;
 
 const EASE = [0.22, 1, 0.36, 1] as const;

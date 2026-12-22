@@ -31,6 +31,7 @@ export type OutgoingEmail = {
   idempotencyKey: string;
   /** Resend tags, for filtering in its dashboard (letters, numbers, `_` and `-` only). */
   tags?: { name: string; value: string }[];
+  attachments?: { filename: string; content: Buffer }[];
 };
 
 export type SendResult = { ok: true; id: string | null } | { ok: false; reason: "not_configured" | "failed" };
@@ -49,6 +50,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
         text: email.text,
         replyTo: email.replyTo ?? EMAIL_PRIMARY.label,
         tags: email.tags,
+        attachments: email.attachments,
       },
       { idempotencyKey: email.idempotencyKey.slice(0, 256) },
     );

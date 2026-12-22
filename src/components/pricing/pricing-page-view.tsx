@@ -15,8 +15,6 @@ import { ANNUAL_PERCENT, AUDIENCES, PLANS, currencyForCountry, type Audience, ty
 import { openSignup } from "@/lib/signup-dialog";
 import { useAuthUser } from "@/lib/supabase/use-auth-user";
 import { emailHref } from "@/lib/contact-info";
-import Link from "next/link";
-import { accountPath } from "@/lib/routes";
 import { InvoiceOrderDialog, type OrderDetails, type OrderResult } from "@/components/invoice-order-dialog";
 import { formatMoney } from "@/components/invoice-list";
 import { pickCurrency, useCurrency } from "@/lib/use-currency";
@@ -44,7 +42,7 @@ function segButton(active: boolean) {
  * invoice is emailed and paid from the email) or Stripe's checkout; the Enterprise one opens the contact page.
  */
 export function PricingPageView({ initialAudience = "individual", purchaseFlow = "invoice" }: { initialAudience?: Audience; purchaseFlow?: "invoice" | "checkout" }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const p = t.plans;
   const contactHref = emailHref();
   const [audience, setAudience] = useState<Audience>(initialAudience);
@@ -211,16 +209,6 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
             </p>
           </section>
           <p className="mt-[18px] text-center text-[13px] text-[#62636b]">{currency === "eur" ? `${p.note.eur} ${p.note[audience].split(". ").slice(1).join(". ")}` : p.note[audience]}</p>
-          {/* A company has to be saved on its account before it orders - that is how Stripe knows it is one. */}
-          {audience === "business" ? (
-            <p className="mt-2 text-center text-[13px] text-[#9a9ba3]">
-              {p.companyFirst.text}{" "}
-              <Link href={accountPath(language)} className="font-semibold text-primary underline decoration-primary/40 underline-offset-4 transition-colors duration-200 hover:text-white">
-                {p.companyFirst.link}
-              </Link>
-            </p>
-          ) : null}
-
           <PricingFaq className="mt-14" />
         </div>
       </div>

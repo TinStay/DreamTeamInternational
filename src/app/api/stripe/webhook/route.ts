@@ -8,6 +8,7 @@ import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
 import { updateOrder } from "@/lib/orders";
 import { notifyProjectEvent } from "@/lib/email/project-notifications";
 import { notifySubscriptionEvent } from "@/lib/email/subscription-notifications";
+import { emailPaymentReceived } from "@/lib/email/invoice-email";
 import { applyInvoiceProfile } from "@/lib/invoice-profiles";
 import { isInvoiceOrder, startInvoicedSubscription } from "@/lib/invoice-orders";
 import { getDictionary } from "@/lib/i18n/config";
@@ -182,6 +183,7 @@ export async function POST(request: Request) {
   // sends an invoice every period from the next one on. A failure lets Stripe retry (the credit and the subscription
   // are each made once).
   const paidInvoice = orderInvoice(event);
+  if (paidInvoice?.paid && paidInvoice.metadata.purchase_type === "one_time") await emailPaymentReceived(event.data.object as Stripe.Invoice);
   if (paidInvoice?.paid && paidInvoice.metadata.purchase_type === "subscription") {
     try {
       const planKey = paidInvoice.metadata.plan_key ?? "";

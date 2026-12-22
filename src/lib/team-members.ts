@@ -1,36 +1,41 @@
 /**
- * The people on the About page's team section (`components/about-page-view.tsx`), in the order they appear.
- * TODO(content): the names and photos are real; the roles, one-line intros and LinkedIn URLs are still placeholders -
- * put the real ones here (`photo` is a file under `public/team/`; without it the card shows the initials).
+ * The people on the About page's team section (`components/about-page-view.tsx`), in the order they appear. All three
+ * share one title; `brings` is the background each adds to it (the owner's words, 22-12-2026).
+ * TODO(content): `linkedin` - the address of each person's own profile. While it is missing the LinkedIn badge is drawn
+ * without a link, so nobody is sent to LinkedIn's front page.
  */
 export type TeamMember = {
   name: string;
   role: string;
+  /** The experience they bring, after "Brings". */
+  brings: string;
   bio: string;
-  linkedin: string;
+  linkedin?: string;
   photo?: string;
 };
+
+const ROLE = "Managing Partner & Creative Director";
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Stoyan",
-    role: "Managing Partner & Creative Director",
-    bio: "Leads the creative direction and the client projects at Keplerbay, from the first idea to the final cut.",
-    linkedin: "https://www.linkedin.com/",
+    role: ROLE,
+    brings: "business development and partnerships",
+    bio: "Works with clients and partners, and makes sure each video starts from what the business needs it to do.",
     photo: "/team/stoyan.jpg",
   },
   {
     name: "Martin",
-    role: "Managing Partner & Creative Director",
-    bio: "Leads the creative direction and the client projects at Keplerbay, from the first idea to the final cut.",
-    linkedin: "https://www.linkedin.com/",
+    role: ROLE,
+    brings: "IT and programming",
+    bio: "Looks after the technology: the AI agents we work with and the platform where you follow your project.",
     photo: "/team/martin.jpg",
   },
   {
     name: "Simeon",
-    role: "Managing Partner & Creative Director",
-    bio: "Leads the creative direction and the client projects at Keplerbay, from the first idea to the final cut.",
-    linkedin: "https://www.linkedin.com/",
+    role: ROLE,
+    brings: "editing and filmmaking",
+    bio: "Brings the filmmaker's eye: how a story is told, how scenes fit together and how the final cut feels.",
     photo: "/team/simeon.jpg",
   },
 ];

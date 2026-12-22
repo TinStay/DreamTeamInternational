@@ -21,6 +21,8 @@ export type SubscriptionFacts = {
   periodEnd: string | null;
   subscriptionId: string;
   livemode: boolean;
+  /** The currency the client pays in (`usd` / `eur`); dollars when it is not given. */
+  currency?: string | null;
 };
 
 const planName = (key: PlanKey | null) => {
@@ -28,7 +30,7 @@ const planName = (key: PlanKey | null) => {
   return (key && tiers[key]?.name) || copy().subscription.customPlan;
 };
 
-const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+const money = (cents: number, currency?: string | null) => new Intl.NumberFormat("en-US", { style: "currency", currency: (currency || "usd").toUpperCase(), maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 
 /** "45 sec", "1 min 30 sec", "3 min". */
 const duration = (secs: number) => {
@@ -37,12 +39,12 @@ const duration = (secs: number) => {
   return m === 0 ? `${s} sec` : s === 0 ? `${m} min` : `${m} min ${s} sec`;
 };
 
-function planFacts(f: SubscriptionFacts, extra: EmailFact[] = []): EmailFact[] {
+function planFacts(f: Omit<SubscriptionFacts, "change">, extra: EmailFact[] = []): EmailFact[] {
   const c = copy().subscription;
   const rows: EmailFact[] = [{ label: c.facts.plan, value: planName(f.planKey) }];
   if (f.price) {
     rows.push({ label: c.facts.billing, value: c.billing[f.price.interval === "year" ? "annual" : "monthly"] });
-    rows.push({ label: c.facts.price, value: fill(f.price.interval === "year" ? c.perYear : c.perMonth, { price: money(f.price.amountCents) }) });
+    rows.push({ label: c.facts.price, value: fill(f.price.interval === "year" ? c.perYear : c.perMonth, { price: money(f.price.amountCents, f.currency) }) });
   }
   const secs = f.planKey ? PLAN_SECONDS[f.planKey] : 0;
   if (secs) rows.push({ label: c.facts.videoTime, value: fill(c.videoTimeMonthly, { time: duration(secs) }) });
@@ -93,6 +95,25 @@ export function subscriptionClientEmail(f: SubscriptionFacts, name: string | nul
       paragraphs: [fill(block.intro, values), fill(block.body, values)],
       facts: v === "ended" ? undefined : planFacts(f, extra),
       buttons,
+    },
+    [copy().help, c.reason],
+  );
+}
+
+/** The reminder before an annual plan renews (terms, clause 2.5): the date, the price and how to cancel. */
+export function renewalReminderEmail(f: Omit<SubscriptionFacts, "change"> & { periodEnd: string }, name: string | null, origin: string): ProjectEmail {
+  const c = copy().subscription;
+  const date = formatDateDisplay(f.periodEnd.slice(0, 10));
+  const values = { plan: planName(f.planKey), date };
+  return clientEmail(
+    fill(c.renewing.subject, values),
+    name,
+    {
+      eyebrow: c.renewing.eyebrow,
+      title: fill(c.renewing.title, values),
+      paragraphs: [fill(c.renewing.intro, values), fill(c.renewing.body, values)],
+      facts: planFacts(f, [{ label: c.facts.renews, value: date }]),
+      buttons: [{ label: c.buttons.manage, href: `${origin}${accountPath("en")}` }],
     },
     [copy().help, c.reason],
   );

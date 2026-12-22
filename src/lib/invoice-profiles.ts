@@ -50,6 +50,17 @@ export function bankDetails(env: Record<string, string | undefined> = process.en
   return { name: env.INVOICE_BANK_NAME?.trim() || "Bank DSK", iban, bic: env.INVOICE_BANK_BIC?.trim() || "STSABGSF" };
 }
 
+/**
+ * How an order's invoice is paid: by **bank transfer** to the account above (the owner, 22-12-2026: start without card
+ * payments) - our own email carries the invoice and the bank details, and the team marks it paid
+ * (`/api/team/invoices/paid`). With no account set, no order is taken (`canInvoice`): the client could not pay it.
+ * `INVOICE_PAY_BY=link` brings Stripe's own email with its pay link back.
+ */
+export const invoicePayBy = (env: Record<string, string | undefined> = process.env): "bank" | "link" => (env.INVOICE_PAY_BY === "link" ? "link" : "bank");
+
+/** Whether an order can be invoiced now: a bank-transfer invoice needs our account on it. */
+export const canInvoice = (env: Record<string, string | undefined> = process.env): boolean => invoicePayBy(env) === "link" || bankDetails(env) !== null;
+
 export type InvoiceSettings = {
   footer: string;
   customFields: { name: string; value: string }[];

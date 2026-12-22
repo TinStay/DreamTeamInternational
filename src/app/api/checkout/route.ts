@@ -8,7 +8,7 @@ import { hasLiveSubscription } from "@/lib/subscriptions";
 import { createPendingOrder, updateOrder } from "@/lib/orders";
 import { createRateLimiter, isCrossSite } from "@/lib/server/form-guards";
 import { customerFor } from "@/lib/stripe-customers";
-import { applyInvoiceProfile } from "@/lib/invoice-profiles";
+import { applyInvoiceProfile, canInvoice, invoicePayBy } from "@/lib/invoice-profiles";
 import { checkoutConsent, checkoutStudioParams, checkoutTaxAndInvoice, lineTax } from "@/lib/stripe-tax";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { invoiceSummary } from "@/lib/invoices";
@@ -29,7 +29,7 @@ export async function GET() {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
   if (isRateLimited(auth.user.id, Date.now())) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  const empty = { flow, email: auth.user.email ?? "", name: "", address: null, company: false };
+  const empty = { flow, payBy: invoicePayBy(), email: auth.user.email ?? "", name: "", address: null, company: false, companyNumber: "" };
   const stripe = getStripe();
   const admin = createAdminClient();
   if (!stripe || !admin) return NextResponse.json(empty);
@@ -37,7 +37,7 @@ export async function GET() {
   const name = String(profile?.full_name ?? "");
   if (!profile?.stripe_customer_id) return NextResponse.json({ ...empty, name });
   const details = await billingDetailsOf(stripe, String(profile.stripe_customer_id));
-  return NextResponse.json({ ...empty, name: details?.name || name, address: details?.address ?? null, company: details?.company ?? false }, { headers: { "cache-control": "private, no-store" } });
+  return NextResponse.json({ ...empty, name: details?.name || name, address: details?.address ?? null, company: details?.company ?? false, companyNumber: details?.companyNumber ?? "" }, { headers: { "cache-control": "private, no-store" } });
 }
 
 /**
@@ -56,7 +56,7 @@ export async function GET() {
 export async function POST(request: Request) {
   if (isCrossSite(request)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const stripe = getStripe();
-  if (!stripe || paymentsPaused()) return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  if (!stripe || paymentsPaused() || (purchaseFlow() === "invoice" && !canInvoice())) return NextResponse.json({ error: "not_configured" }, { status: 503 });
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -84,7 +84,10 @@ export async function POST(request: Request) {
   // The client's one Stripe customer: their invoices, billing address and tax ID stay together across purchases.
   const customer = await customerFor(stripe, auth.user.id, { email: auth.user.email });
   if (!customer) return NextResponse.json({ error: "not_configured" }, { status: 503 });
-  if (details && !(await saveBillingDetails(stripe, customer, details))) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
+  if (details) {
+    const saved = await saveBillingDetails(stripe, customer, details);
+    if (saved !== true) return NextResponse.json({ error: saved || "invalid_details" }, { status: 400 });
+  }
   // A returning client's invoice texts (Bulgarian / international, with or without VAT), from the address Stripe holds.
   const invoiceProfile = await applyInvoiceProfile(stripe, customer);
   const profiled = invoiceProfile !== null;
@@ -111,7 +114,7 @@ export async function POST(request: Request) {
         customer,
         amountCents: spec.amountCents,
         currency: spec.currency,
-        line: spec.oneTime ? `${productName} of AI video` : `${productName}, ${billing} plan - first ${period} (${spec.seconds} seconds of AI video)`,
+        line: spec.oneTime ? `Keplerbay - ${name} (${spec.seconds} seconds of AI video)` : `${productName}, ${billing} plan - first ${period} (${spec.seconds} seconds of AI video)`,
         memo: spec.oneTime
           ? "Your video time is added to your account as soon as this invoice is paid."
           : `Your plan starts as soon as this invoice is paid. It then renews every ${period} by invoice at this price until you cancel, which you can do at any time from your account.`,

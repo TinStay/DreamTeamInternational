@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { IconDownload, IconExternalLink } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { formatDateDisplay } from "@/lib/dates";
@@ -14,12 +15,32 @@ export function formatMoney(cents: number, currency = "usd") {
 const LINK =
   "group inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-white/20 px-3 text-xs font-semibold text-white/80 transition-[transform,border-color,background-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/70 hover:bg-white/10 hover:text-white";
 
+/** Marks an open invoice paid once its bank transfer has arrived. Two clicks: it cannot be undone and adds the video time. */
+function MarkPaid({ id, onPaid }: { id: string; onPaid: (invoice: InvoiceSummary) => void }) {
+  const { t } = useLanguage();
+  const v = t.account.invoices;
+  const [state, setState] = useState<"idle" | "confirm" | "busy" | "failed">("idle");
+  async function click() {
+    if (state !== "confirm") return setState("confirm");
+    setState("busy");
+    const res = await fetch("/api/team/invoices/paid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => null);
+    const json = (await res?.json().catch(() => null)) as { invoice?: InvoiceSummary } | null;
+    if (res?.ok && json?.invoice) onPaid(json.invoice);
+    else setState("failed");
+  }
+  return (
+    <button type="button" disabled={state === "busy"} onClick={click} onBlur={() => setState((s) => (s === "confirm" ? "idle" : s))} className={cn(LINK, "whitespace-nowrap", state === "confirm" && "border-emerald-400/70 bg-emerald-400/15 text-emerald-200")}>
+      {state === "confirm" ? v.markPaidConfirm : state === "busy" ? v.markPaidBusy : state === "failed" ? v.markPaidFailed : v.markPaid}
+    </button>
+  );
+}
+
 /**
  * A client's Stripe invoices, newest first - the number, date, total with its tax, the status (a due one shows its due
  * date and a Pay link), and links to Stripe's hosted page and the PDF. The account page and the team's client window
  * both show it.
  */
-export function InvoiceList({ invoices, bulgarianCopy = false }: { invoices: InvoiceSummary[]; /** The team's view: a link to each invoice's Bulgarian copy (the company's record). */ bulgarianCopy?: boolean }) {
+export function InvoiceList({ invoices, bulgarianCopy = false, onPaid }: { invoices: InvoiceSummary[]; /** The team's view: a client's bank transfer has arrived (`/api/team/invoices/paid`). */ onPaid?: (invoice: InvoiceSummary) => void; /** The team's view: a link to each invoice's Bulgarian copy (the company's record). */ bulgarianCopy?: boolean }) {
   const { t } = useLanguage();
   const v = t.account.invoices;
   if (invoices.length === 0) return <p className="mt-2 text-sm text-white/55">{v.empty}</p>;
@@ -52,6 +73,7 @@ export function InvoiceList({ invoices, bulgarianCopy = false }: { invoices: Inv
               </td>
               <td className="py-3">
                 <span className="flex justify-end gap-2">
+                  {onPaid && inv.status === "open" ? <MarkPaid id={inv.id} onPaid={onPaid} /> : null}
                   {inv.hostedUrl ? (
                     <a href={inv.hostedUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
                       {inv.status === "open" ? v.pay : v.view}

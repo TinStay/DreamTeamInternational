@@ -35,6 +35,7 @@ const created = () => stripe.checkout.sessions.create.mock.calls[0][0];
 const DETAILS = { name: "Ada Client", address: { line1: "1 Main St", city: "Austin", state: "TX", postal_code: "78701", country: "US" } };
 
 beforeEach(() => {
+  process.env.INVOICE_BANK_IBAN = "GB82WEST12345698765432"; // the public example IBAN: orders are paid by bank transfer
   // The Checkout tests below run the `checkout` flow; the invoice flow (the default) has its own block.
   process.env.PURCHASE_FLOW = "checkout";
   invoicing.sendOrderInvoice.mockClear();
@@ -185,6 +186,12 @@ describe("/api/checkout - paid by invoice (the default flow)", () => {
     expect(orders.updateOrder).toHaveBeenCalledWith("order-1", { stripe_session_id: "in_order_1" });
     // A one-time video never replaces another invoice.
     expect(invoicing.voidOpenOrderInvoices).not.toHaveBeenCalled();
+  });
+
+  it("takes no order while there is no bank account to pay to", async () => {
+    delete process.env.INVOICE_BANK_IBAN;
+    expect((await post({ plan: "personal", seconds: 40, details: DETAILS })).status).toBe(503);
+    expect(invoicing.sendOrderInvoice).not.toHaveBeenCalled();
   });
 
   it("needs the billing details before anything is made", async () => {

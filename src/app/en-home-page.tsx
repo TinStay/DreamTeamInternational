@@ -5,6 +5,7 @@ import { VideoPackSection } from "@/components/video-pack-section";
 import { PackagesSection } from "@/components/packages-section";
 import { AiPartnersSection } from "@/components/ai-partners-section";
 import { HowItWorksSection } from "@/components/how-it-works-section";
+import { WhyUsSection } from "@/components/why-us-section";
 import { ReviewsSection } from "@/components/reviews-section";
 import { ClientSpotlight } from "@/components/client-spotlight";
 import { FaqSection } from "@/components/faq-section";
@@ -45,6 +46,8 @@ export function EnHomePage() {
         {/* How it works - right after the packages. */}
         {/* The heading and cards rise in sequence (its own animation). */}
         <HowItWorksSection />
+        {/* What we bring: making it yourself, or with us. */}
+        <WhyUsSection className="px-[max(1.25rem,3vw)] py-12 sm:py-16" />
         {/* What our clients say, led by the MindGuard founders' words. */}
         <ScrollReveal>
           <ReviewsSection spotlight={<ClientSpotlight />} />

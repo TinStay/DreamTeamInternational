@@ -48,9 +48,23 @@ describe("InvoiceOrderDialog", () => {
     fireEvent.click(w.getByRole("button", { name: c.send }));
 
     await waitFor(() => expect(w.getByRole("heading", { name: c.sentTitle })).toBeTruthy());
-    expect(submit).toHaveBeenCalledWith({ name: "Ada Client", address: { line1: "1 Main St", city: "Dallas", state: "TX", postal_code: "78701", country: "US" } });
+    expect(submit).toHaveBeenCalledWith({ name: "Ada Client", address: { line1: "1 Main St", city: "Dallas", state: "TX", postal_code: "78701", country: "US" }, company: null });
     expect(w.getByText(/000000-0104 for \$466\.80 was sent to ada@example\.com/)).toBeTruthy();
     expect(w.getByText(c.due.replace("{date}", "18-11-2026"))).toBeTruthy();
+  });
+
+  it("orders for a company: its name and number go along, and a bank order says how it is paid", async () => {
+    const submit = vi.fn(async (): Promise<OrderResult> => ({ error: "invalid_vat" }));
+    const w = open({ email: "ada@example.com", name: "Ada", payBy: "bank", company: false, address: { line1: "1 Main St", city: "Berlin", postal_code: "10115", country: "DE" } }, submit);
+    await waitFor(() => expect(w.getByText(/by bank transfer/)).toBeTruthy());
+    fireEvent.click(w.getByRole("radio", { name: c.asCompany }));
+    fireEvent.change(w.getByLabelText(c.companyName), { target: { value: "Acme GmbH" } });
+    const vat = w.getByLabelText(c.vatNumber) as HTMLInputElement;
+    expect(vat.required).toBe(true);
+    fireEvent.change(vat, { target: { value: "DE123456789" } });
+    fireEvent.click(w.getByRole("button", { name: c.send }));
+    await waitFor(() => expect(w.getByRole("alert").textContent).toBe(c.errors.invalid_vat));
+    expect(submit).toHaveBeenCalledWith({ name: "Acme GmbH", address: { line1: "1 Main St", city: "Berlin", postal_code: "10115", country: "DE" }, company: { number: "DE123456789" } });
   });
 
   it("keeps a saved company's name, and shows the server's refusal in words", async () => {

@@ -31,8 +31,8 @@ delivered digitally, sold as one-off orders and monthly plans. Add the payout ba
 
 ## 5. Emails and renewals
 
-**Settings → Billing → Subscriptions and emails**: turn on emails for upcoming renewals (the terms promise a reminder
-before an annual plan renews) and for failed payments, and retries for failed cards. **Settings → Customer emails**: turn
+**Settings → Billing → Subscriptions and emails**: only matters once cards are back: Stripe's emails for upcoming
+renewals and failed payments never go to plans paid by invoice, so the reminder before an annual plan renews is ours (last section). **Settings → Customer emails**: turn
 on receipts for successful payments and refunds.
 
 **Emails from your own domain.** Stripe's emails (invoices, receipts, reminders) come from a Stripe address until the
@@ -172,3 +172,11 @@ To test on your computer, forward the webhook with the Stripe CLI:
 
 Refunds are made in Stripe (**Payments → a payment → Refund**), including a declined paid change request. The video time is
 taken back with an adjustment in the Clients tab.
+
+## Bank transfer only (since 22-12-2026)
+
+1. Vercel (Production): set `INVOICE_BANK_IBAN`, `INVOICE_BANK_NAME`, `INVOICE_BANK_BIC`, then redeploy. **Without a valid IBAN the site takes no orders** (`canInvoice()`; the order window says orders are not open). `RESEND_API_KEY` is set.
+2. Stripe, Settings, Payments, Payment methods: every method is off on the live account (done 22-12-2026), so an invoice carries no "Pay online" link.
+3. Tax, Locations: Bulgaria (VAT, Small Seller) is registered and collecting on the live account since 09-11-2026. Its "Needs attention" is only Stripe's offer to file the returns.
+4. Each order: our email with the PDF and the bank details to the client, a "New order" email to the team inbox. When the transfer arrives: Admin, Clients, the client, Invoices, **Mark as paid**; a one-time order then gets a "Payment received" email.
+5. Renewals are emailed by Stripe ("Send finalized invoices to customers" is on). The reminder before an annual plan renews, promised in the terms, is ours: Stripe never sends one for plans paid by invoice. The daily job (`/api/cron/void-overdue-invoices`) emails it 30 days before (`lib/email/renewal-reminders.ts`), once per renewal.
