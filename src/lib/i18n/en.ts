@@ -673,24 +673,24 @@ export const en = {
         open: "Requested",
         unavailable: "Not available at this stage",
         kinds: {
-          deadline: { title: "Change the deadline", line: "$50 for each day sooner · later is free", button: "Change deadline" },
+          deadline: { title: "Change the deadline", line: "Express: {price} for each day sooner", button: "Change deadline" },
           duration: { title: "Make it longer", line: "Paid with seconds from your video time", button: "Add length" },
           format: { title: "Add a format", line: "Costs the film's length in seconds", button: "Add format" },
-          revision: { title: "Add a revision", line: "$49 for one more round", button: "Add revision" }
+          revision: { title: "Add a revision", line: "{price} for one more round", button: "Add revision" }
         },
         deadline: {
           title: "Change the deadline",
-          text: "Pick the new date. Moving it sooner means we put more people on your film, so each day earlier costs $50. Moving it later is free.",
+          text: "Pick the new date. An earlier date is express delivery: we put more people on your film, and each day sooner costs {price}. A later date is free.",
           current: "Now",
           next: "New date",
-          none: "Not set",
+          standard: "Normal delivery",
           dateLabel: "New deadline",
           minNote: "The soonest we can deliver is {date}.",
           earlier: "{n} days sooner",
           earlierOne: "1 day sooner",
           later: "Later - free",
           same: "Pick a different date",
-          perDay: "$50 × {n} days"
+          perDay: "{price} × {n} days"
         },
         duration: {
           formatsNote: "Your film has {n} formats and grows in each one, so this uses {total}.",
@@ -868,6 +868,7 @@ export const en = {
         cost: "This project uses {needed} of your {available}.",
         formatsCost: "({length} × {n} formats)",
         uploading: "Uploading file {n} of {total} - {pct}%",
+        dueError: "This date is too soon for normal delivery. Go back to the calendar and pick a later one. You can ask for express delivery after you send the project.",
         uploadError: "One of your files could not be uploaded. Remove it or share a link to it, then try again.",
         notEnough: "This project needs {needed}, but you have {available}.",
         buyPack: "Buy a pack",
@@ -2387,7 +2388,7 @@ export const en = {
           {
             id: "turnaround",
             q: "How long does a video take?",
-            a: "Most videos are delivered in 3-10 days, depending on the complexity and length. Enterprise clients get priority delivery. If you want the highest quality, we take the time it needs - meeting your expectations always comes first.",
+            a: "Most videos are delivered in 3-10 days, depending on the complexity and length. Enterprise clients get priority delivery. If you need it sooner than 10 days, ask for express delivery on your project's page: it costs $50 for each day sooner. If you want the highest quality, we take the time it needs - meeting your expectations always comes first.",
           },
           {
             id: "what-you-need",
@@ -2602,6 +2603,7 @@ export const en = {
         screens: "Venue / event screen",
       },
       deadlineLabel: "When do you need the finished video?",
+      express: "The first date you can pick is {n} days from now. Need it sooner? Send the project, then ask for express delivery on its page. It costs {price} for each day sooner.",
       noDeadline: "No hard deadline",
       prevWeek: "Previous week",
       nextWeek: "Next week",

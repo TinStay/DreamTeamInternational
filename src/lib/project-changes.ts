@@ -5,7 +5,9 @@ import type { ClientProject, ProjectStatus } from "@/lib/client-projects";
  * Change requests on a project and the client's rating of it - the rules the browser shows. The database applies the
  * same rules and works out every price itself (`request_project_change()` in supabase/changes.sql): **keep the two in step.**
  *
- * - **Deadline**: $50 for every day it moves closer (moving it later is free), never sooner than 2 days from today.
+ * - **Deadline**: normal delivery (`STANDARD_DELIVERY_DAYS`) is in the price, and the project form offers no earlier date.
+ *   Sooner is express delivery: $50 for every day it moves closer (moving it later is free), never sooner than 2 days from
+ *   today. A project sent without a date counts from its normal delivery date.
  * - **Length**: the extra seconds come from the client's video time; seconds they don't have are bought on the spot at the
  *   one-time price (`TOPUP_CENTS_PER_SECOND`, $11.90), up to a 10-minute film.
  * - **Format**: one more format costs as many seconds as the film is long (missing seconds bought the same way).
@@ -15,6 +17,8 @@ import type { ClientProject, ProjectStatus } from "@/lib/client-projects";
  */
 export const CHANGE_PRICES = { deadlinePerDayCents: 5000, extraRevisionCents: 4900 } as const;
 export const DEADLINE_MIN_LEAD_DAYS = 2;
+/** Days a video may take at the normal price ("3-10 days"); `submit_project()` refuses an earlier date. */
+export const STANDARD_DELIVERY_DAYS = 10;
 export const DURATION_STEP = 5;
 /** The longest film a request can make. */
 export const MAX_FILM_SECONDS = 600;
@@ -39,6 +43,9 @@ export function requestCostIn(currency: Currency, kind: string, usdCents: number
   if (currency !== "eur" || !unit || usdCents <= 0) return usdCents;
   return Math.round((usdCents / unit.usd) * unit.eur);
 }
+
+/** One day sooner, as the client reads it: "$50", "€45". */
+export const deadlineDayPrice = (currency: Currency) => `${currency === "eur" ? "€" : "$"}${requestCostIn(currency, "deadline", CHANGE_PRICES.deadlinePerDayCents) / 100}`;
 
 /** Seconds a request costs, split into what the video time covers and what is bought (and for how much). */
 export function splitCost(seconds: number, balance: number): { fromBalance: number; bought: number; cents: number } {
@@ -117,9 +124,15 @@ export function minDeadline(today = new Date()): string {
   return isoDate(d);
 }
 
-/** What moving the deadline costs: $50 for every day closer, nothing for later (or for a first date). */
-export function deadlineCost(currentDue: string | null, nextDue: string): { daysEarlier: number; cents: number } {
-  const daysEarlier = currentDue ? Math.max(0, dayNumber(currentDue.slice(0, 10)) - dayNumber(nextDue)) : 0;
+/** The date an earlier deadline is counted from: the project's own, or its normal delivery date when it has none. */
+export function deadlineBase(project: Pick<ClientProject, "dueDate" | "createdAt">): string {
+  if (project.dueDate) return project.dueDate.slice(0, 10);
+  return new Date((dayNumber(project.createdAt) + STANDARD_DELIVERY_DAYS) * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** What moving the deadline costs: $50 for every day closer, nothing for later. */
+export function deadlineCost(currentDue: string, nextDue: string): { daysEarlier: number; cents: number } {
+  const daysEarlier = Math.max(0, dayNumber(currentDue.slice(0, 10)) - dayNumber(nextDue));
   return { daysEarlier, cents: daysEarlier * CHANGE_PRICES.deadlinePerDayCents };
 }
 

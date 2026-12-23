@@ -168,7 +168,10 @@ export function TermsEnglishContent() {
         to modify scenes during the process to ensure the optimal visual result.
       </p>
       <p>
-        <strong>5.2. Deadlines:</strong>{" "}Videos are usually delivered in 3 to 10 days, depending on complexity and length. The
+        <strong>5.2. Deadlines:</strong>{" "}Videos are usually delivered in 3 to 10 days, depending on complexity and length. A
+        deadline sooner than 10 days after the order is express delivery: the Client requests it on the project&apos;s page and pays
+        an extra price for each day sooner, shown before the request is sent. The Contractor confirms or declines each request,
+        and a declined request is refunded. The
         Contractor is not responsible for delays caused by technical problems with external AI
         servers.
       </p>

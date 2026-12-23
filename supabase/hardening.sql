@@ -97,6 +97,11 @@ begin
   if p_duration is null or p_duration <= 0 or p_duration > 3600 then
     raise exception 'invalid_duration';
   end if;
+  -- Normal delivery takes up to 10 days (`STANDARD_DELIVERY_DAYS`); a sooner date is a paid express request on the
+  -- project (`request_project_change()`). One day less here, for clients whose date is behind the database's.
+  if p_due < current_date + 9 then
+    raise exception 'invalid_due';
+  end if;
   if char_length(btrim(coalesce(p_title, ''))) = 0 or char_length(p_title) > 200
      or char_length(coalesce(p_kind, '')) > 100
      or char_length(coalesce(p_brief, '')) > 10000

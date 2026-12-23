@@ -107,6 +107,11 @@ Site and client app for **Keplerbay** — an AI video production **company** (ne
     (`PLAN_REVISIONS` / `plan_revisions()`: 1 / 1 / 2 / 2 / 3). Database: `supabase/revisions-and-formats.sql`.
     Scriptwriting is not charged by the form: the team sends a separate invoice for it. A new project emails the admin inbox
     and every `is_team` account.
+  - **Express delivery is paid, on request** (24-12-2026, the owner): normal delivery (`STANDARD_DELIVERY_DAYS`, 10 days) is
+    in the price, so the project form's calendar starts 10 days from today and `submit_project()` refuses a sooner date
+    (`invalid_due`). Sooner is the deadline change request on the project's page: $50 / €45 for each day, paid by invoice, then
+    the team confirms. A project sent without a date counts from 10 days after it was sent (`deadlineBase`), or express would
+    be free for it. Texts take the day's price from `deadlineDayPrice`.
   - **Every plan includes commercial use** (23-12-2026, the owner) - Individual plans may advertise a business. Never write
     "pause anytime": there is no pause, only cancel. Orders are paid by bank transfer, so no copy mentions cards.
   - **404** (23-12-2026): `app/global-not-found.tsx` for an address no route matches (`experimental.globalNotFound`) and

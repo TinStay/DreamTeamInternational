@@ -33,7 +33,9 @@ import {
   TOPUP_CENTS_PER_SECOND,
   requestCostIn,
   canRequest,
+  deadlineBase,
   deadlineCost,
+  deadlineDayPrice,
   formatsOf,
   isOpen,
   maxExtraSeconds,
@@ -272,7 +274,7 @@ export function ProjectChanges({
                   <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg p-2 text-white transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6", PEARL)}>{KIND_ICON[kind]}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{k.title}</span>
-                    <span className="block truncate text-[11px] text-white/50">{pending ? c.open : allowed ? k.line : c.unavailable}</span>
+                    <span className="block truncate text-[11px] text-white/50">{pending ? c.open : allowed ? k.line.replace("{price}", kind === "revision" ? shown(CHANGE_PRICES.extraRevisionCents, kind) : deadlineDayPrice(currency)) : c.unavailable}</span>
                   </span>
                   {pending ? <IconHourglassFilled className="size-4 shrink-0 text-[#ffb066]" aria-hidden /> : <IconArrowRight className="size-4 shrink-0 text-white/30 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-[#ff8a1f]" aria-hidden />}
                 </motion.button>
@@ -374,7 +376,7 @@ function ChangeDialog({ kind, project, balance, onClose, onSend }: { kind: Chang
       <DialogContent
         showCloseButton={false}
         data-lenis-prevent
-        className="max-h-[calc(100dvh-2rem)] w-[min(94vw,36rem)] max-w-none gap-0 overflow-y-auto rounded-3xl border border-white/10 bg-[linear-gradient(170deg,#2a1a10_0%,#141518_45%)] p-0 text-[#f4f4f5] ring-0 sm:max-w-none"
+        className="max-h-[calc(100dvh-2rem)] w-[min(94vw,36rem)] max-w-none grid-cols-[minmax(0,1fr)] gap-0 overflow-y-auto rounded-3xl border border-white/10 bg-[linear-gradient(170deg,#2a1a10_0%,#141518_45%)] p-0 text-[#f4f4f5] ring-0 sm:max-w-none"
       >
         <button type="button" onClick={onClose} aria-label={c.close} className="absolute top-4 right-4 z-[1] flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/85 transition-[transform,background-color] duration-200 ease-out hover:scale-105 hover:bg-black/70">
           <IconX className="size-[18px]" aria-hidden />
@@ -429,16 +431,18 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
 
   if (kind === "deadline") {
     const d = c.deadline;
-    const { daysEarlier, cents } = deadlineCost(project.dueDate, date);
+    const base = deadlineBase(project);
+    const { daysEarlier, cents } = deadlineCost(base, date);
+    const price = deadlineDayPrice(currency);
     const same = project.dueDate?.slice(0, 10) === date;
     costCents = cents;
     ready = !same && date >= soonest;
     details = { date };
     title = d.title;
-    text = d.text;
+    text = d.text.replace("{price}", price);
     visual = (
       <div className="flex items-center justify-center gap-3">
-        <DateCard label={d.current} value={project.dueDate ? formatDateDisplay(project.dueDate.slice(0, 10)) : d.none} muted />
+        <DateCard label={project.dueDate ? d.current : d.standard} value={formatDateDisplay(base)} muted />
         <motion.span animate={{ x: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} className="text-[#ff8a1f]">
           <IconArrowRight className="size-6" aria-hidden />
         </motion.span>
@@ -460,7 +464,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
         />
         <p className="mt-2 text-xs text-white/45">{d.minNote.replace("{date}", formatDateDisplay(soonest))}</p>
         <motion.p key={`${daysEarlier}-${same}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-3 text-sm font-semibold", same ? "text-white/50" : daysEarlier > 0 ? "text-[#ffb066]" : "text-emerald-300")}>
-          {same ? d.same : daysEarlier > 0 ? `${daysEarlier === 1 ? d.earlierOne : d.earlier.replace("{n}", String(daysEarlier))} · ${d.perDay.replace("{n}", String(daysEarlier))}` : d.later}
+          {same ? d.same : daysEarlier > 0 ? `${daysEarlier === 1 ? d.earlierOne : d.earlier.replace("{n}", String(daysEarlier))} · ${d.perDay.replace("{price}", price).replace("{n}", String(daysEarlier))}` : d.later}
         </motion.p>
       </>
     );
@@ -730,12 +734,12 @@ function DateCard({ label, value, muted = false, highlight }: { label: string; v
       transition={{ duration: 0.45, ease: EASE }}
       style={{ transformPerspective: 600 }}
       className={cn(
-        "flex min-w-[8.5rem] flex-col items-center overflow-hidden rounded-2xl border text-center",
+        "flex min-w-0 flex-1 flex-col items-center sm:min-w-[8.5rem] sm:flex-none overflow-hidden rounded-2xl border text-center",
         muted ? "border-white/10 bg-white/[0.03]" : highlight === "green" ? "border-emerald-400/50 bg-emerald-500/10" : "border-[#ff8a1f]/60 bg-[#ff7a1a]/10"
       )}
     >
-      <span className={cn("w-full py-1 text-[10px] font-bold uppercase tracking-[0.16em]", muted ? "bg-white/10 text-white/55" : highlight === "green" ? "bg-emerald-500/30 text-emerald-100" : cn("text-white", PEARL))}>{label}</span>
-      <span className={cn("px-3 py-3 font-heading text-lg font-black", muted ? "text-white/60" : "text-white")}>{value}</span>
+      <span className={cn("w-full px-1.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.16em]", muted ? "bg-white/10 text-white/55" : highlight === "green" ? "bg-emerald-500/30 text-emerald-100" : cn("text-white", PEARL))}>{label}</span>
+      <span className={cn("px-1.5 py-3 font-heading text-[13px] font-black whitespace-nowrap sm:px-3 sm:text-lg", muted ? "text-white/60" : "text-white")}>{value}</span>
     </motion.div>
   );
 }
