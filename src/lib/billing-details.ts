@@ -24,18 +24,18 @@ export function parseBillingDetails(raw: unknown): BillingDetails | null {
   if (c === undefined) return { name, address };
   if (c === null) return { name, address, company: null };
   // A company is invoiced from the country of its billing address.
-  const company = parseCompany({ name, country: address.country, number: (c as { number?: unknown }).number });
+  const company = parseCompany({ name, country: address.country, number: (c as { number?: unknown }).number, vat: (c as { vat?: unknown }).vat });
   return typeof company === "string" ? null : { name, address, company };
 }
 
 const isCompany = (customer: Stripe.Customer) => Boolean(customer.metadata?.[COMPANY_NUMBER_KEY]) || customer.tax_exempt === "reverse";
 
 /** The details Stripe holds for a customer - `address` is `null` until it is complete enough to invoice. Never throws. */
-export async function billingDetailsOf(stripe: Stripe, customerId: string): Promise<{ name: string; address: BillingAddress | null; company: boolean; companyNumber: string } | null> {
+export async function billingDetailsOf(stripe: Stripe, customerId: string): Promise<{ name: string; address: BillingAddress | null; company: boolean; companyNumber: string; companyVat: string } | null> {
   try {
-    const customer = await stripe.customers.retrieve(customerId);
+    const customer = await stripe.customers.retrieve(customerId, { expand: ["tax_ids"] });
     if ("deleted" in customer && customer.deleted) return null;
-    return { name: customer.name ?? "", address: parseAddress(customer.address), company: isCompany(customer), companyNumber: customer.metadata?.[COMPANY_NUMBER_KEY] ?? "" };
+    return { name: customer.name ?? "", address: parseAddress(customer.address), company: isCompany(customer), companyNumber: customer.metadata?.[COMPANY_NUMBER_KEY] ?? "", companyVat: customer.tax_ids?.data[0]?.value ?? "" };
   } catch {
     return null;
   }

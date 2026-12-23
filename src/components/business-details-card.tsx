@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { IconBuildingStore } from "@tabler/icons-react";
+import { CompanyNumberFields } from "@/components/company-number-fields";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { countryName, countryOptions } from "@/lib/countries";
 import { EU_COUNTRIES } from "@/lib/invoice-profiles";
 import { cn } from "@/lib/utils";
 
-type Company = { name: string; country: string; number: string };
+type Company = { name: string; country: string; number: string; vat: string };
 type Details = { company: Company | null; keep: boolean };
 
 const FIELD =
@@ -17,17 +18,15 @@ const PILL =
   "inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-bold transition-[transform,box-shadow,background-color,filter] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0";
 
 /**
- * The account page's "Business details" box. A company enters its name, country and company / VAT number here **before**
- * ordering - Stripe can only tell a company from a person by it (`lib/company-details.ts`): a company outside Bulgaria is
- * then charged no VAT, a company in Bulgaria pays 20%. With no company saved, each checkout asks again, and the switch
- * keeps a tax ID given at checkout for next time.
+ * The account page's "Business details" box: a company's name, country, company number and, in the EU, its optional VAT
+ * number (`lib/company-details.ts` - they decide the VAT). The order window asks for the same and starts from these.
  */
 export function BusinessDetailsCard({ titleClassName }: { titleClassName: string }) {
   const { t } = useLanguage();
   const c = t.account.businessDetails;
   const [details, setDetails] = useState<Details | null>(null);
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState<Company>({ name: "", country: "", number: "" });
+  const [form, setForm] = useState<Company>({ name: "", country: "", number: "", vat: "" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const countries = useMemo(() => countryOptions(), []);
@@ -71,9 +70,6 @@ export function BusinessDetailsCard({ titleClassName }: { titleClassName: string
   }
 
   const company = details?.company ?? null;
-  const inEu = EU_COUNTRIES.has(form.country);
-  const numberLabel = form.country === "BG" || inEu ? c.vatNumber : c.companyNumber;
-  const numberRequired = form.country !== "BG";
 
   return (
     <div>
@@ -86,7 +82,7 @@ export function BusinessDetailsCard({ titleClassName }: { titleClassName: string
             <span className={LABEL}>{c.companyName}</span>
             <input className={FIELD} value={form.name} maxLength={120} required autoComplete="organization" onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
-          <label>
+          <label className="sm:col-span-2">
             <span className={LABEL}>{c.country}</span>
             <select className={cn(FIELD, "cursor-pointer")} value={form.country} required onChange={(e) => setForm({ ...form, country: e.target.value })}>
               <option value="" disabled>
@@ -99,14 +95,15 @@ export function BusinessDetailsCard({ titleClassName }: { titleClassName: string
               ))}
             </select>
           </label>
-          <label>
-            <span className={LABEL}>
-              {numberLabel}
-              {numberRequired ? "" : ` (${c.optional})`}
-            </span>
-            <input className={FIELD} value={form.number} maxLength={40} required={numberRequired} placeholder={inEu ? `${form.country === "GR" ? "EL" : form.country}123456789` : ""} onChange={(e) => setForm({ ...form, number: e.target.value })} />
-          </label>
-          {form.country ? <p className="text-xs text-white/50 sm:col-span-2">{form.country === "BG" ? c.vatBg : inEu ? c.vatEu : c.vatAbroad}</p> : null}
+          <CompanyNumberFields
+            country={form.country}
+            number={form.number}
+            vat={form.vat}
+            onNumber={(number) => setForm((f) => ({ ...f, number }))}
+            onVat={(vat) => setForm((f) => ({ ...f, vat }))}
+            fieldClassName={FIELD}
+            labelClassName={LABEL}
+          />
           <div className="flex flex-wrap gap-3 sm:col-span-2">
             <button type="submit" disabled={saving} className={cn(PILL, "bg-primary text-primary-foreground shadow-[0_10px_26px_-12px_var(--color-primary)] hover:brightness-110")}>
               {saving ? c.saving : c.save}
@@ -126,7 +123,7 @@ export function BusinessDetailsCard({ titleClassName }: { titleClassName: string
               <span className="block text-base font-semibold break-words">{company.name}</span>
               <span className="block text-sm text-white/60">
                 {company.country ? `${countryName(company.country)} · ` : ""}
-                {company.number}
+                {[company.number, company.vat ? `${t.companyNumbers.vatShort} ${company.vat}` : ""].filter(Boolean).join(" · ")}
               </span>
             </span>
           </div>
@@ -152,7 +149,7 @@ export function BusinessDetailsCard({ titleClassName }: { titleClassName: string
           <button
             type="button"
             onClick={() => {
-              setForm({ name: "", country: "", number: "" });
+              setForm({ name: "", country: "", number: "", vat: "" });
               setEditing(true);
             }}
             className={cn(PILL, "shrink-0 bg-primary text-primary-foreground shadow-[0_10px_26px_-12px_var(--color-primary)] hover:brightness-110")}
@@ -161,7 +158,7 @@ export function BusinessDetailsCard({ titleClassName }: { titleClassName: string
           </button>
         </div>
       )}
-      {company && !editing ? <p className="mt-3 text-xs text-white/45">{company.country === "BG" ? c.savedBg : EU_COUNTRIES.has(company.country) ? c.savedEu : c.savedAbroad}</p> : null}
+      {company && !editing ? <p className="mt-3 text-xs text-white/45">{company.country === "BG" ? c.savedBg : EU_COUNTRIES.has(company.country) ? (company.vat ? c.savedEu : c.savedEuNoVat) : c.savedAbroad}</p> : null}
       {details !== null ? <p className="mt-2 text-xs text-white/40">{c.futureOnly}</p> : null}
       {error ? <p className="mt-3 text-sm text-red-300">{error}</p> : null}
     </div>

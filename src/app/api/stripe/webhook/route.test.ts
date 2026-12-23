@@ -35,6 +35,8 @@ vi.mock("@/lib/stripe", () => ({ getStripe: () => stripe }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => admin }));
 const subs = vi.hoisted(() => ({ saveSubscription: vi.fn(async () => true) }));
 vi.mock("@/lib/subscriptions", () => subs);
+const numbers = vi.hoisted(() => ({ prepareInvoiceDraft: vi.fn(async () => {}) }));
+vi.mock("@/lib/invoice-numbers", async (original) => ({ ...(await original<typeof import("@/lib/invoice-numbers")>()), ...numbers }));
 const orders = vi.hoisted(() => ({ updateOrder: vi.fn(async () => {}) }));
 vi.mock("@/lib/orders", () => orders);
 const notifications = vi.hoisted(() => ({ notifyProjectEvent: vi.fn(async () => ({ status: "sent", sent: 1 })) }));
@@ -63,6 +65,15 @@ beforeEach(() => {
 });
 
 describe("/api/stripe/webhook", () => {
+  it("prepares a renewal's draft, never one the site is writing itself (two numbers would be taken)", async () => {
+    numbers.prepareInvoiceDraft.mockClear();
+    await send("invoice.created", { id: "in_order", status: "draft", metadata: { flow: "invoice" } });
+    await send("invoice.created", { id: "in_team", status: "draft", metadata: { purchase_type: "custom_invoice" } });
+    expect(numbers.prepareInvoiceDraft).not.toHaveBeenCalled();
+    await send("invoice.created", { id: "in_renewal", status: "draft", metadata: {} });
+    expect(numbers.prepareInvoiceDraft).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects anything not signed by Stripe", async () => {
     const res = await send("checkout.session.completed", session(), "forged");
     expect(res.status).toBe(400);

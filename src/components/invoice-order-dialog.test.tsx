@@ -59,12 +59,21 @@ describe("InvoiceOrderDialog", () => {
     await waitFor(() => expect(w.getByText(/by bank transfer/)).toBeTruthy());
     fireEvent.click(w.getByRole("radio", { name: c.asCompany }));
     fireEvent.change(w.getByLabelText(c.companyName), { target: { value: "Acme GmbH" } });
-    const vat = w.getByLabelText(c.vatNumber) as HTMLInputElement;
-    expect(vat.required).toBe(true);
+    const n = getDictionary("en").companyNumbers;
+    const number = w.getByLabelText(n.number) as HTMLInputElement;
+    const vat = w.getByLabelText(`${n.vat} (${n.optional})`) as HTMLInputElement;
+    expect(number.required).toBe(true);
+    expect(vat.required).toBe(false);
+    expect(w.getByText(n.euWithoutVat)).toBeTruthy();
+    fireEvent.change(number, { target: { value: "HRB 12345" } });
     fireEvent.change(vat, { target: { value: "DE123456789" } });
     fireEvent.click(w.getByRole("button", { name: c.send }));
     await waitFor(() => expect(w.getByRole("alert").textContent).toBe(c.errors.invalid_vat));
-    expect(submit).toHaveBeenCalledWith({ name: "Acme GmbH", address: { line1: "1 Main St", city: "Berlin", postal_code: "10115", country: "DE" }, company: { number: "DE123456789" } });
+    expect(submit).toHaveBeenCalledWith({ name: "Acme GmbH", address: { line1: "1 Main St", city: "Berlin", postal_code: "10115", country: "DE" }, company: { number: "HRB 12345", vat: "DE123456789" } });
+    // Outside the EU there is no VAT number to give.
+    fireEvent.change(w.getByLabelText(c.country), { target: { value: "US" } });
+    expect(w.queryByLabelText(`${n.vat} (${n.optional})`)).toBeNull();
+    expect(w.getByText(n.abroad)).toBeTruthy();
   });
 
   it("keeps a saved company's name, and shows the server's refusal in words", async () => {

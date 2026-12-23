@@ -111,7 +111,9 @@ export async function addEurEquivalent(stripe: Stripe, invoiceId: string): Promi
         await stripe.invoices.updateLines(invoiceId, { lines: lines.map((line, i) => ({ id: line.id, description: withEurBracket(line.description ?? "", shares[i]) })) });
       }
     } catch {
-      // The footer line stands.
+      // Stripe lets nobody rewrite a renewal's line, so its euro amount goes in the note above the lines.
+      const net = `Net amount: ${invoice.currency.toUpperCase()} ${money(baseMinor, false)} (EUR ${money(toEurCents(baseMinor, ecb.rate), false)})`;
+      if (!invoice.description && !bulgarian) await stripe.invoices.update(invoiceId, { description: net }).catch(() => undefined);
     }
     return true;
   } catch {

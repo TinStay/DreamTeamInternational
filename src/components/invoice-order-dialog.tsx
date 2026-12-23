@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { IconMailFilled, IconX } from "@tabler/icons-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CompanyNumberFields } from "@/components/company-number-fields";
 import { formatMoney } from "@/components/invoice-list";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { countryOptions } from "@/lib/countries";
@@ -13,7 +14,7 @@ import { refundsPath, termsPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 /** The billing details an order's invoice is addressed to (`lib/billing-details.ts`). */
-export type OrderDetails = { name: string; address: { line1: string; city: string; state?: string; postal_code: string; country: string }; company?: { number: string } | null };
+export type OrderDetails = { name: string; address: { line1: string; city: string; state?: string; postal_code: string; country: string }; company?: { number: string; vat?: string } | null };
 /** The invoice that went out, as the order routes return it. */
 export type SentInvoice = { number: string | null; email: string; totalCents: number; currency: string; dueAt: string | null };
 export type OrderResult = { invoice?: SentInvoice; error?: string };
@@ -24,8 +25,8 @@ const LABEL = "mb-1.5 block text-[13px] font-semibold text-white/70";
 const PILL =
   "inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-6 text-sm font-bold transition-[transform,box-shadow,background-color,filter] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0";
 
-type Form = { name: string; companyNumber: string; line1: string; city: string; state: string; postal_code: string; country: string };
-const EMPTY: Form = { name: "", companyNumber: "", line1: "", city: "", state: "", postal_code: "", country: "" };
+type Form = { name: string; companyNumber: string; companyVat: string; line1: string; city: string; state: string; postal_code: string; country: string };
+const EMPTY: Form = { name: "", companyNumber: "", companyVat: "", line1: "", city: "", state: "", postal_code: "", country: "" };
 
 /**
  * The order window of the **invoice flow** (`purchaseFlow()`, `lib/stripe.ts`): nothing is paid on the site - the client
@@ -75,14 +76,14 @@ export function InvoiceOrderDialog({
     let alive = true;
     fetch("/api/checkout", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((json: { email?: string; name?: string; company?: boolean; companyNumber?: string; payBy?: "bank" | "link"; address?: Partial<Form> | null } | null) => {
+      .then((json: { email?: string; name?: string; company?: boolean; companyNumber?: string; companyVat?: string; payBy?: "bank" | "link"; address?: Partial<Form> | null } | null) => {
         if (!alive) return;
         if (json) {
           setEmail(json.email ?? "");
           setPayBy(json.payBy === "bank" ? "bank" : "link");
           setFixedCompany(Boolean(json.company) && !json.companyNumber);
           setAsCompany(Boolean(json.companyNumber));
-          setForm({ ...EMPTY, name: json.name ?? "", companyNumber: json.companyNumber ?? "", ...(json.address ? { line1: json.address.line1 ?? "", city: json.address.city ?? "", state: json.address.state ?? "", postal_code: json.address.postal_code ?? "", country: json.address.country ?? "" } : {}) });
+          setForm({ ...EMPTY, name: json.name ?? "", companyNumber: json.companyNumber ?? "", companyVat: json.companyVat ?? "", ...(json.address ? { line1: json.address.line1 ?? "", city: json.address.city ?? "", state: json.address.state ?? "", postal_code: json.address.postal_code ?? "", country: json.address.country ?? "" } : {}) });
         }
         setLoaded(true);
       })
@@ -107,8 +108,9 @@ export function InvoiceOrderDialog({
     event.preventDefault();
     setSending(true);
     setError(null);
-    const { name, companyNumber, country, state, ...rest } = form;
-    const result = await submit({ name, address: { ...rest, country, ...(state.trim() ? { state } : {}) }, ...(fixedCompany ? {} : { company: asCompany ? { number: companyNumber } : null }) }).catch((): OrderResult => ({ error: "failed" }));
+    const { name, companyNumber, companyVat, country, state, ...rest } = form;
+    const vat = EU_COUNTRIES.has(country) ? companyVat.trim() : "";
+    const result = await submit({ name, address: { ...rest, country, ...(state.trim() ? { state } : {}) }, ...(fixedCompany ? {} : { company: asCompany ? { number: companyNumber, ...(vat ? { vat } : {}) } : null }) }).catch((): OrderResult => ({ error: "failed" }));
     setSending(false);
     if (result.invoice) {
       setSent(result.invoice);
@@ -119,7 +121,6 @@ export function InvoiceOrderDialog({
 
   const set = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const usState = form.country === "US";
-  const vatCountry = EU_COUNTRIES.has(form.country);
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -216,13 +217,15 @@ export function InvoiceOrderDialog({
                 </select>
               </label>
               {asCompany && !fixedCompany ? (
-                <label className="sm:col-span-2">
-                  <span className={LABEL}>
-                    {vatCountry ? c.vatNumber : c.companyNumber}
-                    {form.country === "BG" ? ` (${c.optional})` : ""}
-                  </span>
-                  <input className={FIELD} value={form.companyNumber} onChange={set("companyNumber")} required={form.country !== "BG"} minLength={3} maxLength={40} />
-                </label>
+                <CompanyNumberFields
+                  country={form.country}
+                  number={form.companyNumber}
+                  vat={form.companyVat}
+                  onNumber={(companyNumber) => setForm((f) => ({ ...f, companyNumber }))}
+                  onVat={(companyVat) => setForm((f) => ({ ...f, companyVat }))}
+                  fieldClassName={FIELD}
+                  labelClassName={LABEL}
+                />
               ) : null}
               <label className="sm:col-span-2">
                 <span className={LABEL}>{c.address}</span>

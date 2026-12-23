@@ -134,9 +134,6 @@ export const en = {
       asPerson: "Person",
       asCompany: "Company",
       companyName: "Company name",
-      vatNumber: "VAT number",
-      companyNumber: "Company number (e.g. EIN)",
-      optional: "optional",
       billTo: "Invoice to",
       name: "Full name",
       companyNote: "Invoiced to {name}, the company saved on your account.",
@@ -336,6 +333,19 @@ export const en = {
     }
   },
   // "What we bring to the table" on the home page and About (`why-us-section.tsx`): doing it yourself, or with us.
+  // A company's two numbers and what they mean for the VAT (`company-number-fields.tsx`): the order window and the account page.
+  companyNumbers: {
+    number: "Company number",
+    vat: "VAT number",
+    vatShort: "VAT",
+    optional: "optional",
+    examples: { BG: "UIC (ЕИК)", US: "EIN", GB: "Companies House number", EE: "Registry code" },
+    format: "3 to 40 letters and digits (A-Z, 0-9). Spaces, dots, dashes and slashes are fine.",
+    bg: "A company in Bulgaria pays 20% VAT, with or without a VAT number.",
+    euWithVat: "With a valid EU VAT number, no VAT is charged (reverse charge).",
+    euWithoutVat: "No VAT number? Leave it empty and 20% VAT is added.",
+    abroad: "A company outside the EU pays no VAT."
+  },
   whyUs: {
     eyebrow: "Why Keplerbay",
     title1: "You skip the learning curve",
@@ -529,7 +539,7 @@ export const en = {
     // The business name and tax ID saved from the last checkout, and whether to keep them (business-details-card.tsx).
     businessDetails: {
       title: "Business details",
-      hint: "Buying for a company? Add it here before you order. A company outside Bulgaria then pays no VAT; a company in Bulgaria pays 20%. Without a company saved, you pay as a person (20% VAT).",
+      hint: "Buying for a company? Add it here before you order. Its numbers go on your invoices and set the VAT.",
       none: "No company saved. You pay as a person.",
       add: "Add a company",
       edit: "Edit",
@@ -537,14 +547,9 @@ export const en = {
       companyName: "Company name",
       country: "Country",
       chooseCountry: "Choose a country",
-      vatNumber: "VAT number",
-      companyNumber: "Company number (e.g. EIN)",
-      optional: "optional",
-      vatBg: "A company in Bulgaria pays 20% VAT. Your VAT number goes on the invoice.",
-      vatEu: "With a valid EU VAT number, no VAT is charged (reverse charge).",
-      vatAbroad: "A company outside the EU pays no VAT. Your company number goes on the invoice.",
       savedBg: "Your orders are invoiced to this company, with 20% VAT.",
       savedEu: "Your orders are invoiced to this company, with no VAT (reverse charge).",
+      savedEuNoVat: "Your orders are invoiced to this company, with 20% VAT. Add its VAT number to pay no VAT (reverse charge).",
       savedAbroad: "Your orders are invoiced to this company, with no VAT.",
       futureOnly: "Changes apply to your next invoices. For an invoice already issued, contact us.",
       save: "Save company",
@@ -554,7 +559,6 @@ export const en = {
         invalid_name: "Enter the company's name.",
         invalid_country: "Choose the company's country.",
         invalid_number: "Enter the company number.",
-        vat_required: "A company in the EU needs its VAT number to pay no VAT.",
         invalid_vat: "That VAT number does not look right. Check it and try again.",
         failed: "That did not save. Please try again.",
       },
