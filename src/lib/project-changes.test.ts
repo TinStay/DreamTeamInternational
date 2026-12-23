@@ -23,7 +23,7 @@ describe("formatsOf", () => {
   it("reads every way a format is written, in order and without repeats", () => {
     expect(formatsOf("9:16 vertical")).toEqual(["vertical"]);
     expect(formatsOf("9:16 vertical + 16:9 horizontal")).toEqual(["vertical", "horizontal"]);
-    expect(formatsOf("16:9, 1:1 square, 4:5")).toEqual(["horizontal", "square", "portrait"]);
+    expect(formatsOf("16:9, 1:1 square, 4:5")).toEqual(["horizontal", "square", "feed"]);
     expect(formatsOf("4:3 classic + 3:4 portrait + 21:9 cinema")).toEqual(["classic", "portrait", "cinema"]);
     // 21:9 is not 1:9-something, 16:9 is not 6:9.
     expect(formatsOf("21:9")).toEqual(["cinema"]);
@@ -40,6 +40,8 @@ describe("maxExtraSeconds / splitCost", () => {
     expect(maxExtraSeconds(30, 12)).toBe(130);
     expect(maxExtraSeconds(30, 0)).toBe(120);
     expect(maxExtraSeconds(600, 1000)).toBe(0);
+    // Two formats: 60 seconds of video time make the film 30 seconds longer.
+    expect(maxExtraSeconds(30, 60, 2)).toBe(150);
   });
 
   it("pays from the video time first and buys the rest at the one-time price ($11.90 a second)", () => {

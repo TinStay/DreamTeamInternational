@@ -1,14 +1,15 @@
-import { IconAspectRatioFilled, IconDeviceDesktopFilled, IconDeviceMobileFilled, IconDeviceTabletFilled, IconDeviceTvFilled, IconMovie, IconSquareFilled } from "@tabler/icons-react";
+import { IconAspectRatioFilled, IconDeviceDesktopFilled, IconDeviceMobileFilled, IconDeviceTabletFilled, IconDeviceTvFilled, IconMovie, IconRectangleVerticalFilled, IconSquareFilled } from "@tabler/icons-react";
 import { formatsOf, type FormatKey } from "@/lib/project-changes";
 import { cn } from "@/lib/utils";
 
-/** The device or shape each format is for: a phone for 9:16, a screen for 16:9, a TV for 4:3, a tablet for 3:4, a square, a film for 21:9. */
+/** The device or shape each format is for: a phone for 9:16, a screen for 16:9, a TV for 4:3, a tablet for 3:4, an upright card for 4:5, a square, a film for 21:9. */
 export const FORMAT_ICONS: Record<FormatKey, typeof IconDeviceMobileFilled> = {
   vertical: IconDeviceMobileFilled,
   horizontal: IconDeviceDesktopFilled,
   classic: IconDeviceTvFilled,
   portrait: IconDeviceTabletFilled,
   square: IconSquareFilled,
+  feed: IconRectangleVerticalFilled,
   cinema: IconMovie,
 };
 

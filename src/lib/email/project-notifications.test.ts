@@ -20,7 +20,8 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (table: string) => {
       const row = table === "projects" ? db.project : table === "profiles" ? { email: "ana@example.com", full_name: "Ana Petrova" } : table === "project_comments" ? db.comment : db.request;
-      const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: row }) };
+      // A list query (the team's accounts) is awaited itself; a single row goes through `maybeSingle`.
+      const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: row }), then: (done: (r: unknown) => void) => done({ data: [{ email: "Admin@Example.com" }, { email: "team@keplerbay.com" }, { email: null }] }) };
       return chain;
     },
   }),
@@ -49,6 +50,13 @@ describe("notifyProjectEvent", () => {
     const r = await notify(team, "status");
     expect(r).toEqual({ status: "sent", sent: 1 });
     expect(sent[0]).toMatchObject({ to: "ana@example.com", subject: "Your video is ready to review: Launch film", idempotencyKey: `status:${P}:review:0` });
+  });
+
+  it("tells the inbox and every admin account about a new project, once each", async () => {
+    db.project = { ...db.project, status: "brief", brief: "A film about our coffee machine." };
+    expect((await notify(owner, "submitted")).status).toBe("sent");
+    expect(sent.map((e) => e.to.toLowerCase()).sort()).toEqual(["admin@example.com", "ana@example.com", "team@keplerbay.com"]);
+    expect(new Set(sent.map((e) => e.idempotencyKey)).size).toBe(3);
   });
 
   it("sends the approval emails only when the project really is approved, and only for its client", async () => {

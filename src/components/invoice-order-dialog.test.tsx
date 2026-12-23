@@ -84,4 +84,29 @@ describe("InvoiceOrderDialog", () => {
     fireEvent.click(w.getByRole("button", { name: c.send }));
     await waitFor(() => expect(w.getByRole("alert").textContent).toBe(c.errors.invalid_details));
   });
+
+  it("fills in a claimed discount code on a first order, and sends it with the order", async () => {
+    window.localStorage.setItem("kb-discount", "LAUNCH20");
+    const submit = vi.fn(async (): Promise<OrderResult> => ({ error: "failed" }));
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ flow: "invoice", email: "a@example.com", name: "Ada", firstOrder: true, address: { line1: "1 Main St", city: "Austin", state: "TX", postal_code: "78701", country: "US" } }) })));
+    render(
+      <LanguageProvider>
+        <InvoiceOrderDialog open onOpenChange={() => {}} title="Creator" price={(_country, off) => (off ? "$311.20 first invoice" : "$389.00 / month")} afterPaid="" discountable submit={submit} />
+      </LanguageProvider>
+    );
+    const w = within(screen.getByRole("dialog"));
+    await waitFor(() => expect(w.getByText("$311.20 first invoice")).toBeTruthy());
+    expect(w.getByText("$389.00 / month").className).toContain("line-through");
+    fireEvent.click(w.getByRole("button", { name: c.send }));
+    await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.anything(), "LAUNCH20"));
+
+    // A code we do not have takes the discount off and stops the order.
+    submit.mockClear();
+    fireEvent.change(w.getByLabelText(c.code), { target: { value: "NOPE" } });
+    expect(w.queryByText("$311.20 first invoice")).toBeNull();
+    fireEvent.click(w.getByRole("button", { name: c.send }));
+    await waitFor(() => expect(w.getByText(c.errors.invalid_code)).toBeTruthy());
+    expect(submit).not.toHaveBeenCalled();
+    window.localStorage.clear();
+  });
 });

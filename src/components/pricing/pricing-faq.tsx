@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
  */
 const PRICING_QUESTION_IDS = [
   "cost",
+  "how-to-pay",
   "one-time-vs-subscription",
   "annual-discount",
   "individual-for-business",

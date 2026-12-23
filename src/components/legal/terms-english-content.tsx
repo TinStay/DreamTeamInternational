@@ -3,7 +3,8 @@ import { EMAIL_PRIMARY, emailHref } from "@/lib/contact-info";
 import { pricingPath, privacyPath, refundsPath } from "@/lib/routes";
 
 /**
- * The English terms. DT A I is the seller of every order and Stripe only processes the payments. Refunds live in the Refund Policy (`refunds-english-content.tsx`). The site sells to the US
+ * The English terms. DT A I is the seller of every order; orders are paid by bank transfer to an
+ * invoice (since 22-12-2026), and Stripe is the tool the invoices are written with. Refunds live in the Refund Policy (`refunds-english-content.tsx`). The site sells to the US
  * first, so the terms carry what US law and practice expect: the automatic-renewal disclosure (ROSCA, California's ARL -
  * clause 2.5), the warranty disclaimer and liability cap in capitals (section 7), the note that fully AI-generated work may
  * not be copyrightable in the US (6.1), the AI-performer disclosure and the FTC rules on testimonials (3.6), a DMCA route
@@ -31,7 +32,8 @@ export function TermsEnglishContent() {
       </p>
       <p>
         <strong>1.2. Script and visualization:</strong>{" "}Scriptwriting is included in the plans that list it and is otherwise
-        available as an add-on. Without it, the Client provides the script or voiceover text.
+        an add-on at the price on the pricing page, billed on a separate invoice when the Client asks for it. Without it, the
+        Client provides the script or voiceover text.
       </p>
       <p>
         <strong>1.3. Providing images:</strong>{" "}At their discretion, the Contractor may send initial
@@ -55,37 +57,44 @@ export function TermsEnglishContent() {
 
       <h2>2. Prices, Payment and Subscriptions</h2>
       <p>
-        <strong>2.1. Online orders:</strong>{" "}The Contractor is the seller of every order placed through the website: packs,
-        subscriptions, paid project changes and invoices. Card payments are processed by Stripe. The Contractor does not
-        see or store full card numbers.
+        <strong>2.1. Online orders:</strong>{" "}The Contractor is the seller of every order placed through the website: one-time
+        videos, subscriptions, paid project changes and add-ons. An order is accepted when the Contractor emails the
+        invoice for it, and it takes effect once that invoice is paid.
       </p>
       <p>
-        <strong>2.2. Prices and tax:</strong>{" "}Prices are in US dollars and are shown before tax. Any sales tax or VAT due is
-        added at checkout or on the invoice.
+        <strong>2.2. Prices and tax:</strong>{" "}Prices are in US dollars, or in euro for clients billed in the European
+        Union, and are shown before tax. Any sales tax or VAT due is added on the invoice.
       </p>
       <p>
-        <strong>2.3. Payment:</strong>{" "}Online orders are paid at checkout or by an invoice emailed to the Client. An Enterprise plan is
-        billed by invoice. An invoice is payable by the date shown on it.
+        <strong>2.3. Payment:</strong>{" "}Orders are paid by bank transfer. The Contractor emails the Client an invoice
+        with the bank details, payable within 7 days or by the date shown on it. The Client writes the invoice number as the
+        payment reference and covers the fees of their own bank. An order still unpaid three days after that date is
+        cancelled, and the Client can order again.
       </p>
       <p>
-        <strong>2.4. Video time:</strong>{" "}Seconds of video are added to the Client&apos;s account once the payment is
-        collected, and a project&apos;s length is taken from that balance when the project is submitted. Unused video time
+        <strong>2.4. Video time:</strong>{" "}Seconds of video are added to the Client&apos;s account once the payment
+        arrives, and a project&apos;s length is taken from that balance when the project is submitted. A video ordered in more
+        than one format uses its length once for each format. Unused video time
         ends when the account is deleted.
       </p>
       <p>
         <strong>2.5. Subscriptions and automatic renewal:</strong>{" "}A subscription is billed monthly or annually, as
-        chosen at checkout. It renews automatically at the end of each billing period, until the Client cancels: the payment
-        method on file is charged the price shown at checkout for the next period or, where the plan is paid by invoice, an
-        invoice for the next period at that price is emailed to the Client. The price, the billing period and
-        the renewal are shown before the Client confirms the purchase, and a receipt confirms them by email. The
+        chosen in the order. It renews automatically at the end of each billing period, until the Client cancels: an invoice
+        for the next period, at the plan&apos;s regular price shown in the order, is emailed to the Client. The price, the
+        billing period and the renewal are shown before the Client sends the order, and the invoice confirms them by email. The
         Client can cancel at any time online, from their account, or by writing to{" "}
         <a href={emailHref("Cancel my subscription")}>{EMAIL_PRIMARY.label}</a>; cancelling takes effect at the end of the
-        paid period, the plan and its video time stay available until then, and no further payment is taken. A reminder is
+        paid period, the plan and its video time stay available until then, and no further invoice is sent. A reminder is
         emailed before an annual plan renews. Price changes are announced by email at least 30 days before they
         apply to a renewal.
       </p>
       <p>
-        <strong>2.6. Refunds:</strong>{" "}Refunds are covered by our <Link href={refundsPath("en")}>Refund Policy</Link>.
+        <strong>2.6. Discount codes:</strong>{" "}A first-order code takes its percentage off one order, before tax: a single
+        video, or the first invoice of a plan. It works once per client, on their first paid order, and is not exchanged for
+        cash. The plan renews at its regular price.
+      </p>
+      <p>
+        <strong>2.7. Refunds:</strong>{" "}Refunds are covered by our <Link href={refundsPath("en")}>Refund Policy</Link>.
       </p>
 
       <h2>3. Acceptable Use and AI Content</h2>
@@ -171,13 +180,12 @@ export function TermsEnglishContent() {
       <h2>6. Copyright and Portfolio</h2>
       <p>
         <strong>6.1. The Client&apos;s videos:</strong>{" "}After full payment, the Contractor assigns to the Client all rights
-        it holds in the delivered videos and source files, and the Client may use them for any lawful purpose their plan
-        allows. Individual plans are for personal and creator use. Advertising a business
-        requires a Business plan, which includes full commercial use. The Client should know that copyright law in the
+        it holds in the delivered videos and source files, and the Client may use them for any lawful purpose, including
+        advertising a business, on every plan. The Client should know that copyright law in the
         United States and some other countries protects only what a person created: parts of a video generated entirely by
         AI may not be protected by copyright, and the Contractor does not promise that a video can be registered or
         enforced against others. Elements of the video may use AI models, stock material or fonts under their own licences,
-        which the Contractor chooses so that the Client&apos;s use under their plan is allowed.
+        which the Contractor chooses so that the Client&apos;s commercial use is allowed.
       </p>
       <p>
         <strong>6.2. The service:</strong>{" "}The Contractor keeps all rights in the website, the software and the service.

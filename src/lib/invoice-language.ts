@@ -15,7 +15,10 @@ const KINDS: Record<string, string> = {
 
 /** An invoice line in Bulgarian. */
 export function toBulgarianLine(line: string): string {
-  let m = line.match(/^(.+), (monthly|annual) plan - first (month|year) \((\d+) seconds of AI video\)$/);
+  // The first-order discount (`lib/discount.ts`) stands at the end of the line it was taken off.
+  let m = line.match(/^(.+) - (\d+)% first order discount \(list price (.+)\)$/);
+  if (m) return `${toBulgarianLine(m[1])} - отстъпка ${m[2]}% за първа поръчка (цена без отстъпка ${m[3]})`;
+  m = line.match(/^(.+), (monthly|annual) plan - first (month|year) \((\d+) seconds of AI video\)$/);
   if (m) return `${m[1]}, ${m[2] === "annual" ? "годишен" : "месечен"} план - ${m[3] === "year" ? "първа година" : "първи месец"} (${m[4]} секунди AI видео)`;
   // "(20 seconds of AI video)"; invoices before 22-12-2026 say "(20 seconds) of AI video".
   m = line.match(/^(.+) \((\d+) seconds(?: of AI video\)|\) of AI video)$/);
@@ -33,6 +36,10 @@ const MEMOS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /^Your plan starts as soon as this invoice is paid\. It then renews every (month|year) by invoice at this price until you cancel, which you can do at any time from your account\.$/,
     (m) => `Планът Ви започва веднага щом тази фактура бъде платена. След това се подновява ${m[1] === "year" ? "всяка година" : "всеки месец"} с фактура на същата цена, докато не го прекратите - можете да го направите по всяко време от профила си.`,
+  ],
+  [
+    /^Your plan starts as soon as this invoice is paid\. It then renews every (month|year) by invoice at the list price of (.+) before tax until you cancel, which you can do at any time from your account\.$/,
+    (m) => `Планът Ви започва веднага щом тази фактура бъде платена. След това се подновява ${m[1] === "year" ? "всяка година" : "всеки месец"} с фактура на пълната цена от ${m[2]} без ДДС, докато не го прекратите - можете да го направите по всяко време от профила си.`,
   ],
   [/^Your request goes to our team as soon as this invoice is paid\.$/, () => "Заявката Ви отива при екипа ни веднага щом тази фактура бъде платена."],
 ];

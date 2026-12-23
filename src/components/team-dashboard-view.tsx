@@ -178,7 +178,7 @@ export function TeamDashboardView({
                 aria-selected={on}
                 onClick={() => setList(key)}
                 className={cn(
-                  "group relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-bold transition-[color,transform] duration-200 ease-out hover:-translate-y-px",
+                  "group relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-bold max-sm:gap-1.5 max-sm:px-3.5 transition-[color,transform] duration-200 ease-out hover:-translate-y-px",
                   on ? "text-white" : "text-white/60 hover:text-white",
                 )}
               >
@@ -189,7 +189,8 @@ export function TeamDashboardView({
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 ) : null}
-                <Icon className="relative size-4 transition-transform duration-200 group-hover:scale-110" aria-hidden />
+                {/* No room for the icons on a phone. */}
+                <Icon className="relative size-4 transition-transform duration-200 group-hover:scale-110 max-sm:hidden" aria-hidden />
                 <span className="relative">{a.lists[key]}</span>
                 <span className="relative text-xs opacity-70">{count}</span>
               </button>

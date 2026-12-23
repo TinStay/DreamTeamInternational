@@ -92,13 +92,15 @@ export function VideoStep({
               files={refFiles}
               onChange={onRefFiles}
               otherBytes={otherBytes}
+              link={data.materialLinks}
+              onLink={(link) => update("materialLinks", link)}
             />
           </div>
         </div>
 
         {/* Right column: aspect ratio, voice-over, then example links. */}
         <div>
-          <GroupLabel required>{v.formatLabel}</GroupLabel>
+          <GroupLabel required hint={v.formatHint}>{v.formatLabel}</GroupLabel>
           <div
             role="group"
             aria-label={v.formatLabel}

@@ -67,7 +67,7 @@ const PRICE_WORDS: Record<
 > = {
   en: {
     intro: (url) =>
-      `All prices are in US dollars and listed on ${url}. Checkout runs through Stripe, and any sales tax or VAT is added on top where it applies.`,
+      `Prices are in US dollars (in euro for clients in the European Union) and listed on ${url}. Orders are paid by bank transfer: the client gets an invoice by email and has 7 days to pay it. Any sales tax or VAT is added on the invoice.`,
     audience: (label) => `${label} plans`,
     oneTime: (plan) => `${formatPrice(plan.price!)} one-time, no subscription`,
     subscription: (plan) =>
@@ -87,9 +87,9 @@ const FACT_WORDS: Record<Language, Record<string, string>> = {
     who: "For: businesses, brands and agencies (Business plans) and creators and individuals (Individual plans).",
     where: "Where: the United States first, Europe and worldwide - the whole process runs online.",
     rights:
-      "Rights: Business plans include full commercial use; Individual plans are for personal and creator use (advertising a business requires a Business plan).",
+      "Rights: every plan includes commercial use, and clients own their videos and source files.",
     formats: "Kinds of video we make",
-    legal: `Company: Keplerbay is the brand of ${LEGAL_ENTITY}. ${LEGAL_ENTITY} is the seller of every order, and payments are processed by Stripe.`,
+    legal: `Company: Keplerbay is the brand of ${LEGAL_ENTITY}. ${LEGAL_ENTITY} is the seller of every order, and orders are paid by bank transfer to an invoice.`,
     profiles: "Profiles",
   },
 };

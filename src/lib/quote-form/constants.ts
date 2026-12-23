@@ -55,6 +55,7 @@ import {
   IconStack,
   IconStack2,
   IconStack3,
+  IconSquare,
   IconSticker,
   IconUsers,
   IconVideo,
@@ -114,10 +115,16 @@ export const GOAL_OPTIONS = [
 ] as const satisfies readonly QuoteOption<string>[];
 export type GoalOptionKey = (typeof GOAL_OPTIONS)[number]["key"];
 
-/** „В какъв формат ви трябва?“ (multi-select) */
+/**
+ * „В какъв формат ви трябва?“ (multi-select) - the four aspect ratios the plans list. One is included; each further one
+ * costs the film's length again (`filmCost`). The keys are `FORMAT_OPTIONS`' in `lib/project-changes.ts`, which holds the
+ * label stored on the project.
+ */
 export const FORMAT_OPTIONS = [
   { key: "vertical", icon: IconDeviceMobile },
   { key: "horizontal", icon: IconDeviceDesktop },
+  { key: "square", icon: IconSquare },
+  { key: "feed", icon: IconRectangleVertical },
 ] as const satisfies readonly QuoteOption<string>[];
 export type FormatOptionKey = (typeof FORMAT_OPTIONS)[number]["key"];
 
@@ -268,8 +275,35 @@ export const LENGTH_TICKS: readonly number[] = [
   LENGTH_SLIDER.max,
 ];
 
+/** The video time a project takes: the film's length, once for every format it is delivered in (at least one). */
+export const filmCost = (lengthSec: number, formats: readonly unknown[]) => lengthSec * Math.max(1, formats.length);
+
 /**
- * Upload limits. Vercel serverless HARD-rejects request bodies over 4.5 MB
+ * What a client can attach to a project's brief. The files go straight from the browser to Supabase Storage, so its own
+ * ceiling is the limit: **50 MB a file on the free plan** (up to 500 GB on Pro, set in the Supabase dashboard - raise this
+ * number with it). The total keeps one brief from filling the free plan's 1 GB.
+ */
+export const BRIEF_MAX_FILE_BYTES = 50 * 1024 * 1024;
+export const BRIEF_MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+export const BRIEF_MAX_FILES_PER_FIELD = 10;
+export const BRIEF_ALLOWED_EXTENSIONS = [
+  // documents
+  "pdf", "doc", "docx", "txt", "rtf", "md", "ppt", "pptx", "pages", "key", "xls", "xlsx", "csv",
+  // pictures and vector logos
+  "png", "jpg", "jpeg", "webp", "gif", "heic", "tif", "tiff", "svg", "ai", "eps", "psd",
+  // footage and sound
+  "mp4", "mov", "m4v", "webm", "avi", "mkv", "mp3", "wav", "m4a", "aac", "aif", "aiff", "flac", "ogg",
+  "zip",
+] as const;
+export const BRIEF_ACCEPT = BRIEF_ALLOWED_EXTENSIONS.map((e) => `.${e}`).join(",");
+
+export function isAllowedBriefFile(name: string): boolean {
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  return (BRIEF_ALLOWED_EXTENSIONS as readonly string[]).includes(ext);
+}
+
+/**
+ * Upload limits of `/api/quote` (the old email route, whose files travel through Vercel). Vercel serverless HARD-rejects request bodies over 4.5 MB
  * (platform limit — cannot be lifted from our side), so the whole submission
  * (both upload fields together, plus multipart/JSON overhead) must stay just
  * under it. To accept truly large files the uploads would have to go directly
@@ -331,6 +365,9 @@ export type QuoteFormData = {
   formats: FormatOptionKey[];
   voiceover: VoiceoverOptionKey | "";
   refLinks: string;
+  /** Links to files over the upload limit: the script / idea step's and the materials'. */
+  scriptLinks: string;
+  materialLinks: string;
   platforms: PlatformOptionKey[];
   /** yyyy-mm-dd from the mini calendar; empty = not chosen. */
   deadline: string;
@@ -371,6 +408,8 @@ export const QUOTE_FORM_DEFAULTS: QuoteFormData = {
   formats: [],
   voiceover: "",
   refLinks: "",
+  scriptLinks: "",
+  materialLinks: "",
   platforms: [],
   deadline: "",
   deadlineFlexible: false,

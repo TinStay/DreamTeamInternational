@@ -36,6 +36,7 @@ import { TeamDeliveryPanel } from "@/components/team-delivery-panel";
 import { TeamProjectRequests } from "@/components/team-project-requests";
 import { TeamCreditAdjuster } from "@/components/team-credit-adjuster";
 import { RevisionLogEditor, TimelineEditor } from "@/components/team-project-editors";
+import { LinkedText } from "@/components/ui/linked-text";
 import { cn } from "@/lib/utils";
 
 /** The timeline / revision list as stored in Supabase (blank rows dropped). */
@@ -379,7 +380,7 @@ function Body({ project, sample, statusLabels, onSaved }: { project: ClientProje
                     {project.briefAnswers.map((a) => (
                       <div key={a.label} className="flex items-start justify-between gap-4 px-3.5 py-2.5 text-[15px]">
                         <dt className="shrink-0 text-white/50">{a.label}</dt>
-                        <dd className="text-right font-medium break-words text-white/85">{a.value}</dd>
+                        <dd className="text-right font-medium break-words text-white/85"><LinkedText text={a.value} /></dd>
                       </div>
                     ))}
                   </dl>

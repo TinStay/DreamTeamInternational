@@ -160,10 +160,13 @@ export function requestResolvedEmail(p: Project, name: string | null, request: {
 }
 
 export type TeamAlert =
+  | { kind: "submitted"; brief: string; answers: { label: string; value: string }[] }
   | { kind: "approved" }
   | { kind: "revision"; note: string }
   | { kind: "comment"; body: string }
   | { kind: "request"; request: string; cost: string | null };
+
+const BRIEF_IN_FACTS = new Set(["Length", "Format", "Deadline"]);
 
 /** What a client did, for the team inbox - with the button that opens the project in the dashboard. */
 export function teamAlertEmail(p: Project, client: { name: string | null; email: string | null }, alert: TeamAlert, origin: string): ProjectEmail {
@@ -172,8 +175,10 @@ export function teamAlertEmail(p: Project, client: { name: string | null; email:
   const who = client.name?.trim() || client.email || "A client";
   const kind = alert.kind === "request" ? (e.request.kinds[alert.request] ?? alert.request) : "";
   const subject = fill(c.subject, { title: p.title, client: who });
-  const quote = alert.kind === "revision" ? alert.note : alert.kind === "comment" ? alert.body : "";
+  const quote = alert.kind === "revision" ? alert.note : alert.kind === "comment" ? alert.body : alert.kind === "submitted" ? alert.brief : "";
   const extra: EmailFact[] = [{ label: e.facts.client, value: client.email ? `${who} (${client.email})` : who }];
+  // A new brief: what they chose in the form, less what the project's own facts already say.
+  if (alert.kind === "submitted") for (const a of alert.answers) if (a.value && !BRIEF_IN_FACTS.has(a.label)) extra.push({ label: a.label, value: excerpt(a.value, 1000) });
   if (alert.kind === "request" && alert.cost) extra.push({ label: e.facts.cost, value: alert.cost });
   const { html, text } = renderBrandEmail({
     preheader: fill(c.intro, { title: p.title, client: who, kind }),

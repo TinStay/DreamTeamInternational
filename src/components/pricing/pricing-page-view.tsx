@@ -19,6 +19,7 @@ import { InvoiceOrderDialog, type OrderDetails, type OrderResult } from "@/compo
 import { formatMoney } from "@/components/invoice-list";
 import { pickCurrency, useCurrency } from "@/lib/use-currency";
 import { checkoutFor } from "@/lib/checkout";
+import { discounted } from "@/lib/discount";
 
 const BILLINGS: Billing[] = ["monthly", "annual"];
 const CURRENCIES: Currency[] = ["usd", "eur"];
@@ -86,12 +87,12 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
     setBuying(null);
   }
 
-  async function sendOrder(details: OrderDetails): Promise<OrderResult> {
+  async function sendOrder(details: OrderDetails, code?: string): Promise<OrderResult> {
     if (!order) return { error: "failed" };
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan: order.plan.key, billing: order.billing, ...(order.seconds ? { seconds: order.seconds } : {}), details }),
+      body: JSON.stringify({ plan: order.plan.key, billing: order.billing, ...(order.seconds ? { seconds: order.seconds } : {}), details, ...(code ? { code } : {}) }),
     });
     const json = (await res.json().catch(() => ({}))) as OrderResult;
     return res.ok && json.invoice ? { invoice: json.invoice } : { error: json.error ?? "failed" };
@@ -101,9 +102,12 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
   const o = p.invoiceOrder;
   const spec = order ? checkoutFor(order.plan.key, order.billing, order.seconds, currency) : null;
   // The price follows the billing country picked in the window - that is what the server invoices in.
-  const orderPrice = (country: string) => {
-    const priced = order ? checkoutFor(order.plan.key, order.billing, order.seconds, country ? currencyForCountry(country) : currency) : null;
-    return priced ? `${formatMoney(priced.amountCents, priced.currency)} ${priced.oneTime ? o.oneTime : priced.interval === "year" ? o.perYear : o.perMonth}` : "";
+  const pricedFor = (country: string) => (order ? checkoutFor(order.plan.key, order.billing, order.seconds, country ? currencyForCountry(country) : currency) : null);
+  const orderPrice = (country: string, percentOff = 0) => {
+    const priced = pricedFor(country);
+    // With the discount the price is the first invoice's alone, so it does not read "/ month".
+    if (priced && percentOff > 0 && !priced.oneTime) return `${formatMoney(discounted(priced.amountCents, percentOff), priced.currency)} ${o.firstInvoice}`;
+    return priced ? `${formatMoney(discounted(priced.amountCents, percentOff), priced.currency)} ${priced.oneTime ? o.oneTime : priced.interval === "year" ? o.perYear : o.perMonth}` : "";
   };
   const orderName = order ? ((p.tiers as Record<string, { name: string }>)[order.plan.key]?.name ?? order.plan.key) : "";
   const period = order?.billing === "annual" ? "year" : "month";
@@ -219,7 +223,17 @@ export function PricingPageView({ initialAudience = "individual", purchaseFlow =
           onOpenChange={setOrderOpen}
           title={spec.oneTime ? o.packTitle.replace("{name}", orderName).replace("{seconds}", String(spec.seconds)) : o.planTitle.replace("{name}", orderName).replace("{billing}", p.billing[order.billing].toLowerCase())}
           price={orderPrice}
-          renewal={spec.oneTime ? null : o.renewal.replace("{period}", period)}
+          renewal={
+            spec.oneTime
+              ? null
+              : (country, percentOff) => {
+                  const priced = pricedFor(country);
+                  return percentOff > 0 && priced
+                    ? o.renewalDiscount.replace("{n}", String(percentOff)).replace("{period}", period).replace("{price}", formatMoney(priced.amountCents, priced.currency))
+                    : o.renewal.replace("{period}", period);
+                }
+          }
+          discountable
           afterPaid={spec.oneTime ? o.afterPaid.pack : o.afterPaid.plan}
           submit={sendOrder}
         />

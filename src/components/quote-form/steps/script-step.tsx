@@ -14,6 +14,8 @@ export type ScriptStepProps = QuoteStepProps & {
   onScriptFiles: (files: File[]) => void;
   /** Bytes used by the reference uploads (shared budget). */
   otherBytes: number;
+  /** The client's plan includes scriptwriting (Brand, Enterprise), so no price is shown. */
+  scriptIncluded?: boolean;
 };
 
 export function ScriptStep({
@@ -22,10 +24,12 @@ export function ScriptStep({
   scriptFiles,
   onScriptFiles,
   otherBytes,
+  scriptIncluded = false,
 }: ScriptStepProps) {
   const { t } = useLanguage();
   const s = t.quoteForm.script;
-  const showDetails = data.script === "ready";
+  const showDetails = data.script !== "";
+  const weWrite = data.script === "none";
 
   return (
     <div>
@@ -39,45 +43,45 @@ export function ScriptStep({
             label={s.options[opt.key].label}
             hint={s.options[opt.key].hint}
             selected={data.script === opt.key}
-            onSelect={() => {
-              update("script", opt.key);
-              // "No script" hides the details — clear them so stale text/files
-              // aren't submitted or silently counted against the upload budget.
-              if (opt.key === "none") {
-                update("scriptText", "");
-                onScriptFiles([]);
-              }
-            }}
+            onSelect={() => update("script", opt.key)}
           />
         ))}
       </div>
 
       {showDetails ? (
         <RevealOnEnter>
-          <div className="grid grid-cols-1 gap-8 pt-8 sm:grid-cols-2">
+          {weWrite ? (
+            <p className="mt-5 rounded-xl border border-[#ff8a1f]/30 bg-[#ff7a1a]/[0.07] px-4 py-3 text-sm leading-relaxed text-foreground/85">
+              {scriptIncluded ? s.priceIncluded : s.price}
+            </p>
+          ) : null}
+          <div className="grid grid-cols-1 gap-8 pt-6 sm:grid-cols-2">
             <div>
               <Label htmlFor="quote-script-text" className="mb-2.5 font-semibold">
-                {s.textLabel}
+                {weWrite ? s.ideaLabel : s.textLabel}
               </Label>
               <Textarea
                 id="quote-script-text"
                 value={data.scriptText}
                 onChange={(e) => update("scriptText", e.target.value)}
-                placeholder={s.textPh}
+                placeholder={weWrite ? s.ideaPh : s.textPh}
                 className={cn("min-h-[140px]", QUOTE_FIELD_CLASS)}
                 maxLength={5000}
               />
             </div>
             <div>
-              <GroupLabel>{s.uploadLabel}</GroupLabel>
+              <GroupLabel>{weWrite ? s.ideaUploadLabel : s.uploadLabel}</GroupLabel>
               <FileUploadField
                 id="quote-script-upload"
                 files={scriptFiles}
                 onChange={onScriptFiles}
                 otherBytes={otherBytes}
+                link={data.scriptLinks}
+                onLink={(link) => update("scriptLinks", link)}
               />
             </div>
           </div>
+          <p className="mt-4 text-[13px] text-muted-foreground">{s.needOne}</p>
         </RevealOnEnter>
       ) : null}
     </div>

@@ -50,6 +50,12 @@ export function planPrice(plan: Plan, currency: Currency = "usd"): number | unde
   return currency === "eur" ? (EUR_PRICES[plan.key] ?? plan.price) : plan.price;
 }
 
+/**
+ * The free revisions each plan's card promises. The database gives a new project the same number (`plan_revisions()`,
+ * supabase/hardening.sql) - keep the two in step.
+ */
+export const PLAN_REVISIONS: Record<string, number> = { personal: 1, creator: 1, pro: 2, local: 2, brand: 3, enterprise: 4 };
+
 /** The page's toggle order. */
 export const AUDIENCES: Audience[] = ["individual", "business"];
 

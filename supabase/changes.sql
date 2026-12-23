@@ -72,6 +72,7 @@ declare
   cap integer;
   new_due date;
   extra integer;
+  need integer;
   fmt text;
   days_earlier integer;
   details jsonb;
@@ -131,16 +132,18 @@ begin
       raise exception 'over_max_length';
     end if;
     -- From the video time first; whatever is missing is bought at the one-time price.
-    cost_s := least(extra, greatest(balance, 0));
-    cost_c := (extra - cost_s) * 1190;
-    details := jsonb_build_object('from', coalesce(proj.duration_seconds, 0), 'to', coalesce(proj.duration_seconds, 0) + extra, 'extra', extra, 'bought', extra - cost_s);
+    -- A film in several formats grows in each of them.
+    need := extra * greatest(1, coalesce(array_length(string_to_array(nullif(btrim(proj.format), ''), ' + '), 1), 1));
+    cost_s := least(need, greatest(balance, 0));
+    cost_c := (need - cost_s) * 1190;
+    details := jsonb_build_object('from', coalesce(proj.duration_seconds, 0), 'to', coalesce(proj.duration_seconds, 0) + extra, 'extra', extra, 'bought', need - cost_s);
 
   elsif p_kind = 'format' then
     if proj.status not in ('brief', 'scripting', 'production', 'review') then
       raise exception 'not_allowed_now';
     end if;
     fmt := p_details ->> 'format';
-    if fmt is null or fmt not in ('9:16 vertical', '16:9 horizontal', '4:3 classic', '3:4 portrait', '1:1 square', '21:9 cinema') then
+    if fmt is null or fmt not in ('9:16 vertical', '16:9 horizontal', '1:1 square', '4:5 portrait', '4:3 classic', '3:4 portrait', '21:9 cinema') then
       raise exception 'invalid_format';
     end if;
     if position(split_part(fmt, ' ', 1) in coalesce(proj.format, '')) > 0 then

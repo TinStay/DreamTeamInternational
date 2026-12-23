@@ -58,7 +58,7 @@ const AI_CRAWLERS = [
  * there is public (each page redirects a visitor to the log-in and says `noindex` besides), so crawlers need not spend
  * their visits on them.
  */
-const PRIVATE_SEGMENTS = ["account", "my-projects", "profile", "admin", "team"];
+const PRIVATE_SEGMENTS = ["account", "my-projects", "profile", "admin", "team", "sign-in"];
 
 export default function robots(): MetadataRoute.Robots {
   const disallow = [

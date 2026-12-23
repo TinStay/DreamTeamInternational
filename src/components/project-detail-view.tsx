@@ -36,6 +36,7 @@ import { myProjectsPath } from "@/lib/routes";
 import { scrollToElement } from "@/lib/smooth-scroll";
 import { DELIVERY_BUCKET, formatBytes, isApproved, progressOf, statusLabelOf, projectFilm, projectPoster, timelineFor, type ClientProject, type ProjectFile, type ProjectStatus } from "@/lib/client-projects";
 import { downloadPrivate, signedUrl } from "@/lib/supabase/storage";
+import { LinkedText } from "@/components/ui/linked-text";
 import { cn } from "@/lib/utils";
 
 /** The drawer's width: what it opens at, and how far it can be dragged (never more than half the window). */
@@ -282,7 +283,7 @@ export function ProjectDetailView({
                     {project.briefAnswers.map((a) => (
                       <div key={a.label} className="flex items-start justify-between gap-4 px-3.5 py-2.5 text-[15px]">
                         <dt className="shrink-0 text-white/50">{a.label}</dt>
-                        <dd className="text-right font-medium text-white/85">{a.value}</dd>
+                        <dd className="min-w-0 text-right font-medium break-words text-white/85"><LinkedText text={a.value} /></dd>
                       </div>
                     ))}
                   </dl>
