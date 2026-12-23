@@ -48,13 +48,24 @@ describe("invoiceSettingsFor", () => {
     expect(swiss.footer).not.toContain("ДТ Ей Ай");
     expect(swiss.footer).not.toContain("IBAN");
     expect(swiss.customFields).toContainEqual({ name: "VAT", value: "0% - Art. 21, para. 2 of the Bulgarian VAT Act" });
-    expect(swiss.customFields.some((f) => f.name === "Reverse charge")).toBe(false);
+    expect(swiss.customFields.find((f) => f.name === "VAT")?.value).not.toContain("reverse charge");
     const german = invoiceSettingsFor("intl_zero", "DE", null);
-    expect(german.customFields.some((f) => f.name === "Reverse charge")).toBe(true);
+    expect(german.customFields.find((f) => f.name === "VAT")?.value).toContain("reverse charge, Art. 196 Directive 2006/112/EC");
   });
-  it("keeps every kind within Stripe's four header fields", () => {
-    for (const [key, country] of [["bg", "BG"], ["intl_zero", "DE"], ["intl_zero", "CH"], ["intl_vat", "FR"]] as const) {
-      expect(invoiceSettingsFor(key, country, bank).customFields.length).toBeLessThanOrEqual(4);
+  it("names the seller on two lines and the date of supply on every invoice, within Stripe's four header fields", () => {
+    for (const [key, country] of [["bg", "BG"], ["intl_zero", "DE"], ["intl_zero", "CH"], ["intl_vat", "FR"], ["third_person", "US"]] as const) {
+      for (const number of ["", "12345678"]) {
+        const s = invoiceSettingsFor(key, country, bank, number);
+        expect(s.customFields.length).toBeLessThanOrEqual(4);
+        expect(s.customFields.every((f) => f.name.length <= 40 && f.value.length <= 140)).toBe(true);
+        expect(s.customFields.slice(0, 2)).toEqual(
+          key === "bg"
+            ? [{ name: "Юридическо име", value: "ДТ Ей Ай ООД" }, { name: "Търговско име", value: "Keplerbay" }]
+            : [{ name: "Legal name", value: "DT A I Ltd." }, { name: "Trading name", value: "Keplerbay" }],
+        );
+        expect(`${s.footer} ${s.customFields.map((f) => f.name).join(" ")}`).toMatch(/Date of supply|Дата на данъчно събитие/);
+        if (number) expect(s.customFields.some((f) => f.value === number)).toBe(true);
+      }
     }
   });
   it("gives the invoice with VAT no exemption line", () => {

@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
+import { BRAND_NAME, LEGAL_NAME_BG, LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
 import { EU_COUNTRIES, invoicePayBy } from "@/lib/invoice-profiles";
 import { toBulgarianLine } from "@/lib/invoice-language";
 import { amountInBulgarian } from "@/lib/amount-in-words";
@@ -121,7 +121,8 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
   <div class="parties">
     <div>
       <div class="label">Доставчик</div>
-      <strong>ДТ Ей Ай ООД</strong><br>
+      <strong>${LEGAL_NAME_BG}</strong><br>
+      Търговско име: ${BRAND_NAME}<br>
       ЕИК ${LEGAL_UIC} · ДДС № ${LEGAL_VAT}<br>
       ул. „Николай Коперник“ № 27-29, ет. 2, офис 17, ж.к. „Гео Милев“, 1574 София, България<br>
       МОЛ: Стоян Янчев Янчев

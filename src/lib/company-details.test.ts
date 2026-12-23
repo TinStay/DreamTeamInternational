@@ -35,12 +35,12 @@ describe("the company number on the invoice", () => {
     expect(s.customFields).toContainEqual({ name: "Client company no.", value: "12-3456789" });
     expect(s.customFields.length).toBeLessThanOrEqual(4);
   });
-  it("is shown for every other company too, and the reverse charge keeps its line", () => {
+  it("is shown for every other company too, and the reverse charge stays with the VAT reason", () => {
     for (const [key, country, name] of [["bg", "BG", "ЕИК на получателя"], ["intl_vat", "EE", "Client company no."], ["intl_zero", "EE", "Client company no."]] as const) {
       const fields = invoiceSettingsFor(key, country, null, "12345678").customFields;
       expect(fields).toContainEqual({ name, value: "12345678" });
       expect(fields.length).toBeLessThanOrEqual(4);
-      if (key === "intl_zero") expect(fields.map((f) => f.name)).toEqual(expect.arrayContaining(["VAT", "Reverse charge"]));
+      if (key === "intl_zero") expect(fields.find((f) => f.name === "VAT")?.value).toContain("reverse charge");
     }
   });
 });

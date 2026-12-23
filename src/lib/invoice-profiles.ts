@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { LEGAL_NAME_FULL, LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
+import { BRAND_NAME, LEGAL_NAME_BG, LEGAL_NAME_FULL, LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
 
 /**
  * The three kinds of invoice DT A I issues (`STRIPE_SETUP.md` §7a, drafted from the company's own invoices on 08-11-2026 -
@@ -70,35 +70,49 @@ export type InvoiceSettings = {
 const BG_ADDRESS = "ул. „Николай Коперник“ № 27-29, ет. 2, офис 17, ж.к. „Гео Милев“, 1574 София";
 const EN_ADDRESS = "27-29 Nikolay Kopernik St, floor 2, office 17, 1574 Sofia, Bulgaria";
 
-/** The footer, the header fields (at most four - Stripe's limit) and the language for one kind of invoice. */
+/**
+ * The footer, the header fields (at most four - Stripe's limit) and the language for one kind of invoice.
+ *
+ * Every invoice names the seller twice, on two lines of its own (the owner, 23-12-2026): the **legal name** and the
+ * **trading name** - Stripe's own heading and seller block only print the account's trading name. A company that pays no
+ * VAT also needs its reason and its number up there, so its date of supply moves to the first line of the footer; the
+ * reverse charge stands with the reason. (Payment terms are gone: Stripe prints the due date itself.)
+ */
 export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | null | undefined, bank: BankDetails | null, companyNumber = ""): InvoiceSettings {
+  const number = companyNumber.slice(0, 140);
   if (key === "bg") {
     const bankLine = bank ? ` · Банка: ${bank.name} · IBAN: ${bank.iban} · BIC: ${bank.bic}` : "";
     return {
-      footer: `ДТ Ей Ай ООД · ЕИК ${LEGAL_UIC} · ДДС № ${LEGAL_VAT} · МОЛ: Стоян Янчев Янчев · ${BG_ADDRESS}${bankLine}`,
+      footer: `${LEGAL_NAME_BG} · ЕИК ${LEGAL_UIC} · ДДС № ${LEGAL_VAT} · МОЛ: Стоян Янчев Янчев · ${BG_ADDRESS}${bankLine}`,
       customFields: [
+        { name: "Юридическо име", value: LEGAL_NAME_BG },
+        { name: "Търговско име", value: BRAND_NAME },
         { name: "Дата на данъчно събитие", value: "Датата на издаване" },
-        ...(companyNumber ? [{ name: "ЕИК на получателя", value: companyNumber.slice(0, 140) }] : []),
-        { name: "Срок за плащане", value: "До датата на падеж по-горе" },
+        ...(number ? [{ name: "ЕИК на получателя", value: number }] : []),
       ],
       locales: ["bg", "en"],
     };
   }
   const bankLine = bank ? ` · Bank: ${bank.name} · IBAN: ${bank.iban} · BIC/SWIFT: ${bank.bic}` : "";
-  const footer = `${LEGAL_NAME_FULL} · UIC ${LEGAL_UIC} · VAT ${LEGAL_VAT} · ${EN_ADDRESS}${bankLine}`;
-  const customFields = [{ name: "Date of supply", value: "Same as the invoice date" }];
+  const seller = `${LEGAL_NAME_FULL} · UIC ${LEGAL_UIC} · VAT ${LEGAL_VAT} · ${EN_ADDRESS}${bankLine}`;
+  const names = [
+    { name: "Legal name", value: LEGAL_NAME_FULL },
+    { name: "Trading name", value: BRAND_NAME },
+  ];
+  const rest: { name: string; value: string }[] = [];
   if (key === "intl_zero") {
-    customFields.push({ name: "VAT", value: "0% - Art. 21, para. 2 of the Bulgarian VAT Act" });
-    if (EU_COUNTRIES.has((country ?? "").toUpperCase())) {
-      customFields.push({ name: "Reverse charge", value: "Art. 196 Directive 2006/112/EC" });
-    }
+    const reverse = EU_COUNTRIES.has((country ?? "").toUpperCase()) ? "; reverse charge, Art. 196 Directive 2006/112/EC" : "";
+    rest.push({ name: "VAT", value: `0% - Art. 21, para. 2 of the Bulgarian VAT Act${reverse}` });
   }
+  if (key === "third_person") rest.push({ name: "VAT", value: "0% - Art. 21, para. 6 of the Bulgarian VAT Act" });
   // Stripe prints an EU VAT number itself; the client's own company number goes in the header.
-  if (companyNumber) customFields.push({ name: "Client company no.", value: companyNumber.slice(0, 140) });
-  if (key === "third_person") customFields.push({ name: "VAT", value: "0% - Art. 21, para. 6 of the Bulgarian VAT Act" });
-  // Four fields at most: the due date is printed above anyway, so the terms give way on a reverse-charge invoice.
-  if (customFields.length < 4) customFields.push({ name: "Payment terms", value: "By the due date shown above" });
-  return { footer, customFields, locales: ["en"] };
+  if (number) rest.push({ name: "Client company no.", value: number });
+  const dateFits = names.length + rest.length < 4;
+  return {
+    footer: dateFits ? seller : `Date of supply: same as the invoice date\n${seller}`,
+    customFields: [...names, ...(dateFits ? [{ name: "Date of supply", value: "Same as the invoice date" }] : []), ...rest],
+    locales: ["en"],
+  };
 }
 
 /**

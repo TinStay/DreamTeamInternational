@@ -83,6 +83,10 @@ Site and client app for **Keplerbay** — an AI video production **company** (ne
     order took two numbers of its series (a gap each time) and a team invoice with several lines could state the wrong total
     in words. A renewal's line cannot be rewritten in Stripe, so its euro amount stands in the note above the lines
     ("Net amount: USD 389.00 (EUR 363.89)"). The Bulgarian copy shows the unit price before VAT (чл. 114, ал. 1, т. 11 ЗДДС).
+  - **The seller's two names** (23-12-2026, the owner): every invoice carries "Legal name: DT A I Ltd." and "Trading name:
+    Keplerbay" as two header fields (`invoiceSettingsFor`); the trading name in Stripe's public details stays plain "Keplerbay".
+    Stripe allows four fields, so "Payment terms" is gone, the reverse charge stands in the VAT field, and a company abroad
+    has its date of supply on the first line of the footer.
   - **`STRIPE_TAX_ENABLED` must be `true` on the live site** (off 10-12-2026 to save Stripe's fee before launch; the first live
     invoice, 0200000001 of 23-12-2026, went out without VAT because of it). `requireVat` (`lib/invoice-numbers.ts`) now refuses
     an order or team invoice of a Bulgarian or VAT-paying EU client that carries no VAT: it is deleted before it takes a number.
