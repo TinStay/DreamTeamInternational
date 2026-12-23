@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
-import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
+import { prepareInvoiceDraft, requireVat } from "@/lib/invoice-numbers";
 import { toBulgarianLine, toBulgarianMemo } from "@/lib/invoice-language";
 import { bankDetails, invoicePayBy } from "@/lib/invoice-profiles";
 import { emailInvoice, emailTeamNewOrder } from "@/lib/email/invoice-email";
@@ -64,6 +64,7 @@ export async function sendOrderInvoice(stripe: Stripe, order: OrderInvoice): Pro
     ...tax.taxCode,
   });
   // The tax base and the VAT in euro on an invoice in dollars, then its number in our series (`lib/invoice-numbers.ts`).
+  await requireVat(stripe, invoice.id ?? "");
   await prepareInvoiceDraft(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   // Paid by bank transfer: our own email with the PDF and the bank details. If it cannot go out, Stripe's email does -

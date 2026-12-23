@@ -14,6 +14,8 @@ const { INVOICE_DUE_DAYS, INVOICE_GRACE_DAYS, nextPeriodAnchor, sendOrderInvoice
 const stripe = {
   invoices: {
     create: vi.fn(async (params: Record<string, unknown>) => ({ id: "in_1", ...params })),
+    retrieve: vi.fn(async (id: string): Promise<Record<string, unknown>> => ({ id })),
+    del: vi.fn(async () => ({})),
     finalizeInvoice: vi.fn(async (id: string) => ({ id })),
     sendInvoice: vi.fn(async (id: string) => ({ id, number: "000000-0090" })),
     list: vi.fn(),
@@ -34,6 +36,15 @@ beforeEach(() => {
 });
 
 describe("sendOrderInvoice", () => {
+  it("never finalizes a Bulgarian client's invoice that has no VAT on it", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    stripe.invoices.finalizeInvoice.mockClear();
+    stripe.invoices.retrieve.mockResolvedValueOnce({ id: "in_1", total: 27900, total_excluding_tax: 27900, customer: { metadata: { invoice_profile: "bg" } } });
+    await expect(sendOrderInvoice(stripe as unknown as Stripe, { customer: "cus_1", amountCents: 27900, currency: "eur", line: "x", metadata: {}, profiled: true })).rejects.toThrow("vat_missing");
+    expect(stripe.invoices.finalizeInvoice).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it("writes one line before tax, marks the flow, finalizes and emails it", async () => {
     const invoice = await sendOrderInvoice(s, { customer: "cus_1", amountCents: 29900, line: "Keplerbay - Personal", memo: "Paid = added", metadata: { user_id: "u1", purchase_type: "one_time" }, profiled: true });
     expect(invoice.number).toBe("000000-0090");
