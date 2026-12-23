@@ -1649,6 +1649,8 @@ export const bg = {
       formats: {
         vertical: { label: "Вертикално", hint: "9:16 - Reels, TikTok, Stories" },
         horizontal: { label: "Хоризонтално", hint: "16:9 - YouTube, уебсайт, TV" },
+        square: { label: "Квадратно", hint: "1:1 - постове" },
+        feed: { label: "Портретно", hint: "4:5 - Instagram и Facebook" },
       },
     },
     style: {
@@ -1820,6 +1822,9 @@ export const bg = {
       errorTooLarge: "Файловете надвишават общия лимит от 4.4 MB.",
       errorType: "Този тип файл не се поддържа.",
       errorCount: "Може да прикачите най-много 5 файла.",
+      linkLabel: "Файл над 50 MB? Поставете линк към него",
+      linkPh: "Google Drive, Dropbox, WeTransfer…",
+      linkHint: "Проверете дали всеки с линка може да го отвори.",
     },
     successTitle: "Получихме запитването ви!",
     successBody:

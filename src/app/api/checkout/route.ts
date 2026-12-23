@@ -5,7 +5,8 @@ import { getDictionary } from "@/lib/i18n/config";
 import { getStripe, paymentsPaused, purchaseFlow } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 import { hasLiveSubscription } from "@/lib/subscriptions";
-import { createPendingOrder, updateOrder } from "@/lib/orders";
+import { createPendingOrder, isFirstOrder, updateOrder } from "@/lib/orders";
+import { discountPercent, discounted } from "@/lib/discount";
 import { createRateLimiter, isCrossSite } from "@/lib/server/form-guards";
 import { customerFor } from "@/lib/stripe-customers";
 import { applyInvoiceProfile, canInvoice, invoicePayBy } from "@/lib/invoice-profiles";
@@ -13,10 +14,13 @@ import { checkoutConsent, checkoutStudioParams, checkoutTaxAndInvoice, lineTax }
 import { createAdminClient } from "@/lib/supabase/admin";
 import { invoiceSummary } from "@/lib/invoices";
 import { billingDetailsOf, parseBillingDetails, saveBillingDetails } from "@/lib/billing-details";
-import { sendOrderInvoice, voidOpenOrderInvoices } from "@/lib/invoice-orders";
+import { sendOrderInvoice, hasOpenOrderInvoice, voidOpenOrderInvoices } from "@/lib/invoice-orders";
 
 // Every checkout writes an order and opens a Stripe session - a handful a minute per client is plenty.
 const isRateLimited = createRateLimiter(60_000, 10);
+
+/** An invoice that carries the first-order discount. */
+const discountOn = (m: Record<string, string>) => Boolean(m.discount_code);
 
 /**
  * `GET` - what the order window (`invoice-order-dialog.tsx`) opens with: how orders are paid (`flow`), the email the
@@ -29,15 +33,18 @@ export async function GET() {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
   if (isRateLimited(auth.user.id, Date.now())) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  const empty = { flow, payBy: invoicePayBy(), email: auth.user.email ?? "", name: "", address: null, company: false, companyNumber: "", companyVat: "" };
+  const empty = { flow, payBy: invoicePayBy(), email: auth.user.email ?? "", name: "", address: null, company: false, companyNumber: "", companyVat: "", firstOrder: await isFirstOrder(auth.user.id) };
   const stripe = getStripe();
   const admin = createAdminClient();
   if (!stripe || !admin) return NextResponse.json(empty);
   const { data: profile } = await admin.from("profiles").select("stripe_customer_id, full_name").eq("id", auth.user.id).maybeSingle();
   const name = String(profile?.full_name ?? "");
   if (!profile?.stripe_customer_id) return NextResponse.json({ ...empty, name });
-  const details = await billingDetailsOf(stripe, String(profile.stripe_customer_id));
-  return NextResponse.json({ ...empty, name: details?.name || name, address: details?.address ?? null, company: details?.company ?? false, companyNumber: details?.companyNumber ?? "", companyVat: details?.companyVat ?? "" }, { headers: { "cache-control": "private, no-store" } });
+  const customer = String(profile.stripe_customer_id);
+  const details = await billingDetailsOf(stripe, customer);
+  // The discount waits on an unpaid invoice: the code is not filled in a second time.
+  const waiting = empty.firstOrder && (await hasOpenOrderInvoice(stripe, customer, discountOn).catch(() => false));
+  return NextResponse.json({ ...empty, firstOrder: empty.firstOrder && !waiting, name: details?.name || name, address: details?.address ?? null, company: details?.company ?? false, companyNumber: details?.companyNumber ?? "", companyVat: details?.companyVat ?? "" }, { headers: { "cache-control": "private, no-store" } });
 }
 
 /**
@@ -50,7 +57,7 @@ export async function GET() {
  * - **`invoice`** (the default): the body also carries the client's billing `details` (name, address - saved on their
  *   Stripe customer); the order becomes a Stripe invoice emailed to them, paid from the link in the email. Returns
  *   `{ invoice: { number, email, totalCents, currency, dueAt } }`. Ordering a plan again voids the plan invoice still
- *   waiting.
+ *   waiting. A discount `code` takes its percent off this invoice, on the client's first order only (`lib/discount.ts`).
  * - **`checkout`**: creates a Stripe Checkout session and returns its address to go to (`{ url }`).
  */
 export async function POST(request: Request) {
@@ -63,7 +70,7 @@ export async function POST(request: Request) {
   if (!auth.user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
   if (isRateLimited(auth.user.id, Date.now())) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
-  const body = (await request.json().catch(() => ({}))) as { plan?: unknown; billing?: unknown; seconds?: unknown; details?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { plan?: unknown; billing?: unknown; seconds?: unknown; details?: unknown; code?: unknown };
   const billing = isBilling(body.billing) ? body.billing : "monthly";
   // Checked in dollars first (is this a plan that can be ordered at all?); the price itself is set below, once the
   // client's billing country - and so their currency - is known.
@@ -78,12 +85,23 @@ export async function POST(request: Request) {
   // An invoice is addressed to someone: the client's billing details come with the order (checked before anything is made).
   const details = byInvoice ? parseBillingDetails(body.details) : null;
   if (byInvoice && !details) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
+  const percent = discountPercent(body.code);
+  if (byInvoice && body.code) {
+    if (!percent) return NextResponse.json({ error: "invalid_code" }, { status: 400 });
+    if (!(await isFirstOrder(auth.user.id))) return NextResponse.json({ error: "code_used" }, { status: 409 });
+  }
 
   const name = (getDictionary("en").plans.tiers as Record<string, { name: string }>)[draft.planKey]?.name ?? draft.planKey;
   const origin = new URL(request.url).origin;
   // The client's one Stripe customer: their invoices, billing address and tax ID stay together across purchases.
   const customer = await customerFor(stripe, auth.user.id, { email: auth.user.email });
   if (!customer) return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  // The discount sits on one invoice. One still waiting may already be on its way through the bank, so it is never voided
+  // for a new one - the client is told instead.
+  if (byInvoice && percent) {
+    const waiting = await hasOpenOrderInvoice(stripe, customer, discountOn).catch(() => true);
+    if (waiting) return NextResponse.json({ error: "code_waiting" }, { status: 409 });
+  }
   if (details) {
     const saved = await saveBillingDetails(stripe, customer, details);
     if (saved !== true) return NextResponse.json({ error: saved || "invalid_details" }, { status: 400 });
@@ -95,7 +113,8 @@ export async function POST(request: Request) {
   const currency = await customerCurrency(stripe, customer);
   const spec = checkoutFor(String(body.plan ?? ""), billing, body.seconds, currency);
   if (!spec) return NextResponse.json({ error: "invalid_plan" }, { status: 400 });
-  const orderId = await createPendingOrder(spec, auth.user.id, billing);
+  const payable = byInvoice && percent ? discounted(spec.amountCents, percent) : spec.amountCents;
+  const orderId = await createPendingOrder({ ...spec, amountCents: payable }, auth.user.id, billing);
   const metadata = { user_id: auth.user.id, plan_key: spec.planKey, seconds: String(spec.seconds), purchase_type: spec.oneTime ? "one_time" : "subscription", ...(spec.oneTime ? {} : { billing }), ...(orderId ? { order_id: orderId } : {}) };
 
   const mode = spec.oneTime ? "payment" : "subscription";
@@ -109,17 +128,19 @@ export async function POST(request: Request) {
       const replaced = await voidOpenOrderInvoices(stripe, customer, (m) => m.purchase_type === "subscription");
       for (const id of replaced) await updateOrder(id, { status: "expired" });
     }
+    const listPrice = `${spec.currency === "eur" ? "€" : "$"}${(spec.amountCents / 100).toFixed(2)}`;
+    const off = percent ? ` - ${percent}% first order discount (list price ${listPrice})` : "";
     try {
       const invoice = await sendOrderInvoice(stripe, {
         customer,
-        amountCents: spec.amountCents,
+        amountCents: payable,
         currency: spec.currency,
-        line: spec.oneTime ? `Keplerbay - ${name} (${spec.seconds} seconds of AI video)` : `${productName}, ${billing} plan - first ${period} (${spec.seconds} seconds of AI video)`,
+        line: (spec.oneTime ? `Keplerbay - ${name} (${spec.seconds} seconds of AI video)` : `${productName}, ${billing} plan - first ${period} (${spec.seconds} seconds of AI video)`) + off,
         memo: spec.oneTime
           ? "Your video time is added to your account as soon as this invoice is paid."
-          : `Your plan starts as soon as this invoice is paid. It then renews every ${period} by invoice at this price until you cancel, which you can do at any time from your account.`,
+          : `Your plan starts as soon as this invoice is paid. It then renews every ${period} by invoice at ${percent ? `the list price of ${listPrice} before tax` : "this price"} until you cancel, which you can do at any time from your account.`,
         // `amount_cents`: the plan's price before tax - what each later period is invoiced at.
-        metadata: { ...metadata, amount_cents: String(spec.amountCents), currency: spec.currency },
+        metadata: { ...metadata, amount_cents: String(spec.amountCents), currency: spec.currency, ...(percent ? { discount_code: String(body.code).trim().toUpperCase().slice(0, 40), discount_percent: String(percent) } : {}) },
         profiled,
         bulgarian: invoiceProfile === "bg",
       });

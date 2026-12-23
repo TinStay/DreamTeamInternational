@@ -120,8 +120,8 @@ export const en = {
     renewalAnnual: "every year until you cancel. Cancel anytime from your account.",
     notIncluded: "Not included:",
     buy: {
-      notConfigured: "Payments aren't switched on yet - please contact us and we'll set your pack up by hand.",
-      error: "We couldn't start the checkout. Please try again.",
+      notConfigured: "We can't take orders online just now. Please write to us and we'll send your invoice by hand.",
+      error: "We couldn't open your order. Please try again.",
       alreadySubscribed: "You already have an active subscription. To change or add to your plan, message us and we'll switch it for you."
     },
     invoiceOrder: {
@@ -165,6 +165,14 @@ export const en = {
       planTitle: "{name} - {billing} plan",
       packTitle: "{name} - {seconds} seconds",
       renewal: "Your plan renews every {period} by invoice at this price until you cancel, which you can do at any time from your account.",
+      renewalDiscount: "The {n}% discount is on your first invoice. Your plan then renews every {period} by invoice at {price} before tax until you cancel, which you can do at any time from your account.",
+      firstInvoice: "first invoice",
+      code: "Discount code",
+      codePlaceholder: "Enter your code",
+      codeApply: "Apply",
+      codeApplied: "Applied",
+      codeOn: "{n}% off your first order.",
+      codeHint: "First order? The code from the banner at the top of the page gives you {n}% off.",
       afterPaid: {
         pack: "Once the payment arrives, your video time is added to your account and you can start your project.",
         plan: "Once the payment arrives, your plan starts, its video time is added to your account and you can start your project.",
@@ -173,10 +181,13 @@ export const en = {
       errors: {
         invalid_details: "Check your name and address - the country, street, city and postal code are all needed.",
         invalid_vat: "That VAT number does not look right. Check it and try again.",
-        not_configured: "Payments aren't switched on yet - please contact us and we'll set your order up by hand.",
+        not_configured: "We can't take orders online just now. Please write to us and we'll send your invoice by hand.",
         already_subscribed: "You already have an active subscription. To change or add to your plan, message us and we'll switch it for you.",
         rate_limited: "Too many tries - please wait a minute.",
         failed: "We couldn't send the invoice. Please try again.",
+        invalid_code: "We don't recognize this code. Check it, or clear the field to order at the full price.",
+        code_waiting: "Your discount is already on an invoice waiting for your payment. Pay that one, or clear the field to order at the full price.",
+        code_used: "This code is for a first order only. Clear the field to order at the full price.",
       },
     },
     cta: {
@@ -307,10 +318,10 @@ export const en = {
       title: "Every plan includes",
       items: [
         "No filming or footage needed",
-        "One aspect ratio per video, your choice",
+        "One format per video, your choice - each extra format uses the video's length again",
         "Delivered in 3-10 days, by complexity",
         "You own all videos & source files",
-        "Pause or cancel anytime"
+        "Cancel anytime"
       ],
       revisionTerm: "1 revision",
       revisionText:
@@ -321,8 +332,8 @@ export const en = {
     },
     note: {
       individual:
-        "Prices in USD, before tax - any sales tax or VAT is added on the invoice. Individual plans are for personal and creator use - advertising a business requires a Business plan.",
-      business: "Prices in USD, before tax - any sales tax or VAT is added on the invoice. Business plans include full commercial use.",
+        "Prices in USD, before tax - any sales tax or VAT is added on the invoice. You can use your videos for personal projects and to promote a business.",
+      business: "Prices in USD, before tax - any sales tax or VAT is added on the invoice. You can use your videos for any lawful commercial purpose.",
       // Shown under the cards while the prices are in euro.
       eur: "Prices in EUR for clients in the European Union, before tax - VAT is added on the invoice. Clients elsewhere are priced and invoiced in USD."
     },
@@ -407,7 +418,7 @@ export const en = {
     signupCopy: {
       title1: "Create your",
       title2: "account",
-      subtitle: "Start with one video, or a subscription you can pause anytime.",
+      subtitle: "Start with one video, or a monthly plan you can cancel anytime.",
       google: "Sign up with Google",
       microsoft: "Sign up with Microsoft",
       email: "Continue with email",
@@ -436,10 +447,28 @@ export const en = {
     consent3: ", and confirm I'm at least 18 years old.",
     consentHint: "Please tick the box above to continue.",
     sentTitle: "Check your inbox.",
-    sentBefore: "We sent a one-time sign-in link to",
-    sentAfter: ". Open it on this device to finish - it works once and expires soon.",
+    sentBefore: "We sent a sign-in code to",
+    sentAfter: ". Type it here, or press the button in the email. If you don't see it, look in your spam folder.",
+    codeLabel: "Code from the email",
+    codeButton: "Continue",
+    codeError: "That code didn't work. Check it, or send yourself a new one.",
+    emailErrors: {
+      no_account: "We couldn't find an account with that email. Sign up first.",
+      invalid_email: "Please check the email address.",
+      rate_limited: "Too many tries. Please wait ten minutes, or use Google or Microsoft.",
+      not_configured: "Sign-in by email isn't available just now. Please use Google or Microsoft."
+    } as Record<string, string>,
+    // The page the sign-in email's button opens (/sign-in).
+    page: {
+      metaTitle: "Sign in | Keplerbay",
+      title: "Almost there",
+      text: "Press the button to sign in to your Keplerbay account.",
+      button: "Sign in",
+      expiredTitle: "This link has expired",
+      expiredText: "A sign-in link works once and for a short time. Ask for a new one and it will be in your inbox in a moment.",
+      again: "Get a new link"
+    },
     providerOff: "{provider} sign-in isn't switched on yet. Please use another option or your email.",
-    noAccount: "We couldn't find an account with that email. Sign up first.",
     errorGeneric: "Something went wrong. Please try again.",
     notReady: "Sign-in isn't available just yet. Please check back soon.",
     close: "Close"
@@ -617,7 +646,7 @@ export const en = {
     projectsButtonShort: "Projects",
     projectsPage: {
       trySample: "Want to see how it will look? Preview with sample projects",
-      purchased: "Thank you for your order! Your video seconds are added as soon as your payment is confirmed - for a card, within a few seconds; a bank payment can take a few business days. If the payment fails, nothing is charged and no seconds are added.",
+      purchased: "Thank you for your order! Your video seconds are added once your bank transfer arrives, which usually takes one to three business days. We email you when it does.",
       sampleBanner: "Sample projects - made up, to preview this page.",
       subtitle: "Every video we're making for you, and every one we've delivered. Select a project to see its details and timeline.",
       status: {
@@ -664,6 +693,7 @@ export const en = {
           perDay: "$50 × {n} days"
         },
         duration: {
+          formatsNote: "Your film has {n} formats and grows in each one, so this uses {total}.",
           title: "Make the video longer",
           text: "Add seconds to the film. They come from your video time - and if you need more than you have, buy the missing seconds right here.",
           now: "Now",
@@ -685,8 +715,8 @@ export const en = {
           included: "Included",
           pick: "Pick a format",
           more: "More formats",
-          names: { vertical: "Vertical", horizontal: "Landscape", classic: "Classic", portrait: "Portrait", square: "Square", cinema: "Cinema" },
-          uses: { vertical: "Reels, TikTok, Shorts", horizontal: "YouTube, website, TV", classic: "Presentations, screens", portrait: "Tablets, feed posts", square: "Feed posts", cinema: "Banners, cinematic" }
+          names: { vertical: "Vertical", horizontal: "Landscape", classic: "Classic", portrait: "Tablet", feed: "Portrait", square: "Square", cinema: "Cinema" },
+          uses: { vertical: "Reels, TikTok, Shorts", horizontal: "YouTube, website, TV", classic: "Presentations, screens", portrait: "Tablets, screens", feed: "Instagram, Facebook feed", square: "Feed posts", cinema: "Banners, cinematic" }
         },
         revision: {
           title: "Add a revision",
@@ -836,6 +866,9 @@ export const en = {
         nextStep: "We're reviewing your brief and will confirm the details within a few working days.",
         available: "Video time available",
         cost: "This project uses {needed} of your {available}.",
+        formatsCost: "({length} × {n} formats)",
+        uploading: "Uploading file {n} of {total} - {pct}%",
+        uploadError: "One of your files could not be uploaded. Remove it or share a link to it, then try again.",
         notEnough: "This project needs {needed}, but you have {available}.",
         buyPack: "Buy a pack",
         insufficient: "You don't have enough video time for this length. Buy a pack or choose a shorter video.",
@@ -858,6 +891,7 @@ export const en = {
           voiceover: "Voice-over",
           platforms: "Where it runs",
           examples: "Examples",
+          links: "Links to files",
           deadline: "Deadline",
           notes: "Notes",
           files: "Files you sent"
@@ -872,8 +906,18 @@ export const en = {
     badge: "-20%",
     text: "We're launching in the US - take 20% off your first order.",
     short: "20% off your first order",
-    cta: "Claim discount",
-    ctaShort: "Claim"
+    cta: "Get the discount",
+    ctaShort: "Get it",
+    // The window the banner opens (`components/discount-dialog.tsx`); the code itself is in `lib/discount.ts`.
+    dialog: {
+      title: "20% off your first order",
+      text: "Use this code when you order. We fill it in for you if you order from this browser.",
+      copy: "Copy",
+      copied: "Copied",
+      cta: "Choose your plan",
+      note: "For your first order: one video, or the first invoice of a plan. A plan then renews at its regular price.",
+      close: "Close"
+    }
   },
   about: {
     metaTitle: "About us | Keplerbay",
@@ -911,8 +955,8 @@ export const en = {
       eyebrow: "Latest updates",
       tag: "New",
       title: "We're launching in the US",
-      text: "Keplerbay is opening to clients across the United States. Create your account now and take 20% off your first order.",
-      cta: "Claim your 20% discount on your first order"
+      text: "Keplerbay is opening to clients across the United States. Use our launch code and take 20% off your first order.",
+      cta: "Get your 20% discount code"
     },
     hiring: {
       eyebrow: "Join our team",
@@ -1302,8 +1346,8 @@ export const en = {
         text: "Video packs and subscriptions across eleven formats, from social ads to TV spots. Clients come back for the next video, so revenue repeats instead of starting over with every brief.",
       },
       {
-        title: "Proof with real brands",
-        text: "Case studies with MindGuard, Boleron, Emblema, Plasico and OSMO, including a campaign with more than 75 million views.",
+        title: "Proof with a real client",
+        text: "Our presentation videos for MindGuard were shown to Klaus Schwab, to the President of Switzerland, Guy Parmelin, and on Ukraine's most-watched TV channel.",
       },
       {
         title: "Built to scale",
@@ -1383,11 +1427,11 @@ export const en = {
     steps: [
       {
         title: "Choose Your Package",
-        description: "Pick a one-off video or a monthly plan that matches how much content you need. Pause or cancel anytime.",
+        description: "Pick a one-off video or a monthly plan that matches how much content you need. You can cancel anytime.",
         more: [
           "Individual or business plans, billed monthly or annually",
           "A one-off video if you only need a single project",
-          "Pause, change or cancel a subscription whenever you like"
+          "We email your invoice, and you pay it by bank transfer"
         ]
       },
       {
@@ -1414,7 +1458,7 @@ export const en = {
         more: [
           "Watch the cut and send your notes in one place",
           "Changes are included within your plan's revisions",
-          "Final files in every format you need, with full commercial rights"
+          "Final files in the formats you ordered, with commercial use included"
         ]
       }
     ]
@@ -2162,7 +2206,7 @@ export const en = {
             {
               id: "ai-video-use",
               title: "Use cases",
-              text: "AI video for advertising products and services on TV and social media, and for tutorials and internal campaigns. For example, we can show your team at the Olympics or in a football match.",
+              text: "AI video for advertising products and services on TV and social media, and for tutorials and internal campaigns.",
             },
             {
               id: "ai-video-scenes",
@@ -2279,9 +2323,14 @@ export const en = {
             a: "Personal is a single video for $299 (up to 20 seconds, +$119 for every extra 10 seconds). Monthly plans start at $389 a month for individuals (Creator, 40 seconds of video a month; Pro, 1 minute for $629) and at $990 a month for businesses (Local, 1.5 minutes; Brand, 3 minutes for $3,490). Enterprise is priced around your campaigns. All prices are in US dollars (in euro for clients in the European Union), before tax, on the Pricing page - any sales tax or VAT is added on the invoice.",
           },
           {
+            id: "how-to-pay",
+            q: "How do I pay?",
+            a: "By bank transfer. After you order we email you an invoice with our bank details, and you have 7 days to pay it. Please write the invoice number as the reference. Your video time is added when the payment arrives, usually within one to three business days.",
+          },
+          {
             id: "one-time-vs-subscription",
             q: "What is the difference between a one-time video and a subscription?",
-            a: "A one-time Personal video is a single order with a single payment and no subscription. A monthly plan gives you a set amount of video time every month - for example 40 seconds with Creator or 3 minutes with Brand - plus more included extras such as subtitles, sound design and colour grading on the higher plans. You can pause or cancel a subscription anytime.",
+            a: "A one-time Personal video is a single order with a single payment and no subscription. A monthly plan gives you a set amount of video time every month - for example 40 seconds with Creator or 3 minutes with Brand - plus more included extras such as subtitles, sound design and colour grading on the higher plans. You can cancel a subscription anytime.",
           },
           {
             id: "annual-discount",
@@ -2296,7 +2345,7 @@ export const en = {
           {
             id: "individual-for-business",
             q: "Can I use an Individual plan to advertise my business?",
-            a: "No - Individual plans are for personal projects and creators. Advertising a business needs a Business plan, which includes full commercial use.",
+            a: "Yes. Every plan includes commercial use, so you can promote your business with an Individual plan too. The Business plans give you more video time each month, and Brand adds scriptwriting and a dedicated producer.",
           },
         ],
       },
@@ -2312,7 +2361,7 @@ export const en = {
           {
             id: "how-to-order",
             q: "How do I order a video?",
-            a: "Sign up, buy a pack, then open Your Projects and press Submit a project. A short form asks whether you have a script, what the goal is, the length, format, voice-over, where it will run and your deadline - and you can attach files. Then we get to work.",
+            a: "Sign up, choose a plan or a single video, and fill in who the invoice is for. We email you the invoice with our bank details, and you have 7 days to pay it by bank transfer. When the payment arrives, your video time is added to your account. Then open Your Projects and press Submit a project. A short form asks whether you have a script, what the goal is, the length, format, voice-over, where it will run and your deadline - and you can attach files. Then we get to work.",
           },
           {
             id: "follow-project",
@@ -2343,7 +2392,7 @@ export const en = {
           {
             id: "what-you-need",
             q: "What do you need from me to get started?",
-            a: "Your idea and a few assets are enough - product photos, your logo and brand guidelines. If you don't have a script, choose \"No, I want you to write it\" in the form and we propose one based on your brief. Scriptwriting is an add-on at $100 per 30 seconds of video (included in the Brand plan).",
+            a: "Your idea and a few assets are enough - product photos, your logo and brand guidelines. If you don't have a script, choose \"No, I want you to write it\" in the form and we propose one based on your brief. Scriptwriting is an add-on at $100 per 30 seconds of video (included in the Brand plan), and we send a separate invoice for it.",
           },
           {
             id: "revisions",
@@ -2379,12 +2428,12 @@ export const en = {
           {
             id: "formats",
             q: "What resolution and formats do I get?",
-            a: "Personal is delivered in 720p HD, Creator, Pro and Local in 1080p Full HD, and Brand and Enterprise up to 4K. You choose one aspect ratio per video - 9:16, 16:9, 1:1 or 4:5 - and the final files come ready for social media, your website or TV.",
+            a: "Personal is delivered in 720p HD, Creator, Pro and Local in 1080p Full HD, and Brand and Enterprise up to 4K. You choose one format per video - 9:16, 16:9, 1:1 or 4:5 - and the final files come ready for social media, your website or TV. You can order the same video in more formats: each extra one uses the video's length again, so a 20-second video in two formats takes 40 seconds of your video time.",
           },
           {
             id: "rights",
             q: "Do I get full commercial usage rights to the video?",
-            a: "Business plans include full commercial use, and every plan means you own your videos and source files. After final delivery the video is yours to use for advertising, social media, your website, TV and any commercial purpose.",
+            a: "Yes, on every plan. You own your videos and source files, and after final delivery the video is yours to use for advertising, social media, your website, TV and any commercial purpose.",
           },
           {
             id: "mascot",
@@ -2487,12 +2536,18 @@ export const en = {
         },
         none: {
           label: "No, I want you to write it",
-          hint: "We'll propose a script based on your brief",
+          hint: "Tell us your idea and we'll write the script",
         },
       },
-      textLabel: "Describe your idea or script",
-      textPh: "Tell us what should happen in the video…",
-      uploadLabel: "Attach a file with your script or idea",
+      textLabel: "Paste your script",
+      textPh: "Paste the script or the voiceover text here…",
+      uploadLabel: "Or attach your script",
+      ideaLabel: "Describe your idea",
+      ideaPh: "What is the video about, what should happen in it, and what should people do after watching it?",
+      ideaUploadLabel: "Attach notes, examples or a brief",
+      needOne: "Write a few lines, attach a file or paste a link to continue.",
+      price: "Scriptwriting costs $100 for every 30 seconds of video (€90 in the EU), before tax. We send a separate invoice for it.",
+      priceIncluded: "Scriptwriting is included in your plan.",
     },
     video: {
       title: "What is the main goal of the video?",
@@ -2514,9 +2569,12 @@ export const en = {
       minutes: "min",
       lengthMax: "5+ min",
       formatLabel: "What format do you need?",
+      formatHint: "One format is included. Each extra format uses the video's length again from your video time.",
       formats: {
         vertical: { label: "Vertical", hint: "9:16 - Reels, TikTok, Stories" },
         horizontal: { label: "Horizontal", hint: "16:9 - YouTube, website, TV" },
+        square: { label: "Square", hint: "1:1 - feed posts" },
+        feed: { label: "Portrait", hint: "4:5 - Instagram and Facebook feed" },
       },
     },
     style: {
@@ -2553,11 +2611,15 @@ export const en = {
     upload: {
       drop: "Drop a file here or",
       browse: "browse",
-      hint: "PDF, Word, text or images - up to 4.4 MB total",
+      hint: "Video, audio, images, logos, documents or a ZIP - up to 50 MB per file, 200 MB in total",
       remove: "Remove file",
-      errorTooLarge: "The files exceed the 4.4 MB total limit.",
+      errorTooLarge: "The files together are over the 200 MB limit. Paste a link to the rest below.",
+      errorFileTooLarge: "{name} is over 50 MB. Paste a link to it below instead.",
       errorType: "This file type is not supported.",
-      errorCount: "You can attach up to 5 files.",
+      errorCount: "You can attach up to 10 files here. For more, paste a link to a folder below.",
+      linkLabel: "File over 50 MB? Paste a link to it",
+      linkPh: "Google Drive, Dropbox, WeTransfer…",
+      linkHint: "Please check that anyone with the link can open it.",
     },
   },
   footer: {
@@ -2613,7 +2675,7 @@ export const en = {
         name: "Necessary",
         status: "Always on",
         desc: "Remember your language, theme and this cookie choice, and keep you signed in if you log in. The site does not work properly without them.",
-        cookies: "dt_consent (6 months) · sb-* sign-in session (until log out) · app-lang, theme (browser storage)",
+        cookies: "dt_consent (6 months) · sb-* sign-in session (until log out) · app-lang, theme, kb-discount (browser storage)",
       },
       analytics: {
         name: "Analytics",
@@ -2747,6 +2809,16 @@ export const en = {
     },
     skoolUrl: "",
   },
+  // The page shown for an address that does not exist (`components/not-found-panel.tsx`).
+  notFound: {
+    metaTitle: "Page not found | Keplerbay",
+    eyebrow: "Error 404",
+    title: "This page isn't here",
+    text: "The address may be mistyped, or the page has moved. Here is where most people go next.",
+    home: "Go to the home page",
+    pricing: "See the plans",
+    portfolio: "Watch our work"
+  },
   mobileNav: {
     home: "Home",
     process: "Process",
@@ -2766,6 +2838,18 @@ export const en = {
   // The emails a project sends (lib/email/project-emails.ts): the client hears about every step of their video, the
   // team about everything the client does. Placeholders: {title} {name} {client} {left} {total} {date} {kind}.
   emails: {
+    // The sign-in email (lib/email/sign-in-email.ts).
+    signIn: {
+      subject: "{code} is your Keplerbay sign-in code",
+      eyebrow: "Sign in",
+      title: "Your sign-in code",
+      titleNew: "Welcome to Keplerbay",
+      intro: "Type this code into the log-in window, or press the button to sign in on this device.",
+      codeLabel: "Your code",
+      button: "Sign in to Keplerbay",
+      expires: "The code and the button work once, and for a short time.",
+      ignore: "Didn't ask for this? You can ignore this email. Nobody can sign in without the code."
+    },
     greeting: "Hi {name},",
     greetingFallback: "Hi there,",
     signoff: "The Keplerbay team",
@@ -2924,6 +3008,7 @@ export const en = {
       }
     },
     team: {
+      submitted: { subject: "New project: {title} ({client})", title: "{client} sent a new project", intro: "{client} submitted {title}. Their brief:" },
       approved: { subject: "Approved: {title} ({client})", title: "{client} approved their video", intro: "{client} approved {title}. The project is now closed and delivered." },
       revision: { subject: "Revision requested: {title} ({client})", title: "{client} asked for a revision", intro: "{client} asked for changes to {title}:" },
       comment: { subject: "New comment: {title} ({client})", title: "{client} wrote a comment", intro: "{client} commented on {title}:" },

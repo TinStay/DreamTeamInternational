@@ -4,7 +4,7 @@ import type { VideoTypeKey } from "@/lib/services/video-types";
 /*
  * The copy of the video type pages (`/services/ai-video/<slug>`), part of the dictionary as `videoTypes`. Each page's text
  * is its own - written for one search, no paragraph shared between two pages. Prices come from `lib/pricing.ts`. These
- * are pages for businesses, and advertising a business needs a Business plan, so they quote the Business prices only (an
+ * are pages for businesses, so they quote the Business prices only, though every plan includes commercial use since 23-12-2026 (an
  * artist's own music is the one exception: the music page's `buyers` point to an Individual plan too).
  *
  * The topic of each page was picked from US search data on 10-12-2026 (searches a month): AI commercials 2,400 · corporate
@@ -175,7 +175,7 @@ export const videoTypesEn = {
       ],
       price: {
         q: "How much do social media video ads cost?",
-        a: `The Local plan is ${LOCAL} a month for 1.5 minutes of finished video: six 15-second ads, for example. The Brand plan is ${BRAND} a month for 3 minutes, or twelve 15-second ads. Both include full commercial use, which you need to advertise a business. Ad spend on the platforms is separate, and prices are before tax.`,
+        a: `The Local plan is ${LOCAL} a month for 1.5 minutes of finished video: six 15-second ads, for example. The Brand plan is ${BRAND} a month for 3 minutes, or twelve 15-second ads. Both include commercial use. Ad spend on the platforms is separate, and prices are before tax.`,
       },
       faq: [
         { q: "Do you also run the ad campaigns?", a: "No. We make the videos, and you or your marketing team run them. You get finished files that are ready to upload to each platform." },
@@ -220,7 +220,7 @@ export const videoTypesEn = {
         { q: "What do you need from me to make a product video?", a: "Clear photos from several angles, your logo, and any detail that must not change, such as a label, a color or a texture. If the product moves or has parts, a short phone video of it helps." },
         { q: "Do I have to send you the product?", a: "No. We work from photos and drawings, so nothing is shipped. That also means we can start before the product is in stock." },
         { q: "Will the label and the colors be exact?", a: "We compare every scene with your photos. If a label, a logo or a color is off because of us, the fix is free and does not count as a revision." },
-        { q: "Can I use the videos on Amazon and Shopify?", a: "Yes. Business plans include full commercial use. Tell us where the video will be uploaded and we deliver it in the right aspect ratio. Amazon also has content rules for listing videos, so check them before we write the script." },
+        { q: "Can I use the videos on Amazon and Shopify?", a: "Yes. Every plan includes commercial use. Tell us where the video will be uploaded and we deliver it in the right aspect ratio. Amazon also has content rules for listing videos, so check them before we write the script." },
         { q: "Can you make videos for a whole catalog?", a: "Yes. We agree one style on the first product, then repeat it across the range, so the whole store looks like one brand." },
       ],
     },

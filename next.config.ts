@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     // YouTube thumbnails for the home-page portfolio teaser marquee.
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
   },
+  // The 404 page for an address no route matches (`app/global-not-found.tsx`): the root layout sits under `[lang]`.
+  experimental: { globalNotFound: true },
   async redirects() {
     return [
       // The International site is English only: the bare domain opens /en (temporary, so a locale can come back later

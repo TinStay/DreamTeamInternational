@@ -60,6 +60,13 @@ async function deliver(items: { to: string | null; email: ProjectEmail | null; k
   return sent;
 }
 
+/** Who hears about a new project: the team inbox (hq@) and every team account's own address, once each. */
+async function teamRecipients(admin: Admin): Promise<string[]> {
+  const { data } = await admin.from("profiles").select("email").eq("is_team", true);
+  const team = Array.isArray(data) ? data.map((row) => String(row.email ?? "").trim()).filter(Boolean) : [];
+  return [...new Map([teamInbox(), ...team].map((address) => [address.toLowerCase(), address])).values()];
+}
+
 const done = (sent: number): NotifyResult => ({ status: sent > 0 ? "sent" : "skipped", sent });
 
 export async function notifyProjectEvent(caller: Caller, input: NotifyInput, origin: string): Promise<NotifyResult> {
@@ -72,12 +79,20 @@ export async function notifyProjectEvent(caller: Caller, input: NotifyInput, ori
   const client = { name: owner.name, email: owner.email };
 
   switch (input.event) {
-    // The client sent a new project: their confirmation (the team already gets the brief from /api/quote).
+    // The client sent a new project: their confirmation, and the brief to the team - the inbox and each team
+    // account (the owner, 23-12-2026).
     case "submitted": {
       if (!isOwner) return { status: "forbidden", sent: 0 };
       const fresh = Date.now() - new Date(p.createdAt).getTime() < 60 * 60 * 1000;
       if (!fresh) return done(0);
-      return done(await deliver([{ to: owner.email, email: submittedEmail(p, owner.name, origin), key: `submitted:${p.id}`, tag: "submitted" }]));
+      const alert = teamAlertEmail(p, client, { kind: "submitted", brief: p.brief ?? "", answers: p.briefAnswers }, origin);
+      const team = await teamRecipients(admin);
+      return done(
+        await deliver([
+          { to: owner.email, email: submittedEmail(p, owner.name, origin), key: `submitted:${p.id}`, tag: "submitted" },
+          ...team.map((to) => ({ to, email: alert, key: `team-submitted:${p.id}:${to}`, tag: "team_submitted", replyTo: owner.email ?? undefined })),
+        ]),
+      );
     }
 
     // The team moved the project on: the stage it is in now decides the email (once per stage and revision round).

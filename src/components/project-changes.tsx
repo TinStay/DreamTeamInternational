@@ -407,9 +407,11 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
   const current = project.durationSeconds ?? 0;
   const soonest = minDeadline();
   const [date, setDate] = useState(() => (project.dueDate && project.dueDate.slice(0, 10) >= soonest ? project.dueDate.slice(0, 10) : soonest));
-  const maxExtra = maxExtraSeconds(current, balance);
-  const [extra, setExtra] = useState(Math.min(DURATION_STEP * 2, maxExtra) || DURATION_STEP);
   const owned = formatsOf(project.format);
+  // A film in several formats grows in each of them (`request_project_change()` counts the same way).
+  const formats = Math.max(1, owned.length);
+  const maxExtra = maxExtraSeconds(current, balance, formats);
+  const [extra, setExtra] = useState(Math.min(DURATION_STEP * 2, maxExtra) || DURATION_STEP);
   const [format, setFormat] = useState<FormatKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -464,7 +466,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
     );
   } else if (kind === "duration") {
     const d = c.duration;
-    const split = splitCost(extra, balance);
+    const split = splitCost(extra * formats, balance);
     costSeconds = split.fromBalance;
     costCents = split.cents;
     bought = split.bought;
@@ -480,18 +482,18 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
           <motion.div initial={false} animate={{ width: pct(current) }} className={cn("absolute inset-y-0 left-0", PEARL)} />
           <motion.div
             initial={false}
-            animate={{ left: pct(current), width: pct(split.fromBalance) }}
+            animate={{ left: pct(current), width: pct(split.fromBalance / formats) }}
             transition={{ type: "spring", stiffness: 220, damping: 26 }}
             className="absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgba(255,176,102,0.85)_0_8px,rgba(255,138,31,0.55)_8px_16px)] shadow-[0_0_24px_rgba(255,138,31,0.6)]"
           />
           <motion.div
             initial={false}
-            animate={{ left: pct(current + split.fromBalance), width: pct(split.bought) }}
+            animate={{ left: pct(current + split.fromBalance / formats), width: pct(split.bought / formats) }}
             transition={{ type: "spring", stiffness: 220, damping: 26 }}
             className="absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgba(251,113,133,0.85)_0_8px,rgba(225,29,72,0.5)_8px_16px)] shadow-[0_0_24px_rgba(244,63,94,0.55)]"
           />
           {/* Where the video time runs out. */}
-          {balance < maxExtra ? <span className="absolute inset-y-1 w-0.5 rounded-full bg-white/70" style={{ left: pct(current + Math.max(0, balance)) }} aria-hidden /> : null}
+          {balance / formats < maxExtra ? <span className="absolute inset-y-1 w-0.5 rounded-full bg-white/70" style={{ left: pct(current + Math.max(0, balance) / formats) }} aria-hidden /> : null}
         </div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-white/55">
           <span>
@@ -537,6 +539,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
           <p className="mt-2 text-xs text-white/45">
             {d.balanceNote.replace("{balance}", formatVideoTime(Math.max(0, balance)))} · {d.maxNote}
           </p>
+          {formats > 1 ? <p className="mt-2 text-xs text-[#ffb066]">{d.formatsNote.replace("{n}", String(formats)).replace("{total}", formatVideoTime(extra * formats))}</p> : null}
         </>
       ) : (
         <p className="rounded-xl border border-[#ff8a1f]/30 bg-[#ff7a1a]/[0.06] p-4 text-sm text-white/75">{d.noRoom}</p>
@@ -589,7 +592,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
         <p className="mb-3 text-sm font-semibold">{d.pick}</p>
         <div className="grid grid-cols-2 gap-3">{FORMAT_OPTIONS.filter((f) => f.primary).map((f, i) => option(f, i, true))}</div>
         <p className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">{d.more}</p>
-        <div className="grid grid-cols-4 gap-2">{FORMAT_OPTIONS.filter((f) => !f.primary).map((f, i) => option(f, i + 2, false))}</div>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{FORMAT_OPTIONS.filter((f) => !f.primary).map((f, i) => option(f, i + 2, false))}</div>
       </div>
     );
   } else {

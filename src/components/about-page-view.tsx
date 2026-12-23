@@ -7,7 +7,7 @@ import { IconBrandLinkedinFilled, IconUsersGroup } from "@tabler/icons-react";
 import { AccountShell, ACCOUNT_CARD } from "@/components/account-shell";
 import { WhyUsSection } from "@/components/why-us-section";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { openSignup } from "@/lib/signup-dialog";
+import { openDiscount } from "@/lib/discount";
 import { careersPath } from "@/lib/routes";
 import { bunny, bunnyMp4Url, bunnyThumbnailUrl } from "@/lib/bunny-stream";
 import { TEAM_MEMBERS } from "@/lib/team-members";
@@ -209,7 +209,7 @@ export function AboutPageView() {
             </div>
             <button
               type="button"
-              onClick={openSignup}
+              onClick={openDiscount}
               className="inline-flex min-h-14 shrink-0 cursor-pointer items-center justify-center rounded-full px-8 py-3 text-center text-[15px] font-bold text-white shadow-[0_14px_34px_-14px_rgba(255,106,20,0.85)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-12px_rgba(255,106,20,0.95)]"
               style={{ background: "linear-gradient(115deg,#ff5e00 0%,#ff8a1f 45%,#ffb066 100%)" }}
             >

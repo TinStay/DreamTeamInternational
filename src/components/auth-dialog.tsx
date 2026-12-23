@@ -52,7 +52,8 @@ const LINK = "text-white underline decoration-white/30 underline-offset-2 transi
  * the popup is open) and the way in beneath it - Google, Microsoft, or an email. Sign-up also carries the consent
  * line (Terms of Use, Privacy Policy, 18+) that has to be ticked first; a line at the foot swaps between the two modes
  * in place. It signs in for real through Supabase (`choose()`): Google and Microsoft need to be switched on in the
- * Supabase dashboard (Authentication > Providers), email works out of the box.
+ * Supabase dashboard (Authentication > Providers). Email goes through our own route (`/api/auth/email`): it sends a code to
+ * type here, and a button that signs the client in on whatever device they open it.
  */
 export function AuthDialog() {
   const { t, language } = useLanguage();
@@ -64,6 +65,9 @@ export function AuthDialog() {
   // idle -> busy (a request is out) -> sent (the email link is on its way) / error.
   const [status, setStatus] = useState<{ kind: "idle" } | { kind: "busy"; provider: Provider } | { kind: "sent"; email: string } | { kind: "error"; message: string }>({ kind: "idle" });
   const [showConsentHint, setShowConsentHint] = useState(false);
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [codeError, setCodeError] = useState(false);
   // The email link was opened (usually in a new tab) and this tab now sees the session: the "Check your inbox" step is
   // done, so the dialog closes by itself (adjusted during render, React's pattern for state that follows other state).
   const user = useAuthUser();
@@ -117,8 +121,8 @@ export function AuthDialog() {
     return () => window.clearTimeout(giveUp);
   }, [open]);
 
-  // The real thing, through Supabase: Google / Microsoft (its `azure` provider) send the browser to the provider
-  // and back to /auth/callback; email sends a one-time sign-in link (creating the account first time only on sign-up).
+  // The real thing: Google / Microsoft (Supabase's `azure` provider) send the browser to the provider and back to
+  // /auth/callback; email sends a one-time code (creating the account first time only on sign-up).
   const choose = async (provider: Provider) => {
     if (signup && !agreed) {
       setShowConsentHint(true);
@@ -130,27 +134,26 @@ export function AuthDialog() {
       return;
     }
     setStatus({ kind: "busy", provider });
-    const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextRef.current ?? myProjectsPath(language))}`;
 
     if (provider === "email") {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: {
-          emailRedirectTo: redirectTo,
-          shouldCreateUser: signup,
-          data: signup ? { terms_accepted_at: new Date().toISOString(), age_confirmed: true } : undefined,
-        },
-      });
-      if (error) {
-        const noAccount = !signup && /signups not allowed|not found/i.test(error.message);
-        setStatus({ kind: "error", message: noAccount ? s.noAccount : error.message || s.errorGeneric });
-      } else {
-        setStatus({ kind: "sent", email: email.trim() });
+      const address = email.trim();
+      const res = await fetch("/api/auth/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: address, mode, agreed, next: nextRef.current }),
+      }).catch(() => null);
+      if (res?.ok) {
+        setCode("");
+        setStatus({ kind: "sent", email: address });
+        return;
       }
+      const reason = ((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "";
+      setStatus({ kind: "error", message: (s.emailErrors as Record<string, string>)[reason] ?? s.errorGeneric });
       return;
     }
 
+    const supabase = createClient();
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextRef.current ?? myProjectsPath(language))}`;
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: provider === "microsoft" ? "azure" : provider,
       options: { redirectTo, scopes: provider === "microsoft" ? "email" : undefined, skipBrowserRedirect: true },
@@ -171,6 +174,23 @@ export function AuthDialog() {
       // Cross-origin refusal: navigate anyway.
     }
     window.location.assign(data.url);
+  };
+
+  // The code from the email, typed into the window that asked for it.
+  const verify = async (e: FormEvent) => {
+    e.preventDefault();
+    if (status.kind !== "sent" || checking) return;
+    setChecking(true);
+    setCodeError(false);
+    const { error } = await createClient()
+      .auth.verifyOtp({ email: status.email.toLowerCase(), token: code.replace(/\s+/g, ""), type: "email" })
+      .catch(() => ({ error: true }));
+    if (error) {
+      setChecking(false);
+      setCodeError(true);
+      return;
+    }
+    window.location.assign(nextRef.current ?? myProjectsPath(language));
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -364,13 +384,44 @@ export function AuthDialog() {
             ) : null}
 
             {status.kind === "sent" ? (
-              <div role="status" className="relative mt-4 flex items-start gap-3 rounded-xl border border-[#ff7a1a]/35 bg-[#ff7a1a]/[0.08] p-4 text-sm leading-relaxed text-white/85">
-                <IconMailCheck className="mt-0.5 size-5 shrink-0 text-[#ffb066]" aria-hidden />
-                <span>
-                  <span className="font-semibold text-white">{s.sentTitle}</span> {s.sentBefore} <span className="font-semibold text-white">{status.email}</span>
-                  {s.sentAfter}
-                </span>
-              </div>
+              <form onSubmit={verify} className="relative mt-4 rounded-xl border border-[#ff7a1a]/35 bg-[#ff7a1a]/[0.08] p-4 text-sm leading-relaxed text-white/85">
+                <p role="status" className="flex items-start gap-3">
+                  <IconMailCheck className="mt-0.5 size-5 shrink-0 text-[#ffb066]" aria-hidden />
+                  <span>
+                    <span className="font-semibold text-white">{s.sentTitle}</span> {s.sentBefore} <span className="font-semibold break-all text-white">{status.email}</span>
+                    {s.sentAfter}
+                  </span>
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <input
+                    aria-label={s.codeLabel}
+                    value={code}
+                    onChange={(e) => {
+                      setCode(e.target.value.replace(/[^\d]/g, "").slice(0, 10));
+                      setCodeError(false);
+                    }}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    required
+                    placeholder={s.codeLabel}
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-4 text-lg font-bold tracking-[0.2em] text-white outline-none transition-[border-color] duration-200 placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-white/40 focus:border-[#ff8a1f]/70"
+                  />
+                  <button
+                    type="submit"
+                    disabled={checking || code.length < 6}
+                    className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#141518] transition-[transform,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                  >
+                    {checking ? <IconLoader2 className="size-4 animate-spin" aria-hidden /> : null}
+                    {s.codeButton}
+                  </button>
+                </div>
+                {codeError ? (
+                  <p role="alert" className="mt-2 text-[13px] text-red-200">
+                    {s.codeError}
+                  </p>
+                ) : null}
+              </form>
             ) : null}
 
             {status.kind === "error" ? (

@@ -13,8 +13,11 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { EMAIL_RE } from "@/lib/server/form-guards";
 import { MODAL_BACKDROP_Z, MODAL_CONTENT_Z, MODAL_CONTROL_Z } from "@/lib/modal-layer";
-import { QUOTE_FORM_DEFAULTS, formatLengthSec, isQuoteStepValid, type QuoteFieldUpdater, type QuoteFormData } from "@/lib/quote-form/constants";
+import { QUOTE_FORM_DEFAULTS, filmCost, formatLengthSec, isQuoteStepValid, type QuoteFieldUpdater, type QuoteFormData } from "@/lib/quote-form/constants";
 import { projectFromRow, type ClientProject } from "@/lib/client-projects";
+import { FORMAT_OPTIONS } from "@/lib/project-changes";
+import { PLAN_REVISIONS } from "@/lib/pricing";
+import { uploadWithProgress } from "@/lib/supabase/storage";
 import { formatDateDisplay } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/client";
 import { notifyCreditsChanged, useCredits } from "@/lib/supabase/use-credits";
@@ -22,6 +25,7 @@ import { formatVideoTime } from "@/lib/account-info";
 import { pricingPath } from "@/lib/routes";
 import Link from "next/link";
 import type { CreditSummary } from "@/lib/credits";
+import { hasLink } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 /** The website's video order form, minus its last (contact) screen - the client is signed in, so we already know who they are. */
@@ -42,12 +46,9 @@ const sumBytes = (files: File[]) => files.reduce((n, f) => n + f.size, 0);
  * "Submit a project": the video order form in a popup - the same four steps as the Keplerbay site's form (script, goal,
  * video details, distribution and timing) with a progress bar, ending in Submit instead of the contact screen. Submitting
  * creates the project in the client's account right away (Supabase `projects`, status "Brief received", with everything they
- * answered) and lets our team know by email (with any files they attached). In sample mode nothing is saved: the project is
+ * answered); the server then emails the client a confirmation and the team the brief (`notifyProject`, `submitted`). In sample mode nothing is saved: the project is
  * only added to the page.
  */
-/** Whether a new project also emails the team (`/api/quote`). Off for now: the admin dashboard lists every new project. */
-const TEAM_EMAIL_ON_NEW_PROJECT: boolean = false;
-
 export function SubmitProjectDialog({
   open,
   onOpenChange,
@@ -70,16 +71,20 @@ export function SubmitProjectDialog({
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [upload, setUpload] = useState<{ n: number; total: number; pct: number } | null>(null);
 
   const credits = useCredits(!sample, sample ? SAMPLE_CREDITS : undefined);
   const available = credits?.balance ?? 0;
   // The project spends the length they chose (if they said "you recommend", the length shown is what is reserved).
-  const needed = data.lengthSec;
+  // One format is included; each further one takes the film's length again (`submit_project()` counts the same way).
+  const needed = filmCost(data.lengthSec, data.formats);
   const short = credits !== null && needed > available;
 
   const step: Step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
-  const canProceed = isQuoteStepValid(step, data, EMAIL_RE) && !(isLast && (short || credits === null));
+  // A script or an idea has to reach us - as text, as a file or as a link.
+  const missingBrief = step === "script" && data.script !== "" && !data.scriptText.trim() && scriptFiles.length === 0 && !hasLink(data.scriptLinks);
+  const canProceed = isQuoteStepValid(step, data, EMAIL_RE) && !missingBrief && !(isLast && (short || credits === null));
   const scriptBytes = useMemo(() => sumBytes(scriptFiles), [scriptFiles]);
   const refBytes = useMemo(() => sumBytes(refFiles), [refFiles]);
 
@@ -118,6 +123,8 @@ export function SubmitProjectDialog({
     if (data.voiceover) rows.push({ label: a.voiceover, value: q.style.voices[data.voiceover] });
     if (data.platforms.length) rows.push({ label: a.platforms, value: data.platforms.map((p) => q.details.platforms[p]).join(", ") });
     if (data.refLinks.trim()) rows.push({ label: a.examples, value: data.refLinks.trim() });
+    const fileLinks = [data.scriptLinks, data.materialLinks].map((link) => link.trim()).filter(Boolean).join("\n");
+    if (fileLinks) rows.push({ label: a.links, value: fileLinks });
     rows.push({ label: a.deadline, value: data.deadlineFlexible || !data.deadline ? q.details.noDeadline : formatDateDisplay(data.deadline) });
     if (data.notes.trim()) rows.push({ label: a.notes, value: data.notes.trim().slice(0, 4000) });
     const attached = scriptFiles.length + refFiles.length;
@@ -127,7 +134,7 @@ export function SubmitProjectDialog({
 
   const formatLabel = () => {
     if (data.formats.length === 0) return null;
-    return data.formats.map((f) => (f === "vertical" ? "9:16 vertical" : "16:9 horizontal")).join(" + ");
+    return data.formats.map((key) => FORMAT_OPTIONS.find((f) => f.key === key)?.label ?? key).join(" + ");
   };
 
   async function submit() {
@@ -140,7 +147,7 @@ export function SubmitProjectDialog({
         kind: s.kind,
         brief: data.scriptText.trim().slice(0, 10000) || null,
         format: formatLabel(),
-        duration_seconds: needed,
+        duration_seconds: data.lengthSec,
         due_date: data.deadlineFlexible || !data.deadline ? null : data.deadline,
         brief_answers: answers(),
         next_step: s.nextStep,
@@ -154,7 +161,7 @@ export function SubmitProjectDialog({
           ...row,
           id: `local-${Date.now()}`,
           status: "brief",
-          revisions_total: 2,
+          revisions_total: PLAN_REVISIONS[credits?.planKey ?? ""] ?? 2,
           revisions_used: 0,
           created_at: new Date().toISOString(),
           client_name: "You",
@@ -171,21 +178,22 @@ export function SubmitProjectDialog({
         // the folder and the row agree); the team dashboard reads them from there.
         const id = crypto.randomUUID();
         const briefFiles: { name: string; path: string; size: number }[] = [];
-        for (const file of attachments) {
-          const safe = file.name.replace(/[^\w.\- ]+/g, "_");
+        for (const [i, file] of attachments.entries()) {
+          const safe = file.name.replace(/[^\w.\- ]+/g, "_").replace(/\.{2,}/g, "."); // `submit_project()` refuses ".." in a path
           const path = `${auth.user.id}/${id}/${Date.now()}-${safe}`;
-          const { error: uploadError } = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-          if (uploadError) throw uploadError;
+          setUpload({ n: i + 1, total: attachments.length, pct: 0 });
+          await uploadWithProgress("project-files", path, file, (f) => setUpload({ n: i + 1, total: attachments.length, pct: Math.round(f * 100) }), { upsert: false });
           briefFiles.push({ name: file.name, path, size: file.size });
         }
 
+        setUpload(null);
         const { data: inserted, error: insertError } = await supabase.rpc("submit_project", {
           p_id: id,
           p_title: row.title,
           p_kind: row.kind,
           p_brief: row.brief,
           p_format: row.format,
-          p_duration: needed,
+          p_duration: data.lengthSec,
           p_due: row.due_date,
           p_answers: row.brief_answers,
           p_next_step: row.next_step,
@@ -195,29 +203,8 @@ export function SubmitProjectDialog({
         });
         if (insertError || !inserted) throw insertError ?? new Error("insert failed");
         project = projectFromRow(inserted as Record<string, unknown>);
-        // The client's "brief received" email.
+        // The client's "brief received" email, and the new brief to the team.
         notifyProject(project.id, "submitted");
-
-        // The team's email about a new project (no attachments: the files are in the dashboard). Switched off for now
-        // (`TEAM_EMAIL_ON_NEW_PROJECT`, the owner, 11-12-2026): the team reads new projects in the admin dashboard.
-        if (TEAM_EMAIL_ON_NEW_PROJECT) try {
-          const fd = new FormData();
-          fd.append(
-            "payload",
-            JSON.stringify({
-              ...data,
-              service: "video",
-              name: clientName,
-              email: auth.user.email ?? "",
-              termsAccepted: true,
-              notes: [`New project in the dashboard: ${project.title} (${project.id})`, attachments.length ? `Files (${attachments.length}): ${attachments.map((f) => f.name).join(", ")}` : "", data.notes].filter(Boolean).join("\n\n"),
-              language,
-            })
-          );
-          await fetch("/api/quote", { method: "POST", body: fd });
-        } catch {
-          /* the dashboard has it */
-        }
       }
 
       notifyCreditsChanged();
@@ -225,8 +212,10 @@ export function SubmitProjectDialog({
       onOpenChange(false);
       reset();
     } catch (e) {
-      setError(String((e as { message?: string })?.message ?? "").includes("insufficient_credits") ? s.insufficient : s.error);
+      const message = String((e as { message?: string })?.message ?? "");
+      setError(message.includes("insufficient_credits") ? s.insufficient : message.includes("upload_failed") ? s.uploadError : s.error);
     } finally {
+      setUpload(null);
       setSubmitting(false);
     }
   }
@@ -293,7 +282,7 @@ export function SubmitProjectDialog({
           >
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8">
               <motion.div key={step} variants={enter} initial="hidden" animate="visible">
-                {step === "script" && <ScriptStep data={data} update={update} scriptFiles={scriptFiles} onScriptFiles={setScriptFiles} otherBytes={refBytes} />}
+                {step === "script" && <ScriptStep data={data} update={update} scriptFiles={scriptFiles} onScriptFiles={setScriptFiles} otherBytes={refBytes} scriptIncluded={credits?.planKey === "brand" || credits?.planKey === "enterprise"} />}
                 {step === "goal" && <GoalStep data={data} update={update} />}
                 {step === "video" && <VideoStep data={data} update={update} refFiles={refFiles} onRefFiles={setRefFiles} otherBytes={scriptBytes} />}
                 {step === "details" && (
@@ -324,6 +313,7 @@ export function SubmitProjectDialog({
                   ) : (
                     s.cost.replace("{needed}", formatVideoTime(needed)).replace("{available}", formatVideoTime(available))
                   )}
+                  {data.formats.length > 1 ? ` ${s.formatsCost.replace("{length}", formatVideoTime(data.lengthSec)).replace("{n}", String(data.formats.length))}` : ""}
                 </p>
               ) : null}
               {error ? (
@@ -347,7 +337,7 @@ export function SubmitProjectDialog({
                   disabled={!canProceed || submitting}
                   className="group inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[linear-gradient(115deg,#ff5e00_0%,#ff8a1f_45%,#ffb066_100%)] px-6 text-sm font-bold text-white shadow-[0_14px_34px_-14px_rgba(255,106,20,0.85)] transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-12px_rgba(255,106,20,1)] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:translate-y-0"
                 >
-                  {isLast ? (submitting ? q.sending : s.submit) : q.next}
+                  {isLast ? (upload ? s.uploading.replace("{n}", String(upload.n)).replace("{total}", String(upload.total)).replace("{pct}", String(upload.pct)) : submitting ? q.sending : s.submit) : q.next}
                   {submitting ? (
                     <IconLoader2 className="size-4 animate-spin" aria-hidden />
                   ) : isLast ? (

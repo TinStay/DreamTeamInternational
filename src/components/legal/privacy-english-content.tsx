@@ -66,9 +66,9 @@ export function PrivacyEnglishContent() {
         <li>
           <strong>Commercial information:</strong>{" "}the packs and subscriptions you buy, your plan and its status, your
           balance of video seconds and how it changed, your billing address and any tax ID, your invoices and your payment
-          history. Card payments are processed by <strong>Stripe</strong>, which collects your payment details under its own
-          privacy notice. We never see or store your full card or bank account number. Stripe tells us whether a payment
-          succeeded, and we keep the payment reference and the plan you bought.
+          history. You pay by bank transfer, so we also receive what your bank sends with it: the name on the
+          account, the account number and the payment reference. Our invoices are written with <strong>Stripe</strong>,
+          which receives your name, email, billing address, tax ID and what you ordered.
         </li>
         <li>
           <strong>Content you give us:</strong>{" "}your project briefs and answers, the scripts, images, videos, audio and other
@@ -93,7 +93,7 @@ export function PrivacyEnglishContent() {
       <h2>3. How we use it</h2>
       <ul>
         <li>To create and run your account and sign you in.</li>
-        <li>To sell you packs and subscriptions, take payment through Stripe, and add your video seconds once the payment is collected.</li>
+        <li>To sell you packs and subscriptions, send your invoices, and add your video seconds once the payment arrives.</li>
         <li>To produce, review and deliver your videos, and to manage your projects, revisions and comments.</li>
         <li>To reply to your inquiries and give you support.</li>
         <li>To send you service messages, such as order, project and account notices.</li>
@@ -138,8 +138,9 @@ export function PrivacyEnglishContent() {
           <ul>
             <li>Vercel: hosting, and cookieless visit counts.</li>
             <li>Supabase: accounts, sign-in, our database, and private file storage for your projects and deliveries.</li>
-            <li>Stripe: checkout, card payments, subscriptions, invoices and tax calculation.</li>
-            <li>Resend: email delivery.</li>
+            <li>Stripe: writing our invoices, keeping track of subscriptions, and calculating tax.</li>
+            <li>Our bank: receiving your transfers and sending refunds.</li>
+            <li>Resend: delivery of our emails, including sign-in codes and invoices.</li>
             <li>Bunny Stream and YouTube: video hosting for our own portfolio.</li>
             <li>The AI production tools we use to make your video.</li>
             <li>Google and Microsoft: only if you choose them to sign in.</li>
@@ -198,7 +199,7 @@ export function PrivacyEnglishContent() {
       <h2>6. Cookies, Global Privacy Control and Do Not Track</h2>
       <p>
         By itself the website stores only what it needs to work: your language and theme, your cookie choice (the{" "}
-        <code>dt_consent</code> cookie, kept for six months) and, if you sign in, the session cookies that keep you signed in
+        <code>dt_consent</code> cookie, kept for six months), your discount code if you open it, and, if you sign in, the session cookies that keep you signed in
         (<code>sb-*</code>, set by Supabase and removed when you sign out or the session expires). Everything else runs only
         after you agree in the cookie banner. You can change or withdraw your choice at any time from &ldquo;Cookies&rdquo;
         in the footer.

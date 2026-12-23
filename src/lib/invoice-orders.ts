@@ -96,6 +96,12 @@ export async function voidOpenOrderInvoices(stripe: Stripe, customer: string, ma
   return orders;
 }
 
+/** Whether an order invoice that `match`es is still waiting for its payment. Throws when Stripe cannot be read. */
+export async function hasOpenOrderInvoice(stripe: Stripe, customer: string, match: (m: Stripe.Metadata) => boolean): Promise<boolean> {
+  const open = await stripe.invoices.list({ customer, status: "open", limit: 100 });
+  return open.data.some((inv) => isInvoiceOrder(inv.metadata ?? {}) && match(inv.metadata ?? {}));
+}
+
 /** Days past an order invoice's due date before the daily job voids it (`voidOverdueOrderInvoices`). */
 export const INVOICE_GRACE_DAYS = 3;
 

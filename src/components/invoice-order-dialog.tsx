@@ -9,6 +9,7 @@ import { formatMoney } from "@/components/invoice-list";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { countryOptions } from "@/lib/countries";
 import { EU_COUNTRIES } from "@/lib/invoice-profiles";
+import { LAUNCH_DISCOUNT, discountPercent, rememberedDiscount } from "@/lib/discount";
 import { formatDateDisplay } from "@/lib/dates";
 import { refundsPath, termsPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export function InvoiceOrderDialog({
   price,
   renewal,
   afterPaid,
+  discountable = false,
   submit,
 }: {
   open: boolean;
@@ -49,12 +51,15 @@ export function InvoiceOrderDialog({
   /** What is being ordered, e.g. "Creator - monthly plan". */
   title: string;
   /** Its price before tax, e.g. "$389.00 / month" - or a function of the billing country picked in the window (euro in the EU). */
-  price: string | ((country: string) => string);
-  /** The renewal sentence of a plan (subscriptions only). */
-  renewal?: string | null;
+  price: string | ((country: string, percentOff?: number) => string);
+  /** The renewal sentence of a plan (subscriptions only); a function when it depends on the country and the discount. */
+  renewal?: string | null | ((country: string, percentOff: number) => string);
+  /** Shows the discount code's field (`lib/discount.ts`) - only for a client's first order. */
+  discountable?: boolean;
   /** What happens once the invoice is paid. */
   afterPaid: string;
-  submit: (details: OrderDetails) => Promise<OrderResult>;
+  /** `code`: the discount code applied, when there is one. */
+  submit: (details: OrderDetails, code?: string) => Promise<OrderResult>;
 }) {
   const { t, language } = useLanguage();
   const c = t.plans.invoiceOrder;
@@ -68,6 +73,11 @@ export function InvoiceOrderDialog({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<SentInvoice | null>(null);
+  // The discount code: what is typed, the percent it gives once applied, and what is wrong with it.
+  const [firstOrder, setFirstOrder] = useState(false);
+  const [code, setCode] = useState("");
+  const [percent, setPercent] = useState(0);
+  const [codeError, setCodeError] = useState<string | null>(null);
   const countries = useMemo(() => countryOptions(), []);
 
   // Opened: start from what Stripe already holds for the client.
@@ -76,10 +86,16 @@ export function InvoiceOrderDialog({
     let alive = true;
     fetch("/api/checkout", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((json: { email?: string; name?: string; company?: boolean; companyNumber?: string; companyVat?: string; payBy?: "bank" | "link"; address?: Partial<Form> | null } | null) => {
+      .then((json: { email?: string; name?: string; company?: boolean; companyNumber?: string; companyVat?: string; payBy?: "bank" | "link"; firstOrder?: boolean; address?: Partial<Form> | null } | null) => {
         if (!alive) return;
         if (json) {
           setEmail(json.email ?? "");
+          // Claimed from the banner in this browser: applied at once, on a first order only.
+          const saved = json.firstOrder ? rememberedDiscount() : "";
+          setFirstOrder(Boolean(json.firstOrder));
+          setCode(saved);
+          setPercent(discountPercent(saved) ?? 0);
+          setCodeError(null);
           setPayBy(json.payBy === "bank" ? "bank" : "link");
           setFixedCompany(Boolean(json.company) && !json.companyNumber);
           setAsCompany(Boolean(json.companyNumber));
@@ -110,7 +126,14 @@ export function InvoiceOrderDialog({
     setError(null);
     const { name, companyNumber, companyVat, country, state, ...rest } = form;
     const vat = EU_COUNTRIES.has(country) ? companyVat.trim() : "";
-    const result = await submit({ name, address: { ...rest, country, ...(state.trim() ? { state } : {}) }, ...(fixedCompany ? {} : { company: asCompany ? { number: companyNumber, ...(vat ? { vat } : {}) } : null }) }).catch((): OrderResult => ({ error: "failed" }));
+    // A code left in the field without Apply is applied now; one that does not work stops the order, so nobody is invoiced
+    // the full price while believing the discount is on.
+    if (discountable && code.trim() && !applyCode()) {
+      setSending(false);
+      return;
+    }
+    const details: OrderDetails = { name, address: { ...rest, country, ...(state.trim() ? { state } : {}) }, ...(fixedCompany ? {} : { company: asCompany ? { number: companyNumber, ...(vat ? { vat } : {}) } : null }) };
+    const result = await (discountable && code.trim() ? submit(details, code.trim()) : submit(details)).catch((): OrderResult => ({ error: "failed" }));
     setSending(false);
     if (result.invoice) {
       setSent(result.invoice);
@@ -118,6 +141,16 @@ export function InvoiceOrderDialog({
     }
     setError((c.errors as Record<string, string>)[result.error ?? ""] ?? c.errors.failed);
   }
+
+  /** Checks the typed code; the server checks it again. Returns whether it is on. */
+  function applyCode(): boolean {
+    const found = discountPercent(code);
+    const wrong = !found ? c.errors.invalid_code : !firstOrder ? c.errors.code_used : null;
+    setPercent(wrong ? 0 : (found ?? 0));
+    setCodeError(wrong);
+    return !wrong;
+  }
+  const renewalText = typeof renewal === "function" ? renewal(form.country, percent) : renewal;
 
   const set = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const usState = form.country === "US";
@@ -167,7 +200,14 @@ export function InvoiceOrderDialog({
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ff8a1f]">{c.eyebrow}</p>
             <DialogTitle className="mt-2 pr-12 font-heading text-3xl font-black uppercase leading-none">{title}</DialogTitle>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-heading text-2xl font-black tracking-[-0.01em]">{typeof price === "function" ? price(form.country) : price}</span>
+              {percent > 0 && typeof price === "function" ? (
+                <>
+                  <span className="text-base text-white/45 line-through">{price(form.country)}</span>
+                  <span className="font-heading text-2xl font-black tracking-[-0.01em]">{price(form.country, percent)}</span>
+                </>
+              ) : (
+                <span className="font-heading text-2xl font-black tracking-[-0.01em]">{typeof price === "function" ? price(form.country) : price}</span>
+              )}
               <span className="text-[13px] text-[#9a9ba3]">{c.plusTax}</span>
             </p>
             <DialogDescription className="mt-4 rounded-xl border border-white/[0.09] bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-white/75">
@@ -245,10 +285,39 @@ export function InvoiceOrderDialog({
                   <input className={FIELD} value={form.state} onChange={set("state")} required maxLength={40} placeholder="NY" autoComplete="address-level1" />
                 </label>
               ) : null}
+              {discountable ? (
+                <div className="sm:col-span-2">
+                  <label htmlFor="order-code" className={LABEL}>
+                    {c.code}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="order-code"
+                      className={cn(FIELD, "uppercase placeholder:normal-case")}
+                      value={code}
+                      onChange={(e) => {
+                        setCode(e.target.value);
+                        setPercent(0);
+                        setCodeError(null);
+                      }}
+                      maxLength={40}
+                      autoComplete="off"
+                      placeholder={c.codePlaceholder}
+                      aria-describedby="order-code-note"
+                    />
+                    <button type="button" onClick={applyCode} disabled={!code.trim() || percent > 0} className={cn(PILL, "shrink-0 rounded-xl border border-white/20 px-5 text-white/85 hover:bg-white/10 disabled:cursor-default")}>
+                      {percent > 0 ? c.codeApplied : c.codeApply}
+                    </button>
+                  </div>
+                  <p id="order-code-note" role={codeError ? "alert" : undefined} className={cn("mt-1.5 text-[13px]", codeError ? "text-red-200" : percent > 0 ? "text-[#4ade80]" : "text-white/45")}>
+                    {codeError ?? (percent > 0 ? c.codeOn.replace("{n}", String(percent)) : firstOrder ? c.codeHint.replace("{n}", String(LAUNCH_DISCOUNT.percent)) : "")}
+                  </p>
+                </div>
+              ) : null}
             </fieldset>
 
             <p className="mt-5 text-xs leading-relaxed text-white/50">
-              {renewal ? `${renewal} ` : ""}
+              {renewalText ? `${renewalText} ` : ""}
               {c.consentBefore}{" "}
               <Link href={termsPath(language)} target="_blank" className="font-semibold text-white/75 underline decoration-white/30 underline-offset-4 transition-colors duration-200 hover:text-white">
                 {c.terms}

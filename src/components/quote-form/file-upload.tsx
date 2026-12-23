@@ -4,12 +4,14 @@ import * as React from "react";
 import { IconFileText, IconPhoto, IconUpload, IconX } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
 import {
-  UPLOAD_ACCEPT,
-  UPLOAD_MAX_FILES_PER_FIELD,
-  UPLOAD_MAX_TOTAL_BYTES,
-  isAllowedUploadName,
+  BRIEF_ACCEPT,
+  BRIEF_MAX_FILES_PER_FIELD,
+  BRIEF_MAX_FILE_BYTES,
+  BRIEF_MAX_TOTAL_BYTES,
+  isAllowedBriefFile,
 } from "@/lib/quote-form/constants";
 
 function formatBytes(bytes: number): string {
@@ -19,28 +21,34 @@ function formatBytes(bytes: number): string {
 }
 
 function isImageName(name: string): boolean {
-  return /\.(png|jpe?g|webp|gif)$/i.test(name);
+  return /\.(png|jpe?g|webp|gif|heic|tiff?|svg)$/i.test(name);
 }
 
 export type FileUploadFieldProps = {
   id: string;
   files: File[];
   onChange: (files: File[]) => void;
-  /** Bytes already used by the *other* upload field (shared 4 MB budget). */
+  /** Bytes already used by the *other* upload field (shared total budget). */
   otherBytes?: number;
+  /** A link in place of a file that is too big to attach. */
+  link: string;
+  onLink: (link: string) => void;
   className?: string;
 };
 
 /**
- * Drag & drop / click-to-browse upload for the quote form (script + reference
- * assets). Client-side validation mirrors `/api/quote`: extension allowlist,
- * per-field file count, shared total-size budget.
+ * Drag & drop / click-to-browse upload for a project's brief (script + reference
+ * assets): an extension list, a size per file, a file count per field and a
+ * shared total. The files go straight to Supabase Storage. Under it, a field for a
+ * link to anything bigger.
  */
 export function FileUploadField({
   id,
   files,
   onChange,
   otherBytes = 0,
+  link,
+  onLink,
   className,
 }: FileUploadFieldProps) {
   const { t } = useLanguage();
@@ -58,15 +66,19 @@ export function FileUploadField({
     for (const file of Array.from(incoming)) {
       // Skip duplicates first (repeated drops must not trip count/size errors).
       if (next.some((f) => f.name === file.name && f.size === file.size)) continue;
-      if (next.length >= UPLOAD_MAX_FILES_PER_FIELD) {
+      if (next.length >= BRIEF_MAX_FILES_PER_FIELD) {
         nextError = u.errorCount;
         break;
       }
-      if (!isAllowedUploadName(file.name)) {
+      if (!isAllowedBriefFile(file.name)) {
         nextError = u.errorType;
         continue;
       }
-      if (total + file.size > UPLOAD_MAX_TOTAL_BYTES) {
+      if (file.size > BRIEF_MAX_FILE_BYTES) {
+        nextError = u.errorFileTooLarge.replace("{name}", file.name);
+        continue;
+      }
+      if (total + file.size > BRIEF_MAX_TOTAL_BYTES) {
         nextError = u.errorTooLarge;
         continue;
       }
@@ -130,7 +142,7 @@ export function FileUploadField({
           id={id}
           type="file"
           multiple
-          accept={UPLOAD_ACCEPT}
+          accept={BRIEF_ACCEPT}
           className="hidden"
           onChange={(e) => {
             if (e.target.files) addFiles(e.target.files);
@@ -145,6 +157,21 @@ export function FileUploadField({
           {error}
         </p>
       ) : null}
+
+      <label htmlFor={`${id}-link`} className="mt-3 mb-1.5 block text-[13px] text-muted-foreground">
+        {u.linkLabel}
+      </label>
+      <Input
+        id={`${id}-link`}
+        value={link}
+        onChange={(e) => onLink(e.target.value)}
+        placeholder={u.linkPh}
+        inputMode="url"
+        maxLength={1000}
+        aria-describedby={`${id}-link-hint`}
+        className="h-9 border-border/40 bg-card-elevated"
+      />
+      <p id={`${id}-link-hint`} className="mt-1.5 text-xs text-muted-foreground">{u.linkHint}</p>
 
       {files.length > 0 ? (
         <ul className="mt-3 space-y-2">

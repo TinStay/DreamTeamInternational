@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
  * own `upload` has no progress, and a finished film can be hundreds of MB. Row level security on `storage.objects`
  * decides who may write where (supabase/team.sql, supabase/delivery.sql). Resolves on success, rejects with an Error.
  */
-export async function uploadWithProgress(bucket: string, path: string, file: File, onProgress?: (fraction: number) => void): Promise<void> {
+export async function uploadWithProgress(bucket: string, path: string, file: File, onProgress?: (fraction: number) => void, { upsert = true }: { upsert?: boolean } = {}): Promise<void> {
   const supabase = createClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -19,7 +19,8 @@ export async function uploadWithProgress(bucket: string, path: string, file: Fil
     xhr.open("POST", url);
     xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.setRequestHeader("apikey", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
-    xhr.setRequestHeader("x-upsert", "true");
+    // A client may only add files to their folder, never replace one (`project-files` has no update policy).
+    xhr.setRequestHeader("x-upsert", String(upsert));
     xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
     xhr.setRequestHeader("cache-control", "max-age=3600");
     xhr.upload.onprogress = (e) => {

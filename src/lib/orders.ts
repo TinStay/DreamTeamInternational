@@ -30,6 +30,17 @@ export async function createPendingOrder(spec: CheckoutSpec, userId: string, bil
   return error || !data ? null : String(data.id);
 }
 
+/**
+ * Whether the client has never paid for an order - what the first-order discount asks. `false` when it cannot be read:
+ * a discount is never given on a guess.
+ */
+export async function isFirstOrder(userId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  if (!admin) return false;
+  const { count, error } = await admin.from("orders").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "paid");
+  return !error && count === 0;
+}
+
 /** Updates an order (best effort - an order is a record; the credits never wait on it). */
 export async function updateOrder(orderId: string | null | undefined, patch: Partial<{ status: OrderStatus; stripe_session_id: string; stripe_subscription_id: string; paid_at: string }>) {
   if (!orderId) return;

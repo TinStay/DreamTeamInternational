@@ -4,7 +4,7 @@ import { termsPath } from "@/lib/routes";
 
 /**
  * The English refund policy. DT A I is the seller, so this is our own promise: 14 days on video time not yet used, free fixes, a refund when we cannot deliver, and the legal
- * withdrawal right of EU and UK consumers. Refunds are made by hand in Stripe, and the video time is taken back with an
+ * withdrawal right of EU and UK consumers. Refunds are made by hand, by bank transfer, and the video time is taken back with an
  * adjustment in the team's Clients tab.
  */
 function Mail() {
@@ -16,12 +16,12 @@ export function RefundsEnglishContent() {
     <>
       <p className="not-prose text-[0.9375rem] leading-relaxed text-muted-foreground">
         This policy explains how refunds work for orders placed with Keplerbay, the trading name of DT A I. DT A I is the
-        seller of every order, and card payments are processed by Stripe.
+        seller of every order, and orders are paid by bank transfer to an invoice.
       </p>
 
       <h2>1. Changed your mind</h2>
       <p>
-        You can ask for a full refund within 14 days of a purchase, for any video time from that purchase you have not used.
+        You can ask for a full refund within 14 days of paying for an order, for any video time from that order you have not used.
         You do not need to give a reason. To ask, write to <Mail /> from the email address on your account.
       </p>
 
@@ -41,7 +41,7 @@ export function RefundsEnglishContent() {
       <h2>4. Your legal rights</h2>
       <p>
         Consumers in the EU and the UK have a legal right to withdraw from an online purchase within 14 days, without giving a
-        reason. By paying, you ask us to start work during that period. If you withdraw after a project has started, you pay
+        reason. When you send an order, you ask us to start work during that period. If you withdraw after a project has started, you pay
         for the part of the work already done, and the right ends once the video has been fully delivered.
       </p>
       <p>
@@ -51,24 +51,25 @@ export function RefundsEnglishContent() {
       <h2>5. Subscriptions</h2>
       <p>
         A subscription renews automatically until you cancel it. You can cancel at any time from your account, or by writing to
-        us at <Mail />. No further payment is taken, and your plan and its video time stay available until the end of the paid
+        us at <Mail />. No further invoice is sent, and your plan and its video time stay available until the end of the paid
         period. Cancelling does not request a refund by itself, and a period already paid for is not refunded in part, except
         as described in sections 1, 3 and 4.
       </p>
 
       <h2>6. How refunds are paid</h2>
       <ul>
-        <li>A refund goes back to your original payment method, including any tax you paid on it.</li>
+        <li>A refund is sent by bank transfer to the account you paid from, including any tax you paid on it.</li>
+        <li>If you need it sent to another account in your name, write to us from the email address on your account.</li>
         <li>It usually reaches you within 5 to 10 business days, depending on your bank.</li>
         <li>When an order is refunded, the video time it bought is removed from your account.</li>
         <li>If we decline a paid change request on a project, its payment is refunded.</li>
         <li>Seconds spent on a change request are returned to your balance if we decline it or you withdraw it.</li>
       </ul>
 
-      <h2>7. Chargebacks</h2>
+      <h2>7. Orders you have not paid</h2>
       <p>
-        Please write to us before disputing a charge with your bank. A refund request is usually resolved faster, and a
-        chargeback can suspend your account while it is reviewed.
+        You do not owe anything for an order you decide not to pay. Its invoice is cancelled three days after its due date, or
+        sooner if you write to us.
       </p>
 
       <h2>8. Contact</h2>

@@ -16,6 +16,7 @@ vi.mock("@/lib/stripe", () => ({
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => null }));
 const invoicing = vi.hoisted(() => ({
   sendOrderInvoice: vi.fn(async (...args: [unknown, Record<string, unknown>]) => (void args, { id: "in_order_1", number: "000000-0090", customer_email: "client@example.com", total: 35880, total_excluding_tax: 29900, currency: "usd", created: 1794000000, due_date: 1794604800, status: "open" })),
+  hasOpenOrderInvoice: vi.fn(async (...args: [unknown, string, (m: Record<string, string>) => boolean]) => (void args, false)),
   voidOpenOrderInvoices: vi.fn(async (...args: [unknown, string, (m: Record<string, string>) => boolean]) => (void args, [] as string[])),
 }));
 vi.mock("@/lib/invoice-orders", () => invoicing);
@@ -23,7 +24,7 @@ const billing = vi.hoisted(() => ({ saveBillingDetails: vi.fn(async () => true),
 vi.mock("@/lib/billing-details", async (original) => ({ ...(await original<typeof import("@/lib/billing-details")>()), ...billing }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user: state.user } }) } }) }));
 vi.mock("@/lib/subscriptions", () => ({ hasLiveSubscription: vi.fn(async () => state.subscribed) }));
-const orders = vi.hoisted(() => ({ createPendingOrder: vi.fn(async () => "order-1"), updateOrder: vi.fn(async () => {}) }));
+const orders = vi.hoisted(() => ({ createPendingOrder: vi.fn(async () => "order-1"), updateOrder: vi.fn(async () => {}), isFirstOrder: vi.fn(async () => true) }));
 vi.mock("@/lib/orders", () => orders);
 vi.mock("@/lib/stripe-customers", () => ({ customerFor: vi.fn(async () => "cus_test_1") }));
 
@@ -39,6 +40,7 @@ beforeEach(() => {
   // The Checkout tests below run the `checkout` flow; the invoice flow (the default) has its own block.
   process.env.PURCHASE_FLOW = "checkout";
   invoicing.sendOrderInvoice.mockClear();
+  invoicing.hasOpenOrderInvoice.mockReset().mockResolvedValue(false);
   invoicing.voidOpenOrderInvoices.mockClear().mockResolvedValue([]);
   billing.saveBillingDetails.mockClear().mockResolvedValue(true);
   state.stripe = stripe;
@@ -47,6 +49,7 @@ beforeEach(() => {
   stripe.checkout.sessions.create.mockReset().mockResolvedValue({ id: "cs_test_1", url: "https://checkout.stripe.com/c/cs_test_1" });
   orders.createPendingOrder.mockClear();
   orders.updateOrder.mockClear();
+  orders.isFirstOrder.mockClear().mockResolvedValue(true);
 });
 
 describe("/api/checkout", () => {
@@ -217,6 +220,37 @@ describe("/api/checkout - paid by invoice (the default flow)", () => {
     expect(match({ purchase_type: "subscription" })).toBe(true);
     expect(match({ purchase_type: "one_time" })).toBe(false);
     expect(orders.updateOrder).toHaveBeenCalledWith("order-old", { status: "expired" });
+  });
+
+  it("takes the discount code off the first invoice only, and says what the renewal costs", async () => {
+    expect((await post({ plan: "creator", details: DETAILS, code: " launch20 " })).status).toBe(200);
+    expect(orders.createPendingOrder).toHaveBeenCalledWith(expect.objectContaining({ planKey: "creator", amountCents: 31120 }), expect.any(String), "monthly");
+    const input = invoicing.sendOrderInvoice.mock.calls[0][1] as { amountCents: number; line: string; memo: string; metadata: Record<string, string> };
+    expect(input.amountCents).toBe(31120);
+    expect(input.line).toContain("20% first order discount (list price $389.00)");
+    expect(input.memo).toContain("list price of $389.00 before tax");
+    // The renewals are priced from the metadata, so it keeps the full price.
+    expect(input.metadata).toMatchObject({ amount_cents: "38900", discount_code: "LAUNCH20", discount_percent: "20" });
+  });
+
+  it("never gives the code twice while its first invoice waits, and never voids that invoice - its transfer may be on the way", async () => {
+    invoicing.hasOpenOrderInvoice.mockImplementation(async (_s, _c, match) => match({ purchase_type: "one_time", discount_code: "LAUNCH20" }));
+    const res = await post({ plan: "personal", seconds: 20, details: DETAILS, code: "LAUNCH20" });
+    expect([res.status, await res.json()]).toEqual([409, { error: "code_waiting" }]);
+    expect(invoicing.voidOpenOrderInvoices).not.toHaveBeenCalled();
+    expect(invoicing.sendOrderInvoice).not.toHaveBeenCalled();
+    // Without the code the second order goes out, at the full price, and the first stays payable.
+    expect((await post({ plan: "personal", seconds: 20, details: DETAILS })).status).toBe(200);
+    expect(invoicing.voidOpenOrderInvoices).not.toHaveBeenCalled();
+  });
+
+  it("refuses an unknown code, and the code of a client who has paid for an order before", async () => {
+    const unknown = await post({ plan: "creator", details: DETAILS, code: "FREE100" });
+    expect([unknown.status, await unknown.json()]).toEqual([400, { error: "invalid_code" }]);
+    orders.isFirstOrder.mockResolvedValue(false);
+    const used = await post({ plan: "creator", details: DETAILS, code: "LAUNCH20" });
+    expect([used.status, await used.json()]).toEqual([409, { error: "code_used" }]);
+    expect(invoicing.sendOrderInvoice).not.toHaveBeenCalled();
   });
 
   it("still never sells a second plan to a live subscriber, and marks the order failed when Stripe refuses the invoice", async () => {

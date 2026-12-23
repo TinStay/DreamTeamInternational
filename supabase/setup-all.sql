@@ -668,6 +668,31 @@ revoke execute on function public.client_project_action(uuid, text, text) from p
 -- 3) Submitting a project: the same as credits.sql, plus bounds on everything the browser sends - text lengths, the
 --    length of the film, how many answers and files - and every attached file must sit in this client's own folder for
 --    this project (`<user id>/<project id>/...`), so a brief can never point the team at someone else's upload.
+-- How many revisions a new project gets: the client's plan as the price list promises it (`PLAN_REVISIONS`,
+-- src/lib/pricing.ts - keep the two in step). A live subscription's plan first, else the plan of the last video time
+-- they got; 2 when the time was given by hand without a plan.
+create or replace function public.plan_revisions(p_user uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case coalesce(
+      (select s.plan_key from public.subscriptions s where s.user_id = p_user and s.status in ('active', 'trialing', 'past_due') order by s.updated_at desc limit 1),
+      (select l.plan_key from public.credit_ledger l where l.user_id = p_user and l.plan_key is not null and l.seconds > 0 order by l.created_at desc limit 1)
+    )
+    when 'personal' then 1
+    when 'creator' then 1
+    when 'pro' then 2
+    when 'local' then 2
+    when 'brand' then 3
+    when 'enterprise' then 4
+    else 2
+  end;
+$$;
+revoke all on function public.plan_revisions(uuid) from public, anon, authenticated;
+
 create or replace function public.submit_project(
   p_id uuid,
   p_title text,
@@ -692,6 +717,8 @@ declare
   created public.projects;
   f jsonb;
   prefix text;
+  formats text[];
+  total integer;
 begin
   if uid is null then
     raise exception 'not_signed_in';
@@ -705,7 +732,7 @@ begin
   if char_length(btrim(coalesce(p_title, ''))) = 0 or char_length(p_title) > 200
      or char_length(coalesce(p_kind, '')) > 100
      or char_length(coalesce(p_brief, '')) > 10000
-     or char_length(coalesce(p_format, '')) > 60
+     or char_length(coalesce(p_format, '')) > 150
      or char_length(coalesce(p_next_step, '')) > 500
      or char_length(coalesce(p_client_name, '')) > 200
      or char_length(coalesce(p_client_email, '')) > 320 then
@@ -727,20 +754,29 @@ begin
     end loop;
   end if;
 
+  -- The first format is included; every other one costs the film's length again, as it does on a running project
+  -- (`request_project_change()`).
+  formats := case when btrim(coalesce(p_format, '')) = '' then array[]::text[] else string_to_array(p_format, ' + ') end;
+  if exists (select 1 from unnest(formats) as x where x not in ('9:16 vertical', '16:9 horizontal', '1:1 square', '4:5 portrait', '4:3 classic', '3:4 portrait', '21:9 cinema'))
+     or cardinality(formats) <> (select count(distinct x) from unnest(formats) as x) then
+    raise exception 'invalid_format';
+  end if;
+  total := p_duration * greatest(cardinality(formats), 1);
+
   -- One submission at a time per client, so two tabs cannot spend the same seconds twice.
   perform pg_advisory_xact_lock(hashtext(uid::text));
 
   select coalesce(sum(seconds), 0) into balance from public.credit_ledger where user_id = uid;
-  if balance < p_duration then
+  if balance < total then
     raise exception 'insufficient_credits';
   end if;
 
-  insert into public.projects (id, user_id, title, kind, status, brief, format, duration_seconds, due_date, brief_answers, next_step, brief_files, client_name, client_email)
-  values (p_id, uid, btrim(p_title), p_kind, 'brief', p_brief, p_format, p_duration, p_due, coalesce(p_answers, '[]'::jsonb), p_next_step, coalesce(p_files, '[]'::jsonb), p_client_name, p_client_email)
+  insert into public.projects (id, user_id, title, kind, status, brief, format, duration_seconds, due_date, brief_answers, next_step, brief_files, client_name, client_email, revisions_total)
+  values (p_id, uid, btrim(p_title), p_kind, 'brief', p_brief, p_format, p_duration, p_due, coalesce(p_answers, '[]'::jsonb), p_next_step, coalesce(p_files, '[]'::jsonb), p_client_name, p_client_email, public.plan_revisions(uid))
   returning * into created;
 
   insert into public.credit_ledger (user_id, seconds, kind, project_id, note)
-  values (uid, -p_duration, 'spend', created.id, left(btrim(p_title), 200));
+  values (uid, -total, 'spend', created.id, left(btrim(p_title), 200));
 
   return to_jsonb(created);
 end;
@@ -915,6 +951,7 @@ declare
   cap integer;
   new_due date;
   extra integer;
+  need integer;
   fmt text;
   days_earlier integer;
   details jsonb;
@@ -974,16 +1011,18 @@ begin
       raise exception 'over_max_length';
     end if;
     -- From the video time first; whatever is missing is bought at the one-time price.
-    cost_s := least(extra, greatest(balance, 0));
-    cost_c := (extra - cost_s) * 1190;
-    details := jsonb_build_object('from', coalesce(proj.duration_seconds, 0), 'to', coalesce(proj.duration_seconds, 0) + extra, 'extra', extra, 'bought', extra - cost_s);
+    -- A film in several formats grows in each of them.
+    need := extra * greatest(1, coalesce(array_length(string_to_array(nullif(btrim(proj.format), ''), ' + '), 1), 1));
+    cost_s := least(need, greatest(balance, 0));
+    cost_c := (need - cost_s) * 1190;
+    details := jsonb_build_object('from', coalesce(proj.duration_seconds, 0), 'to', coalesce(proj.duration_seconds, 0) + extra, 'extra', extra, 'bought', need - cost_s);
 
   elsif p_kind = 'format' then
     if proj.status not in ('brief', 'scripting', 'production', 'review') then
       raise exception 'not_allowed_now';
     end if;
     fmt := p_details ->> 'format';
-    if fmt is null or fmt not in ('9:16 vertical', '16:9 horizontal', '4:3 classic', '3:4 portrait', '1:1 square', '21:9 cinema') then
+    if fmt is null or fmt not in ('9:16 vertical', '16:9 horizontal', '1:1 square', '4:5 portrait', '4:3 classic', '3:4 portrait', '21:9 cinema') then
       raise exception 'invalid_format';
     end if;
     if position(split_part(fmt, ' ', 1) in coalesce(proj.format, '')) > 0 then

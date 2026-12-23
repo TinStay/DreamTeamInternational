@@ -64,7 +64,7 @@ export function canRequest(project: Pick<ClientProject, "status" | "approvedAt">
 
 // ---------------------------------------------------------------- formats
 
-export type FormatKey = "vertical" | "horizontal" | "classic" | "portrait" | "square" | "cinema";
+export type FormatKey = "vertical" | "horizontal" | "square" | "feed" | "classic" | "portrait" | "cinema";
 /**
  * The formats a film can be made in; `label` is what is stored on the project (and what the database accepts). The two
  * `primary` ones lead the picker as bigger cards.
@@ -72,14 +72,15 @@ export type FormatKey = "vertical" | "horizontal" | "classic" | "portrait" | "sq
 export const FORMAT_OPTIONS: { key: FormatKey; label: string; ratio: [number, number]; primary?: boolean }[] = [
   { key: "vertical", label: "9:16 vertical", ratio: [9, 16], primary: true },
   { key: "horizontal", label: "16:9 horizontal", ratio: [16, 9], primary: true },
+  { key: "square", label: "1:1 square", ratio: [1, 1] },
+  { key: "feed", label: "4:5 portrait", ratio: [4, 5] },
   { key: "classic", label: "4:3 classic", ratio: [4, 3] },
   { key: "portrait", label: "3:4 portrait", ratio: [3, 4] },
-  { key: "square", label: "1:1 square", ratio: [1, 1] },
   { key: "cinema", label: "21:9 cinema", ratio: [21, 9] },
 ];
 
-const RATIO_OF: Record<FormatKey, string> = { vertical: "9:16", horizontal: "16:9", classic: "4:3", portrait: "3:4", square: "1:1", cinema: "21:9" };
-const WORD_OF: [string, FormatKey][] = [["vertical", "vertical"], ["horizontal", "horizontal"], ["landscape", "horizontal"], ["classic", "classic"], ["portrait", "portrait"], ["4:5", "portrait"], ["square", "square"], ["cinema", "cinema"], ["widescreen", "cinema"]];
+const RATIO_OF: Record<FormatKey, string> = { vertical: "9:16", horizontal: "16:9", classic: "4:3", portrait: "3:4", feed: "4:5", square: "1:1", cinema: "21:9" };
+const WORD_OF: [string, FormatKey][] = [["vertical", "vertical"], ["horizontal", "horizontal"], ["landscape", "horizontal"], ["classic", "classic"], ["portrait", "portrait"], ["square", "square"], ["cinema", "cinema"], ["widescreen", "cinema"]];
 
 /** The formats a project's format text names ("9:16 vertical + 1:1 square", "16:9", "Vertical"), in order, no repeats. */
 export function formatsOf(text: string | null | undefined): FormatKey[] {
@@ -97,10 +98,10 @@ export function formatsOf(text: string | null | undefined): FormatKey[] {
 
 /**
  * How far the length slider goes: past the video time left - the missing seconds can be bought - by up to two minutes,
- * never beyond a 10-minute film, in whole steps.
+ * never beyond a 10-minute film, in whole steps. A film in several formats takes every added second once per format.
  */
-export function maxExtraSeconds(current: number, balance: number): number {
-  const room = Math.min(MAX_FILM_SECONDS - current, Math.floor(Math.max(0, balance) / DURATION_STEP) * DURATION_STEP + 120);
+export function maxExtraSeconds(current: number, balance: number, formats = 1): number {
+  const room = Math.min(MAX_FILM_SECONDS - current, Math.floor(Math.max(0, balance) / formats / DURATION_STEP) * DURATION_STEP + 120);
   return Math.max(0, Math.floor(room / DURATION_STEP) * DURATION_STEP);
 }
 

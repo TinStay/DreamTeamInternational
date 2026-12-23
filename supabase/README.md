@@ -41,6 +41,9 @@ Or, in the Supabase dashboard → **SQL Editor** → **New query**, run these fi
    settled by the webhook, answered by the team with `resolve_project_request()` (approve applies it, decline gives seconds
    back), withdrawn with `cancel_project_request()`; and `project_reviews` (quality / speed / attitude 1-5 + a comment,
    only on your own approved project)
+10. `revisions-and-formats.sql` - **revisions by plan and extra formats** (23-12-2026): `plan_revisions()` gives a new
+   project its plan's revisions, `submit_project()` checks the formats and takes the length once for each, and a change
+   request may ask for 4:5. Goes live together with the site version that has the new project form.
 
 To give a client video time by hand (a gift, a test account), add a ledger row - never edit a balance:
 
