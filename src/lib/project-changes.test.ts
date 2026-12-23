@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   CHANGE_PRICES,
   canRequest,
+  deadlineBase,
   deadlineCost,
+  deadlineDayPrice,
   formatsOf,
   maxExtraSeconds,
   minDeadline,
@@ -53,13 +55,20 @@ describe("maxExtraSeconds / splitCost", () => {
 });
 
 describe("deadlineCost / minDeadline", () => {
-  it("charges $50 for each day sooner, nothing for later or for a first date", () => {
+  it("charges $50 for each day sooner, nothing for later", () => {
     expect(deadlineCost("2026-10-20", "2026-10-17")).toEqual({ daysEarlier: 3, cents: 3 * CHANGE_PRICES.deadlinePerDayCents });
     expect(deadlineCost("2026-10-20", "2026-10-19")).toEqual({ daysEarlier: 1, cents: 5000 });
     expect(deadlineCost("2026-10-20", "2026-10-25")).toEqual({ daysEarlier: 0, cents: 0 });
-    expect(deadlineCost(null, "2026-10-25")).toEqual({ daysEarlier: 0, cents: 0 });
     // Across a month end and a daylight-saving change, days are whole days.
     expect(deadlineCost("2026-11-02", "2026-10-24").daysEarlier).toBe(9);
+  });
+
+  it("counts a project without a date from its normal delivery date, so express is never free", () => {
+    expect(deadlineBase({ dueDate: "2026-10-20", createdAt: "2026-10-01T09:00:00Z" })).toBe("2026-10-20");
+    const base = deadlineBase({ dueDate: null, createdAt: "2026-12-24T21:30:00Z" });
+    expect(base).toBe("2027-01-03");
+    expect(deadlineCost(base, "2026-12-31")).toEqual({ daysEarlier: 3, cents: 15000 });
+    expect([deadlineDayPrice("usd"), deadlineDayPrice("eur")]).toEqual(["$50", "€45"]);
   });
 
   it("never lets a deadline come sooner than two days from today", () => {

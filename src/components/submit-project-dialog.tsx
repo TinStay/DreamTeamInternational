@@ -213,7 +213,7 @@ export function SubmitProjectDialog({
       reset();
     } catch (e) {
       const message = String((e as { message?: string })?.message ?? "");
-      setError(message.includes("insufficient_credits") ? s.insufficient : message.includes("upload_failed") ? s.uploadError : s.error);
+      setError(message.includes("insufficient_credits") ? s.insufficient : message.includes("invalid_due") ? s.dueError : message.includes("upload_failed") ? s.uploadError : s.error);
     } finally {
       setUpload(null);
       setSubmitting(false);

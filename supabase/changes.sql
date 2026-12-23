@@ -116,7 +116,8 @@ begin
     if new_due is null or new_due < current_date + 2 or new_due > current_date + 365 or new_due = proj.due_date then
       raise exception 'invalid_date';
     end if;
-    days_earlier := greatest(coalesce(proj.due_date - new_due, 0), 0);
+    -- Without a date of its own the project counts from its normal delivery date, 10 days after it was sent.
+    days_earlier := greatest(coalesce(proj.due_date, (proj.created_at at time zone 'utc')::date + 10) - new_due, 0);
     cost_c := days_earlier * 5000;
     details := jsonb_build_object('from', proj.due_date, 'to', new_due, 'days_earlier', days_earlier);
 

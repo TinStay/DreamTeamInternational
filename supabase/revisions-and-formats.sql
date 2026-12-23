@@ -63,6 +63,11 @@ begin
   if p_duration is null or p_duration <= 0 or p_duration > 3600 then
     raise exception 'invalid_duration';
   end if;
+  -- Normal delivery takes up to 10 days (`STANDARD_DELIVERY_DAYS`); a sooner date is a paid express request on the
+  -- project (`request_project_change()`). One day less here, for clients whose date is behind the database's.
+  if p_due < current_date + 9 then
+    raise exception 'invalid_due';
+  end if;
   if char_length(btrim(coalesce(p_title, ''))) = 0 or char_length(p_title) > 200
      or char_length(coalesce(p_kind, '')) > 100
      or char_length(coalesce(p_brief, '')) > 10000
@@ -177,7 +182,8 @@ begin
     if new_due is null or new_due < current_date + 2 or new_due > current_date + 365 or new_due = proj.due_date then
       raise exception 'invalid_date';
     end if;
-    days_earlier := greatest(coalesce(proj.due_date - new_due, 0), 0);
+    -- Without a date of its own the project counts from its normal delivery date, 10 days after it was sent.
+    days_earlier := greatest(coalesce(proj.due_date, (proj.created_at at time zone 'utc')::date + 10) - new_due, 0);
     cost_c := days_earlier * 5000;
     details := jsonb_build_object('from', proj.due_date, 'to', new_due, 'days_earlier', days_earlier);
 

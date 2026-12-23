@@ -5,6 +5,8 @@ import { Label } from "@/components/ui/label";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { deadlineDayPrice, STANDARD_DELIVERY_DAYS } from "@/lib/project-changes";
+import { useCurrency } from "@/lib/use-currency";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PLATFORM_OPTIONS, type PlatformOptionKey, toggleInArray } from "@/lib/quote-form/constants";
 import { OptionCard } from "@/components/quote-form/option-card";
@@ -13,6 +15,7 @@ import { CHECK_LABEL_CLASS, QUOTE_FIELD_CLASS, GroupLabel, StepHeading, type Quo
 export function DetailsStep({ data, update }: QuoteStepProps) {
   const { t, language } = useLanguage();
   const d = t.quoteForm.details;
+  const currency = useCurrency();
 
   // Updater form (not `data.platforms`) — see `QuoteFieldUpdater`.
   function togglePlatform(key: PlatformOptionKey) {
@@ -33,11 +36,13 @@ export function DetailsStep({ data, update }: QuoteStepProps) {
             locale={language}
             prevLabel={d.prevWeek}
             nextLabel={d.nextWeek}
+            minDays={STANDARD_DELIVERY_DAYS}
             className={cn(
               "transition-opacity",
               data.deadlineFlexible && "pointer-events-none opacity-50"
             )}
           />
+          <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">{d.express.replace("{n}", String(STANDARD_DELIVERY_DAYS)).replace("{price}", deadlineDayPrice(currency))}</p>
           <Label className={CHECK_LABEL_CLASS}>
             <Checkbox
               checked={data.deadlineFlexible}

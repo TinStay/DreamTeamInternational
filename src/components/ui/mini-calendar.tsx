@@ -34,12 +34,14 @@ export type MiniCalendarProps = {
   locale: string;
   prevLabel: string;
   nextLabel: string;
+  /** How many days from today the first day on offer is; tomorrow by default. */
+  minDays?: number;
   className?: string;
 };
 
 /**
  * Week-strip date picker: shows 7 upcoming days at a time, starting from
- * tomorrow. Arrows page a week at a time; past days are never shown.
+ * the first day on offer (`minDays`). Arrows page a week at a time; earlier days are never shown.
  * Tapping the selected day clears the selection (the field is optional).
  */
 export function MiniCalendar({
@@ -48,10 +50,10 @@ export function MiniCalendar({
   locale,
   prevLabel,
   nextLabel,
+  minDays = 1,
   className,
 }: MiniCalendarProps) {
-  // Earliest visible day: tomorrow (a deadline of "today" isn't actionable).
-  const [minDay] = React.useState(() => addDays(startOfDay(new Date()), 1));
+  const [minDay] = React.useState(() => addDays(startOfDay(new Date()), minDays));
   const [weekStart, setWeekStart] = React.useState<Date>(() => {
     const selected = parseKey(value);
     if (!selected || selected < minDay) return minDay;
