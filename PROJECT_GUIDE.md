@@ -83,6 +83,9 @@ Site and client app for **Keplerbay** — an AI video production **company** (ne
     order took two numbers of its series (a gap each time) and a team invoice with several lines could state the wrong total
     in words. A renewal's line cannot be rewritten in Stripe, so its euro amount stands in the note above the lines
     ("Net amount: USD 389.00 (EUR 363.89)"). The Bulgarian copy shows the unit price before VAT (чл. 114, ал. 1, т. 11 ЗДДС).
+  - **`STRIPE_TAX_ENABLED` must be `true` on the live site** (off 10-12-2026 to save Stripe's fee before launch; the first live
+    invoice, 0200000001 of 23-12-2026, went out without VAT because of it). `requireVat` (`lib/invoice-numbers.ts`) now refuses
+    an order or team invoice of a Bulgarian or VAT-paying EU client that carries no VAT: it is deleted before it takes a number.
   - **Companies are added on the account page, never at checkout** (08-11-2026, the accountant to confirm): video
     production is a general service (tax code `txcd_20030000`), so everyone pays at Stripe's checkout as a person (20%) -
     the checkout has no business or tax ID fields, and `customer_update` saves the address only, so a saved company keeps

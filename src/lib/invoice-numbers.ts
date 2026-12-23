@@ -62,6 +62,22 @@ export async function assignInvoiceNumber(stripe: Stripe, invoiceId: string, all
 }
 
 /**
+ * Refuses a **draft** that must carry Bulgarian VAT and has none: a client in Bulgaria, or one in the EU without a VAT
+ * number (the profiles `bg` and `intl_vat`). On 23-12-2026 the first live invoice went out without its 20% because
+ * `STRIPE_TAX_ENABLED` was off; with this an order fails instead, before it takes a number. The draft is deleted.
+ */
+export async function requireVat(stripe: Stripe, invoiceId: string): Promise<void> {
+  const invoice = await stripe.invoices.retrieve(invoiceId, { expand: ["customer"] });
+  const profile = (invoice.customer as Stripe.Customer | null)?.metadata?.invoice_profile;
+  if (profile !== "bg" && profile !== "intl_vat") return;
+  const total = invoice.total ?? 0;
+  if (total - (invoice.total_excluding_tax ?? total) > 0) return;
+  console.error("invoice refused: VAT is missing - check STRIPE_TAX_ENABLED and the Bulgarian registration in Stripe Tax", invoiceId);
+  await stripe.invoices.del(invoiceId).catch(() => undefined);
+  throw new Error("vat_missing");
+}
+
+/**
  * An invoice the site writes itself - an order, a change request, the team's custom one: `prepareInvoiceDraft` runs on it
  * where it is written, once every line is on. The webhook's `invoice.created` arrives while that is still going on, so it
  * must leave these alone: preparing one twice took two numbers of the series (a gap after every order) and could write

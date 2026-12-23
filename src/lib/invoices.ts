@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { INVOICE_FOOTER, lineTax, taxEnabled } from "@/lib/stripe-tax";
-import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
+import { prepareInvoiceDraft, requireVat } from "@/lib/invoice-numbers";
 import { customerCurrency } from "@/lib/client-currency";
 import { applyInvoiceProfile } from "@/lib/invoice-profiles";
 
@@ -118,6 +118,7 @@ export async function sendCustomInvoice(stripe: Stripe, customerId: string, user
     });
   }
   // The tax base and the VAT in euro on an invoice in dollars, then its number in our series (`lib/invoice-numbers.ts`).
+  await requireVat(stripe, invoice.id ?? "");
   await prepareInvoiceDraft(stripe, invoice.id ?? "");
   const finalized = await stripe.invoices.finalizeInvoice(invoice.id ?? "");
   return stripe.invoices.sendInvoice(finalized.id ?? "");

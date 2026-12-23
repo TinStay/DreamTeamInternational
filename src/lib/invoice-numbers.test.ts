@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
-import { assignInvoiceNumber, formatInvoiceNumber, invoiceSeries } from "@/lib/invoice-numbers";
+import { assignInvoiceNumber, formatInvoiceNumber, invoiceSeries, requireVat } from "@/lib/invoice-numbers";
 
 describe("invoice numbers by region", () => {
   it("puts Bulgaria in 02, the rest of the EU in 03 and every other country in 04", () => {
@@ -52,5 +52,27 @@ describe("invoice numbers by region", () => {
     const noDb = stripeWith(draft("BG"));
     expect(await assignInvoiceNumber(noDb.stripe, "in_1", async () => null)).toBeNull();
     expect(noDb.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("VAT that must be there", () => {
+  const stripe = (profile: string, total: number, net: number) => ({ invoices: { retrieve: vi.fn(async () => ({ id: "in_1", total, total_excluding_tax: net, customer: { metadata: { invoice_profile: profile } } })), del: vi.fn(async () => ({})) } });
+
+  it("refuses and deletes a Bulgarian or EU-person draft without VAT", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const profile of ["bg", "intl_vat"]) {
+      const s = stripe(profile, 27900, 27900);
+      await expect(requireVat(s as unknown as Stripe, "in_1")).rejects.toThrow("vat_missing");
+      expect(s.invoices.del).toHaveBeenCalledWith("in_1");
+    }
+    log.mockRestore();
+  });
+
+  it("lets through a taxed one, and the clients who pay none", async () => {
+    for (const [profile, total] of [["bg", 33480], ["intl_vat", 33480], ["intl_zero", 27900], ["third_person", 27900]] as const) {
+      const s = stripe(profile, total, 27900);
+      await requireVat(s as unknown as Stripe, "in_1");
+      expect(s.invoices.del).not.toHaveBeenCalled();
+    }
   });
 });

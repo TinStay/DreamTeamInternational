@@ -8,7 +8,7 @@ import type Stripe from "stripe";
  */
 const send = vi.hoisted(() => vi.fn(async (...args: [Record<string, unknown>]) => (void args, { ok: true, id: "em_1" }) as { ok: boolean; id?: string }));
 vi.mock("@/lib/email/send", () => ({ sendEmail: send, teamInbox: () => "team@example.com" }));
-vi.mock("@/lib/invoice-numbers", () => ({ prepareInvoiceDraft: vi.fn(async () => {}) }));
+vi.mock("@/lib/invoice-numbers", () => ({ prepareInvoiceDraft: vi.fn(async () => {}), requireVat: vi.fn(async () => {}) }));
 vi.mock("@/lib/subscriptions", () => ({ hasLiveSubscription: vi.fn(async () => false) }));
 
 const { sendOrderInvoice } = await import("@/lib/invoice-orders");
