@@ -89,18 +89,24 @@ describe("person or company in the order window", () => {
     },
   });
 
-  it("asks an EU company for its VAT number, and leaves an unsaid choice alone", () => {
+  it("asks a company for its company number and takes its VAT number, and leaves an unsaid choice alone", () => {
     expect(parseBillingDetails({ name: "Acme GmbH", address, company: { number: "" } })).toBeNull();
-    expect(parseBillingDetails({ name: "Acme GmbH", address, company: { number: "DE123456789" } })?.company).toEqual({ name: "Acme GmbH", country: "DE", number: "DE123456789" });
+    expect(parseBillingDetails({ name: "Acme GmbH", address, company: { number: "HRB 12345", vat: "DE123456789" } })?.company).toEqual({ name: "Acme GmbH", country: "DE", number: "HRB 12345", vat: "DE123456789" });
     expect(parseBillingDetails({ name: "Ada", address })).toEqual({ name: "Ada", address: expect.objectContaining(address) });
   });
 
   it("saves a company, reports a refused VAT number, and turns a saved company back into a person", async () => {
-    const company = { name: "Acme GmbH", country: "DE", number: "DE123456789" };
+    const company = { name: "Acme GmbH", country: "DE", number: "HRB 12345", vat: "DE123456789" };
     const ok = customers();
     expect(await saveBillingDetails(ok as unknown as Stripe, "cus_1", { name: "Acme GmbH", address, company })).toBe(true);
     expect(ok.customers.createTaxId).toHaveBeenCalledWith("cus_1", { type: "eu_vat", value: "DE123456789" });
     expect(await saveBillingDetails(customers({}, "none", true) as unknown as Stripe, "cus_1", { name: "Acme GmbH", address, company })).toBe("invalid_vat");
+
+    // No VAT number: saved as a company, with nothing that would take the VAT off.
+    const noVat = customers();
+    expect(await saveBillingDetails(noVat as unknown as Stripe, "cus_1", { name: "Acme GmbH", address, company: { ...company, vat: "" } })).toBe(true);
+    expect(noVat.customers.createTaxId).not.toHaveBeenCalled();
+    expect(noVat.customers.update).toHaveBeenCalledWith("cus_1", expect.objectContaining({ tax_exempt: "none", metadata: expect.objectContaining({ company_number: "HRB 12345" }) }));
 
     const back = customers({ company_number: "DE1" });
     expect(await saveBillingDetails(back as unknown as Stripe, "cus_1", { name: "Ada Client", address, company: null })).toBe(true);

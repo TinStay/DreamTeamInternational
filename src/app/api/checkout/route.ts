@@ -29,7 +29,7 @@ export async function GET() {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
   if (isRateLimited(auth.user.id, Date.now())) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  const empty = { flow, payBy: invoicePayBy(), email: auth.user.email ?? "", name: "", address: null, company: false, companyNumber: "" };
+  const empty = { flow, payBy: invoicePayBy(), email: auth.user.email ?? "", name: "", address: null, company: false, companyNumber: "", companyVat: "" };
   const stripe = getStripe();
   const admin = createAdminClient();
   if (!stripe || !admin) return NextResponse.json(empty);
@@ -37,7 +37,7 @@ export async function GET() {
   const name = String(profile?.full_name ?? "");
   if (!profile?.stripe_customer_id) return NextResponse.json({ ...empty, name });
   const details = await billingDetailsOf(stripe, String(profile.stripe_customer_id));
-  return NextResponse.json({ ...empty, name: details?.name || name, address: details?.address ?? null, company: details?.company ?? false, companyNumber: details?.companyNumber ?? "" }, { headers: { "cache-control": "private, no-store" } });
+  return NextResponse.json({ ...empty, name: details?.name || name, address: details?.address ?? null, company: details?.company ?? false, companyNumber: details?.companyNumber ?? "", companyVat: details?.companyVat ?? "" }, { headers: { "cache-control": "private, no-store" } });
 }
 
 /**

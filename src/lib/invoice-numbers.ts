@@ -62,6 +62,14 @@ export async function assignInvoiceNumber(stripe: Stripe, invoiceId: string, all
 }
 
 /**
+ * An invoice the site writes itself - an order, a change request, the team's custom one: `prepareInvoiceDraft` runs on it
+ * where it is written, once every line is on. The webhook's `invoice.created` arrives while that is still going on, so it
+ * must leave these alone: preparing one twice took two numbers of the series (a gap after every order) and could write
+ * the total in words before the last line was on (found 23-12-2026).
+ */
+export const preparedBySite = (m: Stripe.Metadata | null | undefined) => m?.flow === "invoice" || m?.purchase_type === "custom_invoice";
+
+/**
  * Everything a draft needs before it is finalized: its total in words (`lib/amount-in-words.ts`), the euro line on an
  * invoice in another currency (`lib/eur-equivalent.ts`), then its number. Used for the site's order invoices, change requests, the team's custom
  * invoices and - from the `invoice.created` webhook event - renewals and invoices made by hand in Stripe.

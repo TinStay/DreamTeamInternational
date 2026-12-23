@@ -4,7 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { creditDecision, purchaseFromMetadata, type Purchase } from "@/lib/stripe-credits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { saveSubscription } from "@/lib/subscriptions";
-import { prepareInvoiceDraft } from "@/lib/invoice-numbers";
+import { preparedBySite, prepareInvoiceDraft } from "@/lib/invoice-numbers";
 import { updateOrder } from "@/lib/orders";
 import { notifyProjectEvent } from "@/lib/email/project-notifications";
 import { notifySubscriptionEvent } from "@/lib/email/subscription-notifications";
@@ -146,10 +146,11 @@ export async function POST(request: Request) {
   }
 
   // A renewal's invoice, still a draft (Stripe finalizes it about an hour later): the euro line and our own number
-  // (02 / 03 / 04 by the client's country) go on it, as on the invoices the site writes itself. Needs the `invoice.created` event on the webhook endpoint (STRIPE_SETUP.md).
+  // (02 / 03 / 04 by the client's country) go on it. The invoices the site writes itself are prepared where they are
+  // written and skipped here (`preparedBySite`). Needs the `invoice.created` event on the webhook endpoint (STRIPE_SETUP.md).
   if (event.type === "invoice.created") {
     const draft = event.data.object as Stripe.Invoice;
-    if (draft.id && draft.status === "draft") await prepareInvoiceDraft(stripe, draft.id);
+    if (draft.id && draft.status === "draft" && !preparedBySite(draft.metadata)) await prepareInvoiceDraft(stripe, draft.id);
     return NextResponse.json({ received: true });
   }
 

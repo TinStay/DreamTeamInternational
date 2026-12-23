@@ -71,6 +71,18 @@ Site and client app for **Keplerbay** — an AI video production **company** (ne
     which sends `invoice.paid`, so the webhook adds the video time or starts the plan as for any payment. An unpaid
     order is voided 3 days after its due date, so mark transfers promptly. Renewals and team invoices are still emailed by
     Stripe, with the bank account in the footer. Tests: `invoice-by-bank.test.ts`, `api/team/invoices/paid/route.test.ts`.
+  - **A company has two numbers** (23-12-2026, the owner; `company-number-fields.tsx`, `lib/company-details.ts`), asked the
+    same way in the order window and on the account page: the **company number**, required in every country, and the **VAT
+    number**, shown in EU countries only and always optional. The VAT follows the accountant's table: Bulgaria 20%; an EU
+    company with a VAT number none (reverse charge), without one 20%; outside the EU none. The company number is a header
+    field on the invoice ("Client company no." / "ЕИК на получателя"; Stripe prints the VAT number itself), so an EU
+    reverse-charge invoice drops "Payment terms" - Stripe allows four fields. Stripe checks a VAT number's format only; a
+    number VIES does not know still takes the VAT off. This replaces "VAT number required in the EU" below.
+  - **A draft is prepared once** (23-12-2026): the invoices the site writes itself (`preparedBySite`, `lib/invoice-numbers.ts`)
+    are skipped by the webhook's `invoice.created`, which prepares renewals only. Both used to run at the same moment, so an
+    order took two numbers of its series (a gap each time) and a team invoice with several lines could state the wrong total
+    in words. A renewal's line cannot be rewritten in Stripe, so its euro amount stands in the note above the lines
+    ("Net amount: USD 389.00 (EUR 363.89)"). The Bulgarian copy shows the unit price before VAT (чл. 114, ал. 1, т. 11 ЗДДС).
   - **Companies are added on the account page, never at checkout** (08-11-2026, the accountant to confirm): video
     production is a general service (tax code `txcd_20030000`), so everyone pays at Stripe's checkout as a person (20%) -
     the checkout has no business or tax ID fields, and `customer_update` saves the address only, so a saved company keeps

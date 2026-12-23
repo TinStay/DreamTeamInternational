@@ -49,7 +49,9 @@ describe("the euro line on an invoice", () => {
     // An invoice whose lines cannot be rewritten still gets the footer line.
     const failing = { invoices: { retrieve: vi.fn(async () => draft), update, updateLines: vi.fn(async () => { throw new Error("no"); }) } } as unknown as Stripe;
     expect(await addEurEquivalent(failing, "in_1")).toBe(true);
-    expect(update).toHaveBeenCalledTimes(1);
+    // ... and, like a renewal (Stripe lets nobody rewrite its line), the euro amount in the note above the lines.
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenLastCalledWith("in_1", { description: "Net amount: USD 990.00 (EUR 914.97)" });
     vi.unstubAllGlobals();
   });
 

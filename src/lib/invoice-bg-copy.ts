@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
-import { EU_COUNTRIES } from "@/lib/invoice-profiles";
+import { EU_COUNTRIES, invoicePayBy } from "@/lib/invoice-profiles";
 import { toBulgarianLine } from "@/lib/invoice-language";
 import { amountInBulgarian } from "@/lib/amount-in-words";
 import { eurShares, withoutEurBracket } from "@/lib/eur-equivalent";
@@ -20,6 +20,15 @@ const date = (unix: number | null | undefined) => {
   return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
 };
 const amount = (minor: number, currency: string) => `${(minor / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ${currency.toUpperCase()}`;
+
+const countryBg = (code: string | null | undefined) => {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames(["bg"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
 
 const STATUS: Record<string, string> = { draft: "Чернова", open: "Неплатена", paid: "Платена", void: "Анулирана", uncollectible: "Несъбираема" };
 
@@ -56,11 +65,16 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
   const both = (minor: number, eurCents: number) => (inEur ? `${amount(minor, currency)} (${amount(eurCents, "eur")})` : amount(minor, currency));
   const lineData = invoice.lines?.data ?? [];
   const shares = inEur ? eurShares(lineData.map((line) => line.amount), Number(m.eur_rate), eurBase) : [];
+  // чл. 114, ал. 1, т. 11 ЗДДС: the price of one, before VAT.
+  const unitPrice = (lineMinor: number, quantity: number | null, eurCents: number) => both(lineMinor / (quantity || 1), eurCents / (quantity || 1));
+  // Stripe lists the lines last-added first, and prints them first-added first.
   const lines = lineData
-    .map((line, i) => `<tr><td>${i + 1}</td><td>${esc(toBulgarianLine(withoutEurBracket(line.description ?? "Услуга")))}</td><td class="n">${line.quantity ?? 1}</td><td class="n">${both(line.amount, shares[i] ?? 0)}</td></tr>`)
+    .map((line, i) => ({ line, share: shares[i] ?? 0 }))
+    .reverse()
+    .map(({ line, share }, i) => `<tr><td>${i + 1}</td><td>${esc(toBulgarianLine(withoutEurBracket(line.description ?? "Услуга")))}</td><td class="n">${line.quantity ?? 1}</td><td class="n">${unitPrice(line.amount, line.quantity, share)}</td><td class="n">${both(line.amount, share)}</td></tr>`)
     .join("");
-  const addressLine = [address?.line1, address?.line2, address?.postal_code, address?.city, address?.state, address?.country].filter(Boolean).join(", ");
-  const ids = [...taxIds.map((v) => `ДДС № ${v}`), ...(companyNumber && taxIds.length === 0 ? [`Фирмен № ${companyNumber}`] : [])].join(" · ");
+  const addressLine = [address?.line1, address?.line2, address?.postal_code, address?.city, address?.state, countryBg(address?.country)].filter(Boolean).join(", ");
+  const ids = [...(companyNumber ? [`Фирмен № ${companyNumber}`] : []), ...taxIds.map((v) => `ДДС № ${v}`)].join(" · ");
 
   return `<!doctype html>
 <html lang="bg">
@@ -121,7 +135,7 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
     </div>
   </div>
   <table>
-    <thead><tr><th>№</th><th>Описание</th><th class="n">Кол.</th><th class="n">Стойност</th></tr></thead>
+    <thead><tr><th>№</th><th>Описание</th><th class="n">Кол.</th><th class="n">Ед. цена без ДДС</th><th class="n">Стойност</th></tr></thead>
     <tbody>${lines}</tbody>
   </table>
   <table class="totals">
@@ -132,7 +146,7 @@ export function bulgarianInvoiceHtml(invoice: Stripe.Invoice): string {
   <p class="words"><span class="label">Словом</span><strong>${esc(amountInBulgarian(total, currency))}</strong></p>
   <p class="basis">Основание: ${esc(vatBasisBg(country, company, vat))}</p>
   ${eur}
-  <p class="basis">Начин на плащане: по линка в изпратената на клиента фактура.</p>
+  <p class="basis">Начин на плащане: ${invoicePayBy() === "bank" ? "по банков път." : "по линка в изпратената на клиента фактура."}</p>
   <div class="foot">ДТ Ей Ай ООД · ЕИК ${LEGAL_UIC} · ДДС № ${LEGAL_VAT} · 1574 София · hq@keplerbay.com</div>
 </div>
 </body>

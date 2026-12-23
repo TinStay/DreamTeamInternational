@@ -25,10 +25,10 @@ async function clientCustomer(): Promise<{ userId: string; customer: string | nu
 
 /**
  * The client's business details (`business-details-card.tsx`):
- * - `GET` - the company saved on their Stripe customer (name, country, company / VAT number) and whether the next
+ * - `GET` - the company saved on their Stripe customer (name, country, company number, VAT number) and whether the next
  *   checkout keeps them.
- * - `POST { company: { name, country, number } }` - saves a company (`lib/company-details.ts`): a company outside
- *   Bulgaria is then charged no VAT. `POST { keep }` - keep the details for the next checkout, or be asked every time.
+ * - `POST { company: { name, country, number, vat } }` - saves a company (`lib/company-details.ts`), which
+ *   decides the VAT. `POST { keep }` - keep the details for the next checkout, or be asked every time.
  * - `DELETE` - removes the company; the client is taxed as a person again.
  */
 export async function GET() {
@@ -41,9 +41,9 @@ export async function GET() {
     const customer = await stripe.customers.retrieve(me.customer, { expand: ["tax_ids"] });
     if ("deleted" in customer && customer.deleted) return NextResponse.json({ company: null, keep: false });
     const vat = customer.tax_ids?.data[0];
-    const number = customer.metadata?.[COMPANY_NUMBER_KEY] || vat?.value || "";
+    const number = customer.metadata?.[COMPANY_NUMBER_KEY] || "";
     const country = customer.metadata?.[COMPANY_COUNTRY_KEY] || vat?.country || customer.address?.country || "";
-    const company = number ? { name: customer.name ?? "", country, number } : null;
+    const company = number || vat ? { name: customer.name ?? "", country, number, vat: vat?.value ?? "" } : null;
     return NextResponse.json({ company, keep: customer.metadata?.[KEEP_TAX_ID] === "true" });
   } catch {
     return NextResponse.json({ company: null, keep: false });

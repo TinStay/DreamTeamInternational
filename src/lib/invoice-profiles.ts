@@ -78,6 +78,7 @@ export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | nul
       footer: `ДТ Ей Ай ООД · ЕИК ${LEGAL_UIC} · ДДС № ${LEGAL_VAT} · МОЛ: Стоян Янчев Янчев · ${BG_ADDRESS}${bankLine}`,
       customFields: [
         { name: "Дата на данъчно събитие", value: "Датата на издаване" },
+        ...(companyNumber ? [{ name: "ЕИК на получателя", value: companyNumber.slice(0, 140) }] : []),
         { name: "Срок за плащане", value: "До датата на падеж по-горе" },
       ],
       locales: ["bg", "en"],
@@ -90,13 +91,13 @@ export function invoiceSettingsFor(key: InvoiceProfileKey, country: string | nul
     customFields.push({ name: "VAT", value: "0% - Art. 21, para. 2 of the Bulgarian VAT Act" });
     if (EU_COUNTRIES.has((country ?? "").toUpperCase())) {
       customFields.push({ name: "Reverse charge", value: "Art. 196 Directive 2006/112/EC" });
-    } else if (companyNumber) {
-      // Outside the EU Stripe shows no tax ID, so the client's own company number goes in the header.
-      customFields.push({ name: "Client company no.", value: companyNumber.slice(0, 140) });
     }
   }
+  // Stripe prints an EU VAT number itself; the client's own company number goes in the header.
+  if (companyNumber) customFields.push({ name: "Client company no.", value: companyNumber.slice(0, 140) });
   if (key === "third_person") customFields.push({ name: "VAT", value: "0% - Art. 21, para. 6 of the Bulgarian VAT Act" });
-  customFields.push({ name: "Payment terms", value: "By the due date shown above" });
+  // Four fields at most: the due date is printed above anyway, so the terms give way on a reverse-charge invoice.
+  if (customFields.length < 4) customFields.push({ name: "Payment terms", value: "By the due date shown above" });
   return { footer, customFields, locales: ["en"] };
 }
 

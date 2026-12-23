@@ -21,7 +21,10 @@ describe("the Bulgarian copy of an invoice", () => {
     expect(html).toContain("фактура № 0400000012");
     expect(html).toContain("John &lt;Miller&gt;");
     // The euro amount in brackets beside every dollar amount, and the line still translated under its bracket.
-    expect(html.match(/389,00 USD \(359,52 EUR\)/g)).toHaveLength(3);
+    expect(html.match(/389,00 USD \(359,52 EUR\)/g)).toHaveLength(4);
+    // The unit price has its own column (чл. 114, ал. 1, т. 11 ЗДДС), and the country its Bulgarian name.
+    expect(html).toContain("Ед. цена без ДДС");
+    expect(html).toContain("Съединени щати");
     expect(html).toContain("0,00 USD (0,00 EUR)");
     expect(html).toContain("месечен план - първи месец (40 секунди AI видео)</td>");
     expect(html).toContain("Без ДДС - чл. 21, ал. 6 от ЗДДС");
