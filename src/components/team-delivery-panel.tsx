@@ -48,6 +48,9 @@ export function TeamDeliveryPanel({ project, sample, onChange }: { project: Clie
   const folder = `${project.userId}/${project.id}`;
   const canUpload = !sample && Boolean(project.userId) && !busy;
 
+  const uploadError = (e: unknown, file: File | null) =>
+    e instanceof Error && e.message === "file_too_large" && file ? d.tooLarge.replace("{name}", file.name).replace("{size}", formatBytes(file.size)) : d.error;
+
   async function uploadVideo(file: File) {
     if (!canUpload) return;
     setMessage(null);
@@ -61,8 +64,8 @@ export function TeamDeliveryPanel({ project, sample, onChange }: { project: Clie
       if (video) await createClient().storage.from(DELIVERY_BUCKET).remove([video.path]);
       onChange({ deliveryVideo: next });
       setMessage(d.uploaded);
-    } catch {
-      setMessage(d.error);
+    } catch (e) {
+      setMessage(uploadError(e, file));
     }
     setBusy(null);
   }
@@ -83,8 +86,10 @@ export function TeamDeliveryPanel({ project, sample, onChange }: { project: Clie
     if (!canUpload || list.length === 0) return;
     setMessage(null);
     let files = project.files;
+    let current: File | null = null;
     try {
       for (const file of list) {
+        current = file;
         setBusy({ name: file.name, pct: 0 });
         const path = `${folder}/files/${Date.now()}-${safeFileName(file.name)}`;
         await uploadWithProgress(DELIVERY_BUCKET, path, file, (f) => setBusy({ name: file.name, pct: Math.round(f * 100) }));
@@ -94,8 +99,8 @@ export function TeamDeliveryPanel({ project, sample, onChange }: { project: Clie
         onChange({ files });
       }
       setMessage(d.uploaded);
-    } catch {
-      setMessage(d.error);
+    } catch (e) {
+      setMessage(uploadError(e, current));
     }
     setBusy(null);
   }

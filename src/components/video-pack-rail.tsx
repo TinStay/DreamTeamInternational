@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { IconArrowRight, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { TigerCta } from "@/components/hero-tiger/tiger-cta";
 import { cn } from "@/lib/utils";
+import { PHONE_QUERY } from "@/lib/use-media-query";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { bunnyMp4Url, bunnyThumbnailUrl, type BunnyVideo } from "@/lib/bunny-stream";
 import { VIDEO_PACK } from "@/lib/video-pack";
@@ -168,6 +169,9 @@ function PackWindow({
   const videoRef = useRef<HTMLVideoElement>(null);
   const onScreen = useRef(false);
   const [src, setSrc] = useState<string | null>(null);
+  // The first window's still is in the page from the start; the others wait until they are close to the screen - all of
+  // them at once (half a megabyte) held back the page's own styles on a slow phone.
+  const [near, setNear] = useState(index === 0);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -189,6 +193,15 @@ function PackWindow({
       { threshold: 0.6 }
     );
     io.observe(frame);
+    const nearIo = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        nearIo.disconnect();
+      },
+      { rootMargin: "300px" }
+    );
+    nearIo.observe(frame);
     // The browser pauses a video on a hidden page (another tab): pick it up again when the page comes back.
     const onVisible = () => {
       if (document.visibilityState === "visible" && onScreen.current) void videoRef.current?.play().catch(() => {});
@@ -196,6 +209,7 @@ function PackWindow({
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       io.disconnect();
+      nearIo.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [clip]);
@@ -212,7 +226,8 @@ function PackWindow({
     <motion.article
       data-pack-window
       className="group w-[var(--pack-w)] shrink-0 snap-start"
-      initial={{ opacity: 0, y: 32 }}
+      // The first window stands from the start: hidden until the scripts ran, it left a slow phone without a picture for 5 s.
+      initial={index === 0 ? false : { opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{
@@ -232,11 +247,13 @@ function PackWindow({
           ref={frameRef}
           className="relative aspect-video transform-gpu overflow-hidden rounded-2xl border border-white/10 bg-[#141518] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-[transform,border-color] duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:-translate-y-1.5 group-hover:border-[#ff7a1a]/50"
         >
+          {/* The first still is the biggest thing on a phone's first screen, and a poster alone is fetched last. */}
+          {clip && index === 0 ? <link rel="preload" as="image" href={bunnyThumbnailUrl(clip)} fetchPriority="high" media={PHONE_QUERY} /> : null}
           {clip ? (
             <video
               ref={videoRef}
               src={src ?? undefined}
-              poster={bunnyThumbnailUrl(clip)}
+              poster={near ? bunnyThumbnailUrl(clip) : undefined}
               muted
               loop
               playsInline

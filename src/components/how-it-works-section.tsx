@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { useInView } from "motion/react";
 import { IconCheck } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { ScrollItem, ScrollStagger } from "@/components/ui/scroll-reveal";
@@ -7,7 +9,7 @@ import { VslPlayer } from "@/components/vsl-player";
 
 
 /** One picture per step, in order (`public/process-steps/`): the package, the brief, the set, the screening room. */
-const STEP_IMAGES = ["/process-steps/step-1.jpg", "/process-steps/step-2.jpg", "/process-steps/step-3.jpg", "/process-steps/step-4.jpg"];
+const STEP_IMAGES = ["/process-steps/step-1.webp", "/process-steps/step-2.webp", "/process-steps/step-3.webp", "/process-steps/step-4.webp"];
 
 /**
  * "How it works" in the English site's style (the home page, right after the packages, and the contact page): a
@@ -21,6 +23,9 @@ const STEP_IMAGES = ["/process-steps/step-1.jpg", "/process-steps/step-2.jpg", "
 export function HowItWorksSection() {
   const { t } = useLanguage();
   const p = t.process;
+  // The cards' pictures are CSS backgrounds, which a browser cannot load lazily by itself: they wait until the cards are near.
+  const cardsRef = useRef<HTMLOListElement>(null);
+  const near = useInView(cardsRef, { once: true, margin: "1000px 0px" });
 
   return (
     <section id="process" className="relative px-[max(1.25rem,3vw)] py-12 text-white sm:py-16">
@@ -49,7 +54,7 @@ export function HowItWorksSection() {
       </div>
 
       <ScrollStagger className="relative mt-10 lg:mt-14" start={1} until={0.3}>
-        <ol className="relative grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol ref={cardsRef} className="relative grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {p.steps.map((step, index) => {
             return (
               <ScrollItem
@@ -68,7 +73,7 @@ export function HowItWorksSection() {
                   <div
                     aria-hidden
                     className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-100 transition-opacity duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] [filter:brightness(0.22)_saturate(0.75)] group-hover:opacity-0 [@media(hover:none)]:[filter:brightness(0.4)_saturate(0.9)] [@media(hover:none)]:group-hover:opacity-100"
-                    style={{ backgroundImage: `url(${STEP_IMAGES[index]})` }}
+                    style={near ? { backgroundImage: `url(${STEP_IMAGES[index]})` } : undefined}
                   />
                   <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(10,10,12,0.75),rgba(10,10,12,0.35))]" />
                   {/* The step's number, huge in the card's lower corner behind the content and cropped by it: an orange
@@ -107,7 +112,7 @@ export function HowItWorksSection() {
                   >
                     <span
                       className="absolute inset-0 scale-[1.18] bg-cover bg-center transition-transform duration-[2400ms] ease-[cubic-bezier(0.16,1,0.3,1)] [filter:brightness(0.92)_saturate(1.08)] group-focus-within:scale-100 group-hover:scale-100"
-                      style={{ backgroundImage: `url(${STEP_IMAGES[index]})` }}
+                      style={near ? { backgroundImage: `url(${STEP_IMAGES[index]})` } : undefined}
                     />
                     <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,8,10,0.9)_0%,rgba(8,8,10,0.6)_50%,rgba(8,8,10,0.08)_100%)]" />
                     <span className="absolute -right-3 -bottom-8 font-heading text-[12rem] font-black leading-none tracking-tighter text-white/[0.06] [-webkit-text-stroke:2px_rgba(255,190,120,0.5)] select-none">

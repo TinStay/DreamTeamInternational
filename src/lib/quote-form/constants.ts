@@ -275,6 +275,10 @@ export const LENGTH_TICKS: readonly number[] = [
   LENGTH_SLIDER.max,
 ];
 
+/** The length the slider starts on: the default, or - for a client with less video time than that - the longest they can afford. */
+export const startingLength = (balance: number): number =>
+  balance >= LENGTH_SLIDER.default ? LENGTH_SLIDER.default : (LENGTH_TICKS.filter((t) => t <= balance).at(-1) ?? LENGTH_SLIDER.default);
+
 /** The video time a project takes: the film's length, once for every format it is delivered in (at least one). */
 export const filmCost = (lengthSec: number, formats: readonly unknown[]) => lengthSec * Math.max(1, formats.length);
 

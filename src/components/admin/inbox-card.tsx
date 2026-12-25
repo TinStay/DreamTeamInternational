@@ -252,18 +252,19 @@ export function InboxCard({
                         type="button"
                         onClick={alert.onClick}
                         className={cn(
-                          "group flex w-full cursor-pointer items-center gap-4 rounded-2xl border bg-white/[0.035] px-4 py-3 text-left backdrop-blur transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/[0.06]",
+                          "group flex w-full cursor-pointer items-center gap-4 rounded-2xl border bg-white/[0.035] px-4 py-3 max-sm:gap-3 max-sm:px-3 text-left backdrop-blur transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/[0.06]",
                           alert.kind === "payment" ? "border-red-400/35 hover:border-red-400/70" : "border-white/10 hover:border-[#ff8a1f]/50 hover:shadow-[0_14px_30px_-18px_rgba(255,106,20,0.8)]",
                         )}
                       >
                         <InitialsAvatar name={alert.kind === "payment" ? alert.title : alert.sub.split(" · ")[0] || alert.title} className={alert.kind === "payment" ? "bg-red-500/15 text-red-200 ring-red-400/30" : undefined} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold transition-colors duration-200 group-hover:text-[#ff8a1f]">{alert.title}</span>
-                          <span className="block truncate text-xs text-white/45">{alert.sub}</span>
+                          <span className="block font-semibold break-words transition-colors sm:truncate duration-200 group-hover:text-[#ff8a1f]">{alert.title}</span>
+                          <span className="block text-xs text-white/45 sm:truncate">{alert.sub}</span>
                         </span>
                         <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em]", tag.cls)}>
                           <tag.icon className="size-3" aria-hidden />
-                          {tag.label}
+                          {/* On a phone the icon alone, so the project's name has the room. */}
+                          <span className="max-sm:sr-only">{tag.label}</span>
                         </span>
                         <IconArrowRight className="size-4 shrink-0 text-white/30 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-[#ff8a1f]" aria-hidden />
                       </button>

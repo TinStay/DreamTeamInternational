@@ -105,6 +105,9 @@ export async function POST(request: Request) {
   if (details) {
     const saved = await saveBillingDetails(stripe, customer, details);
     if (saved !== true) return NextResponse.json({ error: saved || "invalid_details" }, { status: 400 });
+    // A client who signed up by email has no name yet: a person's name on the order becomes theirs, so our emails greet
+    // them by it. Never over a name they already have.
+    if (details.company === null) await createAdminClient()?.from("profiles").update({ full_name: details.name }).eq("id", auth.user.id).is("full_name", null);
   }
   // A returning client's invoice texts (Bulgarian / international, with or without VAT), from the address Stripe holds.
   const invoiceProfile = await applyInvoiceProfile(stripe, customer);

@@ -15,6 +15,7 @@ import {
   VOICEOVER_OPTIONS,
   formatLengthSec,
   isAllowedUploadName,
+  startingLength,
 } from "./constants";
 
 const BG_UNITS = { seconds: "сек", minutes: "мин", lengthMax: "5+ мин" };
@@ -111,5 +112,16 @@ describe("catalogue integrity", () => {
   it("has five steps ending on contact", () => {
     expect(QUOTE_STEPS).toHaveLength(5);
     expect(QUOTE_STEPS.at(-1)).toBe("contact");
+  });
+});
+
+describe("startingLength", () => {
+  it("starts on the default, or on the longest length a smaller balance covers", () => {
+    expect(startingLength(120)).toBe(30);
+    expect(startingLength(30)).toBe(30);
+    expect(startingLength(20)).toBe(20);
+    expect(startingLength(12)).toBe(10);
+    // Nothing to spend: the default, so the form can still be looked through (it says what is missing).
+    expect(startingLength(0)).toBe(30);
   });
 });

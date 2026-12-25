@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
   },
   // The 404 page for an address no route matches (`app/global-not-found.tsx`): the root layout sits under `[lang]`.
-  experimental: { globalNotFound: true },
+  // `inlineCss`: the styles travel inside the page. As a separate file they shared a phone's connection with twenty
+  // scripts, and a first visit stayed blank for four seconds (1.6 without the wait). Production builds only.
+  experimental: { globalNotFound: true, inlineCss: true },
   async redirects() {
     return [
       // The International site is English only: the bare domain opens /en (temporary, so a locale can come back later

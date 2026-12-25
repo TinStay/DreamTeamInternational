@@ -6,9 +6,12 @@ import Image from "next/image";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 
-/** A logo file from `public/models/` (white on transparent), sized by its height so the row reads evenly. */
+/**
+ * A logo file from `public/models/` (white on transparent), sized by its height so the row reads evenly. Lazy: loaded
+ * eagerly, the six files were preloaded ahead of the page's own stylesheet, on a band far down the page.
+ */
 function LogoImage({ file, width, height, className = "h-7" }: { file: string; width: number; height: number; className?: string }) {
-  return <Image src={`/models/${file}?v=2`} alt="" width={width} height={height} unoptimized loading="eager" className={`${className} w-auto`} aria-hidden />;
+  return <Image src={`/models/${file}?v=2`} alt="" width={width} height={height} unoptimized className={`${className} w-auto`} aria-hidden />;
 }
 
 const MODELS: { name: string; mark: ReactNode }[] = [

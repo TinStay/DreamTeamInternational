@@ -313,13 +313,14 @@ function ClientBody({
     <>
       <DialogPrimitive.Close
         aria-label={t.account.projectsPage.close}
-        className={cn("absolute top-4 right-4 flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/85 backdrop-blur-md transition-[transform,background-color] duration-200 ease-out hover:scale-105 hover:bg-black/80", MODAL_CONTROL_Z)}
+        className={cn("fixed top-4 right-4 flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/85 backdrop-blur-md transition-[transform,background-color] duration-200 ease-out hover:scale-105 hover:bg-black/80", MODAL_CONTROL_Z)}
       >
         <IconX className="size-[18px]" aria-hidden />
       </DialogPrimitive.Close>
 
       {/* Who they are. */}
-      <aside className="flex shrink-0 flex-col gap-6 overflow-y-auto border-b border-white/10 bg-[linear-gradient(180deg,#17181c,#101114)] p-6 lg:w-[24rem] lg:border-r lg:border-b-0 xl:w-[27rem] xl:p-8">
+      {/* Below lg the whole window scrolls as one page; the two columns get their own scroll only side by side. */}
+      <aside className="flex shrink-0 flex-col gap-6 border-b border-white/10 bg-[linear-gradient(180deg,#17181c,#101114)] p-6 lg:w-[24rem] lg:overflow-y-auto lg:border-r lg:border-b-0 xl:w-[27rem] xl:p-8">
         <div className="pr-12 lg:pr-0">
           <DialogPrimitive.Title className="font-heading text-[clamp(22px,2.2vw,30px)] leading-[1.02] font-black uppercase text-[#ff8a1f]">{clientLabel(client, c.unnamed)}</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">{c.popupDescription}</DialogPrimitive.Description>
@@ -380,7 +381,7 @@ function ClientBody({
       </aside>
 
       {/* What we know and do. */}
-      <section className="min-h-0 min-w-0 flex-1 overflow-y-auto p-6 lg:p-8 xl:p-10">
+      <section className="min-w-0 p-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-8 xl:p-10">
         <div className="mx-auto flex max-w-3xl flex-col gap-10">
           <div>
             <SideTitle>{c.notesTitle}</SideTitle>

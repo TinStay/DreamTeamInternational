@@ -3,7 +3,8 @@ import { createClient } from "@/lib/supabase/client";
 /**
  * Uploads a file to a private Storage bucket as the signed-in user, reporting progress (0-1) as it goes - `supabase-js`'s
  * own `upload` has no progress, and a finished film can be hundreds of MB. Row level security on `storage.objects`
- * decides who may write where (supabase/team.sql, supabase/delivery.sql). Resolves on success, rejects with an Error.
+ * decides who may write where (supabase/team.sql, supabase/delivery.sql). Resolves on success, rejects with an
+ * Error - `file_too_large` when the file is over the project's upload limit.
  */
 export async function uploadWithProgress(bucket: string, path: string, file: File, onProgress?: (fraction: number) => void, { upsert = true }: { upsert?: boolean } = {}): Promise<void> {
   const supabase = createClient();
@@ -26,11 +27,14 @@ export async function uploadWithProgress(bucket: string, path: string, file: Fil
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress?.(e.loaded / e.total);
     };
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`upload_failed_${xhr.status}`)));
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(isTooLarge(xhr.status, xhr.responseText) ? "file_too_large" : `upload_failed_${xhr.status}`)));
     xhr.onerror = () => reject(new Error("upload_failed"));
     xhr.send(file);
   });
 }
+
+/** Storage says "too large" as a plain 413, or as a 400 whose body carries `statusCode: "413"`. */
+export const isTooLarge = (status: number, body: string) => status === 413 || /"statusCode"\s*:\s*"?413|exceeded the maximum allowed size/i.test(body);
 
 /** A short-lived link to a private object (`download` names the saved file and makes the browser save it). */
 export async function signedUrl(bucket: string, path: string, seconds: number, download?: string): Promise<string | null> {
