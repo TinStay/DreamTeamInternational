@@ -197,6 +197,8 @@ export function ProjectDetailView({
     // Just approved: the rating card appears at the top - take the client there.
     if (isApproved(next)) window.setTimeout(() => scrollToElement(document.getElementById("review"), { offset: HEADER_OFFSET }), 350);
     setNotice(message);
+    // A revision request is written into the thread as a comment: load the thread again so it shows at once.
+    if (!isApproved(next)) setPrefillKey((k) => k + 1);
     setRevisionOpen(false);
   }
 
@@ -400,7 +402,7 @@ export function ProjectDetailView({
               {/* What happens next (where we are is the timeline right above). */}
               <div className="rounded-2xl border border-[#ff8a1f]/30 bg-[#ff7a1a]/[0.06] p-5">
                 <SideTitle>{p.nextStep}</SideTitle>
-                <p className="mt-2 text-base leading-relaxed text-white/90">{project.nextStep ?? p.nextStepDefault}</p>
+                <p className="mt-2 text-base leading-relaxed text-white/90">{isApproved(project) ? p.nextStepApproved : (project.nextStep ?? p.nextStepDefault)}</p>
               </div>
 
               {/* The film - or, until it exists, a picture of it being made. */}

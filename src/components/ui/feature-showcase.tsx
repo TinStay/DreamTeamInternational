@@ -149,9 +149,12 @@ export function FeatureShowcase({
   const resolvedPanelHeight = panelMinHeight ?? (isModal ? 620 : 720);
   const tabIndicatorId = isModal ? "feature-showcase-modal-tab" : "feature-showcase-section-tab";
 
-  React.useEffect(() => {
+  // A new default tab (another service) moves the selection to it - adjusted while rendering, not in an effect.
+  const [seenInitial, setSeenInitial] = React.useState(initial);
+  if (seenInitial !== initial) {
+    setSeenInitial(initial);
     setActiveTab(initial);
-  }, [initial]);
+  }
 
   return (
     <section

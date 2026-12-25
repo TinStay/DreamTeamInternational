@@ -43,9 +43,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const [language, setLanguage] = useState<Language>(routeLanguage);
 
-  useEffect(() => {
+  // The address decides the language: a new route language is taken while rendering, not in an effect.
+  const [seenRoute, setSeenRoute] = useState(routeLanguage);
+  if (seenRoute !== routeLanguage) {
+    setSeenRoute(routeLanguage);
     setLanguage(routeLanguage);
-  }, [routeLanguage]);
+  }
 
   useEffect(() => {
     document.documentElement.lang = language;

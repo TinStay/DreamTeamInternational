@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { PHONE_QUERY } from "@/lib/use-media-query";
 
 /**
  * The English hero's background: a near-black tiger whose eyes burn from the start, and a "wet" trail that follows
  * the pointer and reveals the fur under it (a WebGL ping-pong simulation - advected, blurred, decaying - composited
  * over the photo with refraction, a chromatic split and a caustic sheen on the trail's edges). Still visitors and
  * touch screens get an idle "ghost" hand after a few seconds. Ported from the client's `dreamteam-hero-tiger.html`.
- * Without WebGL the dimmed photo stays as the background.
+ * Without WebGL the dimmed photo is the background. The hero is under the first screen, so its picture waits until the
+ * page has loaded (or until the hero is really on screen, whichever is first) - it used to compete with the first screen.
  */
 
-const IMAGE_SRC = "/hero-tiger/tiger-eyes.jpg";
+/** The picture, and a half-size one for phones (their canvas is under 600px wide). */
+const IMAGE_SRC = "/hero-tiger/tiger-eyes.webp";
+const IMAGE_SRC_PHONE = "/hero-tiger/tiger-eyes-960.webp";
 const IMG_ASPECT = 1920 / 1072;
 /** Eye centres in image UV (y down). */
 const EYES: [number, number][] = [
@@ -119,6 +123,8 @@ export function TigerReveal({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onWakeRef = useRef(onWake);
+  // No WebGL (or the shader failed): the photo itself, dimmed.
+  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     onWakeRef.current = onWake;
@@ -129,8 +135,12 @@ export function TigerReveal({
     const area = areaRef.current;
     if (!canvas || !area) return;
     const gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: false });
-    if (!gl) {
+    const noWebgl = () => {
       canvas.hidden = true;
+      setFallback(true);
+    };
+    if (!gl) {
+      noWebgl();
       return;
     }
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,7 +175,7 @@ export function TigerReveal({
       fin = program(FINAL);
     } catch (e) {
       console.error(e);
-      canvas.hidden = true;
+      noWebgl();
       return;
     }
 
@@ -274,8 +284,16 @@ export function TigerReveal({
       if (disposed) return;
       imgTex = tex(0, 0, im);
       start = performance.now();
+      // One frame even while only a sliver shows, so the sliver is the picture and not a black strip.
+      once = true;
+      wakeLoop();
     };
-    im.src = IMAGE_SRC;
+    let once = false;
+    const loadImage = () => {
+      if (!im.src) im.src = window.matchMedia(PHONE_QUERY).matches ? IMAGE_SRC_PHONE : IMAGE_SRC;
+    };
+    if (document.readyState === "complete") loadImage();
+    else window.addEventListener("load", loadImage, { once: true });
 
     // The loop runs only while a fair part of the hero is on screen (a quarter of it, or a quarter of the window): a
     // sliver of it peeking under the first screen kept the shader drawing every frame - on a phone, and on a machine
@@ -284,7 +302,10 @@ export function TigerReveal({
       ([e]) => {
         const rootH = e.rootBounds?.height ?? window.innerHeight;
         visible = e.isIntersecting && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= rootH * 0.25);
-        if (visible) wakeLoop();
+        if (visible) {
+          loadImage();
+          wakeLoop();
+        }
       },
       { threshold: [0, 0.1, 0.25, 0.5] },
     );
@@ -300,12 +321,13 @@ export function TigerReveal({
     let raf = 0;
     const frame = (now: number) => {
       // Off screen the loop stops altogether (no frame is asked for); `wakeLoop` starts it again.
-      if (!visible) {
+      if (!visible && !once) {
         raf = 0;
         return;
       }
       raf = requestAnimationFrame(frame);
       if (!imgTex || !A || !B) return;
+      once = false;
       const dt = Math.min((now - prev) / 16.67, 3);
       prev = now;
       const time = (now - start) / 1000;
@@ -372,6 +394,7 @@ export function TigerReveal({
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      window.removeEventListener("load", loadImage);
       clearTimeout(resizeTimer);
       io.disconnect();
       ro.disconnect();
@@ -388,11 +411,9 @@ export function TigerReveal({
 
   return (
     <>
-      {/* No-WebGL fallback: the photo, dimmed. */}
-      <div
-        className="absolute inset-0 -z-30 bg-black bg-[url(/hero-tiger/tiger-eyes.jpg)] bg-cover bg-center bg-no-repeat brightness-[0.35]"
-        aria-hidden
-      />
+      {fallback ? (
+        <div className="absolute inset-0 -z-30 bg-black bg-[url(/hero-tiger/tiger-eyes.webp)] bg-cover bg-center bg-no-repeat brightness-[0.35]" aria-hidden />
+      ) : null}
       <canvas ref={canvasRef} className="absolute inset-0 -z-20 block h-full w-full" aria-hidden />
     </>
   );

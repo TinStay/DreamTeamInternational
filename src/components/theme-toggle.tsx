@@ -1,18 +1,14 @@
 "use client";
 
-import * as React from "react";
 import { useTheme } from "next-themes";
 
 import { SkyToggle } from "@/components/ui/sky-toggle";
 import { cn } from "@/lib/utils";
+import { useHydrated } from "@/lib/use-media-query";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = useHydrated();
   const { theme, setTheme } = useTheme();
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return (

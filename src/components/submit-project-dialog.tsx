@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { EMAIL_RE } from "@/lib/server/form-guards";
 import { MODAL_BACKDROP_Z, MODAL_CONTENT_Z, MODAL_CONTROL_Z } from "@/lib/modal-layer";
-import { QUOTE_FORM_DEFAULTS, filmCost, formatLengthSec, isQuoteStepValid, type QuoteFieldUpdater, type QuoteFormData } from "@/lib/quote-form/constants";
+import { QUOTE_FORM_DEFAULTS, filmCost, formatLengthSec, isQuoteStepValid, startingLength, type QuoteFieldUpdater, type QuoteFormData } from "@/lib/quote-form/constants";
 import { projectFromRow, type ClientProject } from "@/lib/client-projects";
 import { FORMAT_OPTIONS } from "@/lib/project-changes";
 import { PLAN_REVISIONS } from "@/lib/pricing";
@@ -65,7 +65,7 @@ export function SubmitProjectDialog({
   const s = t.account.projectsPage.submit;
   const q = t.quoteForm;
   const [stepIndex, setStepIndex] = useState(0);
-  const [data, setData] = useState<QuoteFormData>({ ...QUOTE_FORM_DEFAULTS, service: "video" });
+  const [raw, setData] = useState<QuoteFormData>({ ...QUOTE_FORM_DEFAULTS, service: "video", lengthSec: 0 });
   const [scriptFiles, setScriptFiles] = useState<File[]>([]);
   const [refFiles, setRefFiles] = useState<File[]>([]);
   const [name, setName] = useState("");
@@ -75,6 +75,8 @@ export function SubmitProjectDialog({
 
   const credits = useCredits(!sample, sample ? SAMPLE_CREDITS : undefined);
   const available = credits?.balance ?? 0;
+  // 0 = the client has not touched the slider: it starts on a length their video time covers.
+  const data = useMemo(() => (raw.lengthSec ? raw : { ...raw, lengthSec: startingLength(available) }), [raw, available]);
   // The project spends the length they chose (if they said "you recommend", the length shown is what is reserved).
   // One format is included; each further one takes the film's length again (`submit_project()` counts the same way).
   const needed = filmCost(data.lengthSec, data.formats);
@@ -98,7 +100,7 @@ export function SubmitProjectDialog({
 
   const reset = () => {
     setStepIndex(0);
-    setData({ ...QUOTE_FORM_DEFAULTS, service: "video" });
+    setData({ ...QUOTE_FORM_DEFAULTS, service: "video", lengthSec: 0 });
     setScriptFiles([]);
     setRefFiles([]);
     setName("");

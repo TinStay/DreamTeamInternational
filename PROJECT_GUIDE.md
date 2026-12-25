@@ -129,7 +129,21 @@ Site and client app for **Keplerbay** — an AI video production **company** (ne
   - **No invoices on the site** (11-11-2026, the owner's call): a client's invoices reach them **by email only** - Stripe sends each one, and the client pays it from the link in that email. The header's invoice bell (`invoice-notice.tsx`, `/api/invoices/due`) and the invoice table on `/account` are gone; `invoice-list.tsx` (`InvoiceList`, `formatMoney`) is only drawn in the team's client window now (`team-client-invoices.tsx`), and `t.account.invoices` is its copy.
   - **A change request waiting for the team** shows as an orange line under its drawer fact (`Fact note`; `ProjectChanges onPendingChange`): a paid revision reads "+1 paid - waiting for us" until the team approves it (the count only changes then), others "Change paid / requested - waiting for us".
   - **Plan details** (`plan-details-dialog.tsx`), opened from the side menu's card and from the account page: the plan as on its pricing card (kind, price as bought, status, billing, renewal, video time, everything included and not, what a revision is), with **Upgrade plan** (an email to support for now - plan changes are not self-serve yet, and `/api/checkout` refuses a second subscription) and Compare plans, or See plans / Order another video without one. Under it, **Cancel subscription** (asks to confirm, then `POST /api/subscription` `{ action: "cancel" | "resume" }` → `setCancelAtPeriodEnd` in `lib/subscriptions.ts`: Stripe's `cancel_at_period_end` (resume clears it), so the plan and the video time last until the paid period ends and nothing is refunded or cut short; only the client's own subscription - Stripe's copy must carry their `user_id` - mirrored at once; a team-made `sub_mock_*` test row changes in the mirror alone) and, once cancelled, **Resume subscription**; every plan card re-reads the plan (`notifyPlanChanged`). Tests: `subscriptions.test.ts`, `api/subscription/route.test.ts`, the dialog test. The live-status check is `lib/subscription-status.ts`, a plain module the browser can import (`subscriptions.ts` pulls in the service-role client).
-  - **Test data:** `crackerspvp.bg@gmail.com` carries five mock projects in the live database (07-10-2026) to try every state: two in review (approve / request a revision), one delivered, one in production and one in scripting. The ones in review and the delivered one play Bunny sample films.
+  - **Test data:** the mock projects were deleted from the live database on 23-12-2026. To try a project, order in Stripe test mode against a local stand-in for Supabase, never the live one.
+  - **First full run of an order and a project** (24-12-2026, on a local copy of the database): sign-up, order, invoice email,
+    Mark as paid, brief, stages, film, revision, approval, review, paid express delivery. What it fixed: the project form's
+    slider starts on a length the client's video time covers (`startingLength`), a first order's name fills an empty profile
+    name (`/api/checkout`), a team upload over the plan's limit says so (`file_too_large`, `isTooLarge` in
+    `lib/supabase/storage.ts`), a revision request shows in the comments at once, an approved project says "All done", and
+    paid change requests say "invoice", not "pay" (payment is by bank transfer). On phones the admin client window scrolls as
+    one page and an invoice is a block, not a table row.
+  - **Loading the home page** (24-12-2026): the styles are inside the page (`experimental.inlineCss`), only the first rail
+    still loads at the start (preloaded; the others when near), the tiger picture (WebP, a 960px one for phones) after the
+    page has loaded, and the step pictures and model logos when near. Nothing below the first screen may be `loading="eager"`
+    or `priority`: it holds back the first text on a phone.
+  - **Next.js 16.4.6** (25-12-2026): moved up from 16.2.12 for its security fixes (one was in `next/og`, which draws the share
+    image). `eslint-config-next` stays on 16.2; the newer React hooks lint refuses `setState` in an effect, so the theme toggle
+    uses `useHydrated()` and the language provider and `FeatureShowcase` adjust their state while rendering.
   - **Video time format:** `formatVideoTime` shows seconds alone under a minute ("25 sec").
 
   Tested by `project-detail-view.test.tsx`. **Users: one `profiles` row each** (`supabase/profiles.sql`):

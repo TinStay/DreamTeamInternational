@@ -46,8 +46,9 @@ export function InvoiceList({ invoices, bulgarianCopy = false, onPaid }: { invoi
   if (invoices.length === 0) return <p className="mt-2 text-sm text-white/55">{v.empty}</p>;
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[36rem] text-left text-sm">
-        <thead>
+      {/* On a phone each invoice is a block of its own - as a table its buttons were cut off at the screen's edge. */}
+      <table className="w-full text-left text-sm max-sm:block sm:min-w-[36rem]">
+        <thead className="max-sm:hidden">
           <tr className="border-b border-white/10 text-[11px] uppercase tracking-[0.14em] text-white/40">
             <th className="py-2 pr-4 font-semibold">{v.cols.number}</th>
             <th className="py-2 pr-4 font-semibold">{v.cols.date}</th>
@@ -57,22 +58,22 @@ export function InvoiceList({ invoices, bulgarianCopy = false, onPaid }: { invoi
             <th className="py-2" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/8">
+        <tbody className="divide-y divide-white/8 max-sm:block">
           {invoices.map((inv) => (
-            <tr key={inv.id}>
-              <td className="py-3 pr-4">
+            <tr key={inv.id} className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-1 max-sm:py-4">
+              <td className="py-3 pr-4 max-sm:py-0">
                 <span className="font-semibold">{inv.number ?? "-"}</span>
                 {inv.description ? <span className="block max-w-[28ch] truncate text-xs text-white/45">{inv.description}</span> : null}
               </td>
-              <td className="py-3 pr-4 text-white/60">{formatDateDisplay(inv.createdAt.slice(0, 10))}</td>
-              <td className="py-3 pr-4 font-semibold tabular-nums">{formatMoney(inv.totalCents, inv.currency)}</td>
-              <td className="py-3 pr-4 tabular-nums text-white/60">{formatMoney(inv.taxCents, inv.currency)}</td>
-              <td className="py-3 pr-4">
+              <td className="py-3 pr-4 whitespace-nowrap text-white/60 max-sm:py-0 max-sm:pr-0 max-sm:text-right">{formatDateDisplay(inv.createdAt.slice(0, 10))}</td>
+              <td className="py-3 pr-4 font-semibold tabular-nums max-sm:py-0">{formatMoney(inv.totalCents, inv.currency)}</td>
+              <td className="py-3 pr-4 tabular-nums text-white/60 max-sm:hidden">{formatMoney(inv.taxCents, inv.currency)}</td>
+              <td className="py-3 pr-4 max-sm:py-0 max-sm:pr-0 max-sm:text-right">
                 <span className={cn(inv.status === "paid" ? "text-emerald-300" : inv.status === "open" ? "text-[#ffb066]" : "text-white/50")}>{v.status[inv.status] ?? inv.status}</span>
                 {inv.status === "open" && inv.dueAt ? <span className="block text-xs text-white/45">{v.due.replace("{date}", formatDateDisplay(inv.dueAt.slice(0, 10)))}</span> : null}
               </td>
-              <td className="py-3">
-                <span className="flex justify-end gap-2">
+              <td className="py-3 max-sm:col-span-2 max-sm:pt-2 max-sm:pb-0">
+                <span className="flex justify-end gap-2 max-sm:flex-wrap max-sm:justify-start">
                   {onPaid && inv.status === "open" ? <MarkPaid id={inv.id} onPaid={onPaid} /> : null}
                   {inv.hostedUrl ? (
                     <a href={inv.hostedUrl} target="_blank" rel="noopener noreferrer" className={LINK}>

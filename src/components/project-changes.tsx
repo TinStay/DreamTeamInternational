@@ -10,7 +10,7 @@ import {
   IconCalendarEventFilled,
   IconCircleCheckFilled,
   IconClockFilled,
-  IconCreditCardFilled,
+  IconFileInvoiceFilled,
   IconHourglassFilled,
   IconLayersSubtract,
   IconPlus,
@@ -318,7 +318,7 @@ export function ProjectChanges({
                 <RequestStatus status={r.status} label={c.status[r.status]} />
                 {r.status === "awaiting_payment" ? (
                   <button type="button" disabled={rowBusy === r.id || sample} onClick={() => void payNow(r)} className={cn("inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-white transition-[transform,opacity] duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50", PEARL)}>
-                    <IconCreditCardFilled className="size-3.5" aria-hidden />
+                    <IconFileInvoiceFilled className="size-3.5" aria-hidden />
                     {c.payNow.replace("{amount}", shown(r.costCents, r.kind))}
                   </button>
                 ) : null}
@@ -641,7 +641,10 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
 
   const shown = shownIn(currency);
   const costLabel =
-    costCents > 0 && costSeconds > 0
+    // Nothing picked yet: no price, rather than "Free".
+    kind === "format" && !format
+      ? "-"
+      : costCents > 0 && costSeconds > 0
       ? c.costMixed.replace("{n}", formatVideoTime(costSeconds)).replace("{amount}", shown(costCents, kind))
       : costCents > 0
         ? shown(costCents, kind)
@@ -693,7 +696,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
       <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/25 px-4 py-3.5">
         <span className="text-sm text-white/55">{c.cost}</span>
         <span className="text-right">
-          <motion.span key={costLabel} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn("block font-heading font-black", costCents > 0 && costSeconds > 0 ? "text-base" : "text-xl", costCents > 0 ? "text-[#ffb066]" : costSeconds > 0 ? "text-white" : "text-emerald-300")}>
+          <motion.span key={costLabel} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn("block font-heading font-black", costCents > 0 && costSeconds > 0 ? "text-base" : "text-xl", costCents > 0 ? "text-[#ffb066]" : costSeconds > 0 || costLabel === "-" ? "text-white" : "text-emerald-300")}>
             {costLabel}
           </motion.span>
           {costSeconds > 0 ? <span className="block text-xs text-white/45">{c.balanceAfter.replace("{balance}", formatVideoTime(Math.max(0, balance - costSeconds)))}</span> : null}
@@ -713,7 +716,7 @@ function ChangeBody({ kind, project, balance, onClose, onSend }: { kind: ChangeK
           disabled={!ready || busy}
           className="group inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[linear-gradient(115deg,#ff5e00_0%,#ff8a1f_45%,#ffb066_100%)] px-6 text-[15px] font-bold text-white shadow-[0_14px_34px_-14px_rgba(255,106,20,0.85)] transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-12px_rgba(255,106,20,1)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
         >
-          {costCents > 0 ? <IconCreditCardFilled className="size-[18px]" aria-hidden /> : null}
+          {costCents > 0 ? <IconFileInvoiceFilled className="size-[18px]" aria-hidden /> : null}
           {busy ? c.sending : costCents > 0 ? c.pay.replace("{amount}", shown(costCents, kind)) : c.send}
           <IconArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
         </button>

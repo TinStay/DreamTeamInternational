@@ -34,15 +34,15 @@ export function SectionHead({ id, title, count, icon }: { id: string; title: str
 export function Fact({ icon, label, value, onEdit, editLabel, note }: { icon: ReactNode; label: string; value: string; onEdit?: () => void; editLabel?: string; note?: string }) {
   const body = (
     <>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#ff7a1a]/12 text-[#ff8a1f] transition-transform duration-200 ease-out group-hover:scale-105">{icon}</span>
+      <span className="flex size-11 max-sm:size-9 shrink-0 items-center justify-center rounded-xl bg-[#ff7a1a]/12 text-[#ff8a1f] transition-transform duration-200 ease-out group-hover:scale-105">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm text-white/50">{label}</span>
-        <span className="block text-base font-semibold break-words">{value}</span>
+        <span className="block text-base font-semibold break-words max-sm:text-[13px]">{value}</span>
         {note ? <span className="mt-0.5 block text-xs font-semibold text-[#ff8a1f]">{note}</span> : null}
       </span>
     </>
   );
-  const box = "flex items-center gap-3 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-left";
+  const box = "flex items-center gap-3 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-left max-sm:gap-2 max-sm:p-2";
   if (!onEdit) return <div className={box}>{body}</div>;
   return (
     <button
