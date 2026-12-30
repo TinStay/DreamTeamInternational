@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { profilePatch, type ProfileFields } from "@/lib/clients";
 import { createClient } from "@/lib/supabase/client";
+import { notifyProfileChanged } from "@/lib/supabase/display-name";
 
 /**
  * The client's own details on `/profile` - name, company, phone, country - saved to their `profiles` row (row level
@@ -37,6 +38,7 @@ export function ProfileForm({ initial }: { initial: ProfileFields }) {
     const trimmed = { fullName: fields.fullName.trim(), company: fields.company.trim(), phone: fields.phone.trim(), country: fields.country.trim() };
     setSaved(trimmed);
     setFields(trimmed);
+    notifyProfileChanged();
     setDone(true);
     window.setTimeout(() => setDone(false), 2500);
   }

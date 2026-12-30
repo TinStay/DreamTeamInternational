@@ -226,7 +226,7 @@ function CaseStudyWindow({ project, index }: { project: Project; index: number }
         onBlur={() => setHover(false)}
       >
         <div
-          className="relative aspect-video transform-gpu overflow-hidden rounded-2xl border border-white/10 bg-[#141518] transition-[transform,border-color] duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:-translate-y-1.5 group-hover:border-[#ff7a1a]/50 group-focus-visible:border-[#ff7a1a]/70"
+          className="relative aspect-video transform-gpu overflow-hidden rounded-2xl border border-white/10 bg-[#141518] transition-[transform,border-color] duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:border-[#ff7a1a]/70 group-focus-visible:border-[#ff7a1a]/70"
           style={{ boxShadow: `0 28px 60px -30px color-mix(in srgb, ${project.glow} 55%, transparent)` }}
         >
           {project.clip ? (

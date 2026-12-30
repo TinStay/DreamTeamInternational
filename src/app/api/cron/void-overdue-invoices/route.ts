@@ -25,7 +25,27 @@ function authorized(request: Request): boolean {
  * date and marks their orders "not completed" (`voidOverdueOrderInvoices`, `lib/invoice-orders.ts`); a change request
  * behind such an invoice is cancelled and its video time given back (`expireProjectRequest`). Then it reminds
  * clients whose annual plan renews within 30 days (`sendRenewalReminders`). Returns how many of each.
+ *
+ * Last, it **reads the database** (`touchDatabase`): Supabase pauses a Free plan project that sees too few queries in a
+ * week, and a paused database breaks log-in and the Stripe webhook. On a quiet week the site's own pages may not ask it
+ * anything, so the daily job does. It is a help, not a promise - Supabase decides what counts as activity.
  */
+/** A few small reads, so a quiet week still counts as activity. Never throws, and gives up after five seconds. */
+async function touchDatabase(admin: ReturnType<typeof createAdminClient>): Promise<boolean> {
+  if (!admin) return false;
+  try {
+    const signal = AbortSignal.timeout(5000);
+    const reads = await Promise.all([
+      admin.from("portfolio_videos").select("id", { count: "exact", head: true }).abortSignal(signal),
+      admin.from("profiles").select("id", { count: "exact", head: true }).abortSignal(signal),
+      admin.from("projects").select("id", { count: "exact", head: true }).abortSignal(signal),
+    ]);
+    return reads.every((r) => !r.error);
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const stripe = getStripe();
@@ -41,5 +61,6 @@ export async function GET(request: Request) {
     console.error("renewal reminders failed", err);
     return 0;
   });
-  return NextResponse.json({ voided: voided.length, reminded }, { headers: { "cache-control": "no-store" } });
+  const database = await touchDatabase(admin);
+  return NextResponse.json({ voided: voided.length, reminded, database }, { headers: { "cache-control": "no-store" } });
 }

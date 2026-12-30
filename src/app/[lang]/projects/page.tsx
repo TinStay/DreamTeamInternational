@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { CustomersPageView } from "@/components/customers-page-view";
 import { localeAlternates } from "@/lib/routes";
@@ -24,7 +25,7 @@ export async function generateMetadata({
     title: t.projects.metaTitle,
     description: t.projects.metaDescription,
     alternates: {
-      canonical: `/${lang}/projects`,
+      canonical: localePath(lang, `/projects`),
       languages: localeAlternates("/projects"),
     },
   };

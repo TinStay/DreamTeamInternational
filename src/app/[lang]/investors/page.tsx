@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { InvestorsPageView } from "@/components/investors-page-view";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: t.investors.metaTitle,
     description: t.investors.metaDescription,
-    alternates: { canonical: `/${lang}/investors`, languages: localeAlternates("/investors") },
+    alternates: { canonical: localePath(lang, `/investors`), languages: localeAlternates("/investors") },
   };
 }
 

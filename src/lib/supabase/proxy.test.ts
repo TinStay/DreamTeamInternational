@@ -8,7 +8,7 @@ vi.mock("@supabase/ssr", () => ({ createServerClient: () => ({ auth: { getUser }
 
 import { updateSession } from "./proxy";
 
-const request = () => new NextRequest("https://www.keplerbay.com/en");
+const request = () => new NextRequest("https://www.keplerbay.com/");
 afterEach(() => void vi.useRealTimers());
 
 it("answers within seconds when Supabase cannot be reached", async () => {

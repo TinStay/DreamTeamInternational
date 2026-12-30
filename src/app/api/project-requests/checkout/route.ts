@@ -12,6 +12,7 @@ import { sendOrderInvoice, voidOpenOrderInvoices } from "@/lib/invoice-orders";
 import { voidStaleRequestInvoices } from "@/lib/project-request-invoices";
 import { customerCurrency } from "@/lib/client-currency";
 import { requestCostIn } from "@/lib/project-changes";
+import { isAddressUnrecognized } from "@/lib/invoice-numbers";
 
 const isRateLimited = createRateLimiter(60_000, 10);
 
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
 
   const title = (row.projects as { title?: string } | null)?.title ?? "";
   const origin = new URL(request.url).origin;
-  const back = `${origin}/en/my-projects/${row.project_id}`;
+  const back = `${origin}/my-projects/${row.project_id}`;
   const metadata = { user_id: auth.user.id, request_id: row.id, project_id: String(row.project_id), purchase_type: "project_request", kind: String(row.kind) };
 
   const customer = await customerFor(stripe, auth.user.id, { email: auth.user.email });
@@ -97,7 +98,10 @@ export async function POST(request: Request) {
       await admin.from("project_requests").update({ stripe_session_id: invoice.id }).eq("id", row.id);
       const summary = invoiceSummary(invoice);
       return NextResponse.json({ invoice: { number: summary.number, email: invoice.customer_email ?? auth.user.email ?? "", totalCents: summary.totalCents, currency: summary.currency, dueAt: summary.dueAt } });
-    } catch {
+    } catch (err) {
+      // Stripe Tax could not place the address: said in the billing window when it is open, which is opened otherwise
+      // (`billing_required`) so the client can put the address right.
+      if (isAddressUnrecognized(err)) return body.details === undefined ? NextResponse.json({ error: "billing_required" }, { status: 409 }) : NextResponse.json({ error: "address_unrecognized" }, { status: 400 });
       return NextResponse.json({ error: "invoice_failed" }, { status: 502 });
     }
   }

@@ -40,7 +40,7 @@ describe("sendRenewalReminders", () => {
     expect(sent.to).toBe("client@example.com");
     expect(sent.subject).toContain("21-12-2027");
     expect(sent.text).toContain("€3,734 / year");
-    expect(sent.text).toContain("https://www.keplerbay.com/en/account");
+    expect(sent.text).toContain("https://www.keplerbay.com/account");
     expect(update).toHaveBeenCalledWith("sub_1", { metadata: { renewal_reminded: "2027-12-21" } });
   });
 

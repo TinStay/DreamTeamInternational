@@ -20,6 +20,7 @@ import { PLAN_REVISIONS } from "@/lib/pricing";
 import { uploadWithProgress } from "@/lib/supabase/storage";
 import { formatDateDisplay } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/client";
+import { displayNameOf } from "@/lib/supabase/display-name";
 import { notifyCreditsChanged, useCredits } from "@/lib/supabase/use-credits";
 import { formatVideoTime } from "@/lib/account-info";
 import { pricingPath } from "@/lib/routes";
@@ -173,8 +174,7 @@ export function SubmitProjectDialog({
         const supabase = createClient();
         const { data: auth } = await supabase.auth.getUser();
         if (!auth.user) throw new Error("not signed in");
-        const meta = (auth.user.user_metadata ?? {}) as { full_name?: string; name?: string };
-        const clientName = meta.full_name || meta.name || auth.user.email?.split("@")[0] || "Client";
+        const clientName = (await displayNameOf(supabase, auth.user)) || "Client";
 
         // The files go to the client's own folder in the private bucket, filed under the new project's id (made here so
         // the folder and the row agree); the team dashboard reads them from there.

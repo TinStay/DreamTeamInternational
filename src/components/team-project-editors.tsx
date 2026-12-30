@@ -3,6 +3,7 @@
 import { IconCheck, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import type { RevisionEntry, TimelineStep } from "@/lib/client-projects";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +39,8 @@ function DoneToggle({ done, label, onToggle }: { done: boolean; label: string; o
 export function TimelineEditor({ value, standard, onChange }: { value: TimelineStep[] | null; standard: TimelineStep[]; onChange: (next: TimelineStep[] | null) => void }) {
   const { t } = useLanguage();
   const d = t.team.timeline;
+  // A step dated with a moment (the brief's arrival, the approval) shows the day it had on this screen's clock.
+  const viewer = useViewerDate();
 
   if (value === null) {
     return (
@@ -59,7 +62,7 @@ export function TimelineEditor({ value, standard, onChange }: { value: TimelineS
           <li key={i} className="grid gap-2 rounded-xl border border-white/8 bg-black/20 p-3 sm:grid-cols-[auto_1fr_10rem_auto] sm:items-center">
             <DoneToggle done={step.done} label={`${d.done}: ${step.title || d.step}`} onToggle={() => set(i, { done: !step.done })} />
             <Input value={step.title} onChange={(e) => set(i, { title: e.target.value })} placeholder={d.step} aria-label={d.step} className={FIELD} />
-            <Input type="date" value={step.date?.slice(0, 10) ?? ""} onChange={(e) => set(i, { date: e.target.value || null })} aria-label={d.date} className={FIELD} />
+            <Input type="date" value={step.date ? viewer.day(step.date) : ""} onChange={(e) => set(i, { date: e.target.value || null })} aria-label={d.date} className={FIELD} />
             <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={d.remove} className={ICON_BUTTON}>
               <IconTrash className="size-4" aria-hidden />
             </button>
@@ -102,7 +105,7 @@ export function RevisionLogEditor({ value, onChange }: { value: RevisionEntry[];
       </ul>
       <button
         type="button"
-        onClick={() => onChange([...value, { title: "", date: new Date().toISOString().slice(0, 10), done: false }])}
+        onClick={() => onChange([...value, { title: "", date: new Date().toISOString(), done: false }])}
         className={cn(ADD_BUTTON, "mt-3")}
       >
         <IconPlus className="size-4" aria-hidden />

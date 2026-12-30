@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
-import { assignInvoiceNumber, formatInvoiceNumber, invoiceSeries, requireVat } from "@/lib/invoice-numbers";
+import { assignInvoiceNumber, formatInvoiceNumber, invoiceSeries, isAddressUnrecognized, requireVat } from "@/lib/invoice-numbers";
 
 describe("invoice numbers by region", () => {
   it("puts Bulgaria in 02, the rest of the EU in 03 and every other country in 04", () => {
@@ -66,6 +66,13 @@ describe("VAT that must be there", () => {
       expect(s.invoices.del).toHaveBeenCalledWith("in_1");
     }
     log.mockRestore();
+  });
+
+  it("refuses and deletes a draft whose address Stripe Tax cannot place, whoever the client is", async () => {
+    const s = { invoices: { retrieve: vi.fn(async () => ({ id: "in_1", total: 23920, total_excluding_tax: 23920, automatic_tax: { enabled: true, status: "requires_location_inputs" }, customer: { metadata: { invoice_profile: "third_person" } } })), del: vi.fn(async () => ({})) } };
+    const refused = await requireVat(s as unknown as Stripe, "in_1").catch((err: unknown) => err);
+    expect(isAddressUnrecognized(refused)).toBe(true);
+    expect(s.invoices.del).toHaveBeenCalledWith("in_1");
   });
 
   it("lets through a taxed one, and the clients who pay none", async () => {

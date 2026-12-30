@@ -13,7 +13,7 @@ const addressLimited = createRateLimiter(10 * 60_000, 4);
 /**
  * `POST /api/auth/email` - signs a client in (or up) by email. Supabase makes the one-time code (`generateLink`, which
  * creates the account on a sign-up) and **our own email** carries it, as a code to type and as a link to
- * `/en/sign-in#token=...`. Until 23-12-2026 the browser asked Supabase for its email instead: that link only worked in the
+ * `/sign-in#token=...`. Until 23-12-2026 the browser asked Supabase for its email instead: that link only worked in the
  * browser that had asked for it (PKCE), so opened from a mail app or on a phone it signed nobody in - and Supabase's
  * built-in sender allows a handful of emails an hour. The code is checked by Supabase (`verifyOtp`, `type: "email"`),
  * works once and expires.
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   const next = safeNextPath(typeof body.next === "string" ? body.next : null) ?? myProjectsPath("en");
   // In the fragment, not the query: a browser never sends it to a server, so it stays out of logs and analytics.
-  const link = `${new URL(request.url).origin}/en/sign-in#token=${encodeURIComponent(token)}&next=${encodeURIComponent(next)}`;
+  const link = `${new URL(request.url).origin}/sign-in#token=${encodeURIComponent(token)}&next=${encodeURIComponent(next)}`;
   const sent = await sendEmail({
     to: email,
     ...signInEmail(code, link, data.properties.verification_type === "signup"),

@@ -82,7 +82,7 @@ describe("/api/checkout", () => {
     expect(s.metadata).toMatchObject({ user_id: "u1", plan_key: "personal", seconds: "40", purchase_type: "one_time", order_id: "order-1" });
     // The payment itself carries the same metadata (async bank payments are settled from it).
     expect(s.payment_intent_data.metadata).toEqual(s.metadata);
-    expect(s.success_url).toBe("http://localhost:3000/en/my-projects?purchase=success");
+    expect(s.success_url).toBe("http://localhost:3000/my-projects?purchase=success");
 
     expect(orders.createPendingOrder).toHaveBeenCalledWith(expect.objectContaining({ planKey: "personal", seconds: 40, oneTime: true }), "u1", "monthly");
     expect(orders.updateOrder).toHaveBeenCalledWith("order-1", { stripe_session_id: "cs_test_1" });
@@ -260,6 +260,14 @@ describe("/api/checkout - paid by invoice (the default flow)", () => {
     invoicing.sendOrderInvoice.mockRejectedValueOnce(new Error("stripe down"));
     const res = await post({ plan: "personal", details: DETAILS });
     expect(res.status).toBe(502);
+    expect(orders.updateOrder).toHaveBeenCalledWith("order-1", { status: "failed" });
+  });
+
+  it("tells the client to check the address when Stripe Tax cannot place it", async () => {
+    invoicing.sendOrderInvoice.mockRejectedValueOnce(new Error("address_unrecognized"));
+    const res = await post({ plan: "personal", details: DETAILS });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "address_unrecognized" });
     expect(orders.updateOrder).toHaveBeenCalledWith("order-1", { status: "failed" });
   });
 });

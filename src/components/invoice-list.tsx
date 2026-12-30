@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { IconDownload, IconExternalLink } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDate } from "@/lib/dates";
 import type { InvoiceSummary } from "@/lib/invoices";
 import { cn } from "@/lib/utils";
 
@@ -65,12 +65,12 @@ export function InvoiceList({ invoices, bulgarianCopy = false, onPaid }: { invoi
                 <span className="font-semibold">{inv.number ?? "-"}</span>
                 {inv.description ? <span className="block max-w-[28ch] truncate text-xs text-white/45">{inv.description}</span> : null}
               </td>
-              <td className="py-3 pr-4 whitespace-nowrap text-white/60 max-sm:py-0 max-sm:pr-0 max-sm:text-right">{formatDateDisplay(inv.createdAt.slice(0, 10))}</td>
+              <td className="py-3 pr-4 whitespace-nowrap text-white/60 max-sm:py-0 max-sm:pr-0 max-sm:text-right">{formatMomentDate(inv.createdAt)}</td>
               <td className="py-3 pr-4 font-semibold tabular-nums max-sm:py-0">{formatMoney(inv.totalCents, inv.currency)}</td>
               <td className="py-3 pr-4 tabular-nums text-white/60 max-sm:hidden">{formatMoney(inv.taxCents, inv.currency)}</td>
               <td className="py-3 pr-4 max-sm:py-0 max-sm:pr-0 max-sm:text-right">
                 <span className={cn(inv.status === "paid" ? "text-emerald-300" : inv.status === "open" ? "text-[#ffb066]" : "text-white/50")}>{v.status[inv.status] ?? inv.status}</span>
-                {inv.status === "open" && inv.dueAt ? <span className="block text-xs text-white/45">{v.due.replace("{date}", formatDateDisplay(inv.dueAt.slice(0, 10)))}</span> : null}
+                {inv.status === "open" && inv.dueAt ? <span className="block text-xs text-white/45">{v.due.replace("{date}", formatMomentDate(inv.dueAt))}</span> : null}
               </td>
               <td className="py-3 max-sm:col-span-2 max-sm:pt-2 max-sm:pb-0">
                 <span className="flex justify-end gap-2 max-sm:flex-wrap max-sm:justify-start">

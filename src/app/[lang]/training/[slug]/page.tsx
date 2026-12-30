@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { TrainingDetailPageView } from "@/components/training/training-detail-page-view";
 import { localeAlternates } from "@/lib/routes";
@@ -36,7 +37,7 @@ export async function generateMetadata({
     title: `${title} | ${getDictionary(lang).training.metaTitle}`,
     description: getDictionary(lang).training.metaDescription,
     alternates: {
-      canonical: `/${lang}/training/${slug}`,
+      canonical: localePath(lang, `/training/${slug}`),
       languages: localeAlternates(`/training/${slug}`),
     },
   };

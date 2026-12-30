@@ -3,16 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { ComponentType } from "react";
-import {
-  IconAlertTriangle,
-  IconArrowRight,
-  IconCircleCheckFilled,
-  IconCreditCardFilled,
-  IconEye,
-  IconFolderFilled,
-  IconMessageCircleFilled,
-  IconUsersGroup,
-} from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowRight, IconCircleCheckFilled, IconCreditCardFilled, IconEye, IconFolderFilled, IconMessageCircleFilled, IconUsersGroup, IconHourglassFilled } from "@tabler/icons-react";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { myProjectsPath } from "@/lib/routes";
@@ -60,7 +51,10 @@ const TONE: Record<Tone, { ring: string; glow: string; corner: string; scan: str
 /** A client whose live subscription's payment failed: Stripe's `past_due` / `unpaid`. */
 export const hasMissingPayment = (c: ClientOverview) => c.subscriptionStatus === "past_due" || c.subscriptionStatus === "unpaid";
 
-type Alert = { key: string; kind: "payment" | "reply" | "overdue"; title: string; sub: string; onClick: () => void };
+/** A client with an order invoice out and not paid yet: a bank transfer to look out for (then Mark as paid). */
+export const hasInvoiceWaiting = (c: ClientOverview) => (c.invoicesWaiting ?? 0) > 0;
+
+type Alert = { key: string; kind: "payment" | "invoice" | "reply" | "overdue"; title: string; sub: string; onClick: () => void };
 
 /**
  * The top of the admin Dashboard: what needs the team now, as one status card.
@@ -71,8 +65,9 @@ type Alert = { key: string; kind: "payment" | "reply" | "overdue"; title: string
  * (green) and the button browses the projects.
  *
  * **Right - every alert and the quick actions.** Each alert row is one project or client, and clicking it does its own
- * action (open the client, reply on the project, open the overdue project). The quick actions under them jump to the
- * lists or to the client view.
+ * action (open the client, reply on the project, open the overdue project). A client whose **order invoice is waiting
+ * for a bank transfer** has a row too (orange, never red: nothing is wrong, the team only has to watch the bank and press
+ * Mark as paid). The quick actions under them jump to the lists or to the client view.
  *
  * Its motion is slow on purpose: a still edge light on the frame, a scan crossing it every 14
  * seconds, a soft ping round the icon - transforms and opacity only, all `motion-safe:` (still under reduced motion).
@@ -80,6 +75,7 @@ type Alert = { key: string; kind: "payment" | "reply" | "overdue"; title: string
 export function InboxCard({
   waiting,
   missing,
+  invoices = [],
   overdue,
   inReview,
   onReply,
@@ -89,6 +85,8 @@ export function InboxCard({
 }: {
   waiting: ClientProject[];
   missing: ClientOverview[];
+  /** Clients with an order invoice waiting for their bank transfer. */
+  invoices?: ClientOverview[];
   overdue: ClientProject[];
   inReview: number;
   onReply: (projectId: string) => void;
@@ -133,6 +131,13 @@ export function InboxCard({
       sub: status[x.subscriptionStatus ?? ""] ?? x.subscriptionStatus ?? "",
       onClick: () => onOpenClient(x.id),
     })),
+    ...invoices.map((x) => ({
+      key: `inv-${x.id}`,
+      kind: "invoice" as const,
+      title: x.fullName ?? x.email ?? "",
+      sub: (x.invoicesWaiting ?? 0) > 1 ? c.invoicesWaiting.replace("{n}", String(x.invoicesWaiting)) : c.invoiceWaiting,
+      onClick: () => onOpenClient(x.id),
+    })),
     ...waiting.map((p) => ({ key: `reply-${p.id}`, kind: "reply" as const, title: p.title, sub: who(p), onClick: () => onReply(p.id) })),
     ...overdue.map((p) => ({
       key: `late-${p.id}`,
@@ -144,6 +149,7 @@ export function InboxCard({
   ];
   const TAG: Record<Alert["kind"], { label: string; cls: string; icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }> }> = {
     payment: { label: c.tags.payment, cls: "bg-red-500/90 text-white", icon: IconCreditCardFilled },
+    invoice: { label: c.tags.invoice, cls: "border border-[#ff8a1f]/60 text-[#ffb066]", icon: IconHourglassFilled },
     reply: { label: c.tags.reply, cls: "bg-[linear-gradient(115deg,#ff5e00,#ff9a3c)] text-white", icon: IconMessageCircleFilled },
     overdue: { label: c.tags.overdue, cls: "border border-amber-300/50 text-amber-200", icon: IconAlertTriangle },
   };
@@ -256,7 +262,7 @@ export function InboxCard({
                           alert.kind === "payment" ? "border-red-400/35 hover:border-red-400/70" : "border-white/10 hover:border-[#ff8a1f]/50 hover:shadow-[0_14px_30px_-18px_rgba(255,106,20,0.8)]",
                         )}
                       >
-                        <InitialsAvatar name={alert.kind === "payment" ? alert.title : alert.sub.split(" · ")[0] || alert.title} className={alert.kind === "payment" ? "bg-red-500/15 text-red-200 ring-red-400/30" : undefined} />
+                        <InitialsAvatar name={alert.kind === "payment" || alert.kind === "invoice" ? alert.title : alert.sub.split(" · ")[0] || alert.title} className={alert.kind === "payment" ? "bg-red-500/15 text-red-200 ring-red-400/30" : undefined} />
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold break-words transition-colors sm:truncate duration-200 group-hover:text-[#ff8a1f]">{alert.title}</span>
                           <span className="block text-xs text-white/45 sm:truncate">{alert.sub}</span>

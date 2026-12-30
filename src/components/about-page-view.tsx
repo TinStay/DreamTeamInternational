@@ -12,8 +12,9 @@ import { careersPath } from "@/lib/routes";
 import { bunny, bunnyMp4Url, bunnyThumbnailUrl } from "@/lib/bunny-stream";
 import { TEAM_MEMBERS } from "@/lib/team-members";
 
-/** The film under the title (Bunny Stream, share link `player.mediadelivery.net/play/750681/a9efb9af-…`). */
-const ABOUT_FILM = bunny("a9efb9af-1512-48f5-a446-2067567e02d7");
+/** The film under the title: "KeplerBay Launch", the 30-second motion graphics overview of Keplerbay (the owner,
+ *  29-12-2026; it replaced the 15-second launch film `a9efb9af-…`). Bunny Stream, library 750681. */
+const ABOUT_FILM = bunny("f85ef168-a6b4-4d75-89d6-4a4c2d0b94ca");
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 

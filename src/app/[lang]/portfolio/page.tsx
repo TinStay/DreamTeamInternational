@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { PortfolioPageView } from "@/components/portfolio/portfolio-page-view";
 import { localeAlternates } from "@/lib/routes";
@@ -26,7 +27,7 @@ export async function generateMetadata({
     title: t.portfolio.metaTitle,
     description: t.portfolio.metaDescription,
     alternates: {
-      canonical: `/${lang}/portfolio`,
+      canonical: localePath(lang, `/portfolio`),
       languages: localeAlternates("/portfolio"),
     },
   };

@@ -31,7 +31,7 @@ describe("portfolio rows", () => {
     expect(items.map((item) => itemFromRow(rowFromItem(item)))).toEqual(items);
     expect(items.every((item) => item.film)).toBe(true);
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
-    for (const key of PORTFOLIO_KEYS) expect(filterPortfolio(items, key).length).toBeGreaterThan(0);
+    for (const key of PORTFOLIO_KEYS) expect(filterPortfolio(items, key).length, key).toBeGreaterThan(0);
   });
 
   it("puts the iSupport film in all three of its categories", () => {

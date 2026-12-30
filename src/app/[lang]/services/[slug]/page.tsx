@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { ServiceDetailPageView } from "@/components/services/service-detail-page-view";
 import { localeAlternates } from "@/lib/routes";
@@ -35,10 +36,10 @@ export async function generateMetadata({
     title: service.seoTitle,
     description: service.seoDescription,
     alternates: {
-      canonical: `/${lang}/services/${slug}`,
+      canonical: localePath(lang, `/services/${slug}`),
       languages: localeAlternates(`/services/${slug}`),
     },
-    openGraph: openGraphFor(lang, { title: service.seoTitle, description: service.seoDescription, path: `/${lang}/services/${slug}` }),
+    openGraph: openGraphFor(lang, { title: service.seoTitle, description: service.seoDescription, path: localePath(lang, `/services/${slug}`) }),
   };
 }
 

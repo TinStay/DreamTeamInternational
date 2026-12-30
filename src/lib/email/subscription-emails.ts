@@ -1,5 +1,5 @@
 import { PLAN_SECONDS } from "@/lib/credits";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDate } from "@/lib/dates";
 import { getDictionary } from "@/lib/i18n/config";
 import type { PlanKey } from "@/lib/pricing";
 import { accountPath, myProjectsPath, pricingPath, teamPath } from "@/lib/routes";
@@ -66,7 +66,7 @@ export function subscriptionClientEmail(f: SubscriptionFacts, name: string | nul
   const c = copy().subscription;
   const v = variant(f.change);
   const block = c[v];
-  const date = f.periodEnd ? formatDateDisplay(f.periodEnd.slice(0, 10)) : null;
+  const date = f.periodEnd ? formatMomentDate(f.periodEnd) : null;
   const values = { plan: planName(f.planKey), from: fromName(f.change), date: date ?? "" };
 
   const extra: EmailFact[] = [];
@@ -103,7 +103,7 @@ export function subscriptionClientEmail(f: SubscriptionFacts, name: string | nul
 /** The reminder before an annual plan renews (terms, clause 2.5): the date, the price and how to cancel. */
 export function renewalReminderEmail(f: Omit<SubscriptionFacts, "change"> & { periodEnd: string }, name: string | null, origin: string): ProjectEmail {
   const c = copy().subscription;
-  const date = formatDateDisplay(f.periodEnd.slice(0, 10));
+  const date = formatMomentDate(f.periodEnd);
   const values = { plan: planName(f.planKey), date };
   return clientEmail(
     fill(c.renewing.subject, values),
@@ -125,7 +125,7 @@ export function subscriptionTeamEmail(f: SubscriptionFacts, client: { name: stri
   const v = variant(f.change);
   const block = c.team[v];
   const who = client.name?.trim() || client.email || "A client";
-  const values = { plan: planName(f.planKey), from: fromName(f.change), client: who, date: f.periodEnd ? formatDateDisplay(f.periodEnd.slice(0, 10)) : "" };
+  const values = { plan: planName(f.planKey), from: fromName(f.change), client: who, date: f.periodEnd ? formatMomentDate(f.periodEnd) : "" };
   const stripeUrl = `https://dashboard.stripe.com/${f.livemode ? "" : "test/"}subscriptions/${f.subscriptionId}`;
   const extra: EmailFact[] = [{ label: c.facts.client, value: client.email ? `${who} (${client.email})` : who }];
   if (f.change.kind === "changed") extra.unshift({ label: c.facts.previous, value: values.from });

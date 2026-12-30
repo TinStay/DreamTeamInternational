@@ -5,8 +5,9 @@ import { InitialsAvatar, safeAvatarUrl } from "@/components/ui/initials-avatar";
 import { notifyProject } from "@/lib/notify-project";
 import { IconLoader2, IconSend } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDateTime, INVOICE_TIME_ZONE, VIEWER_TIME_ZONE } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/client";
+import { displayNameOf } from "@/lib/supabase/display-name";
 import { cn } from "@/lib/utils";
 
 export type ProjectComment = { id: string; authorName: string; isTeam: boolean; body: string; createdAt: string; /** The author's sign-in picture, if they have one. */ authorAvatar?: string | null };
@@ -20,7 +21,12 @@ const fromRow = (r: Record<string, unknown>): ProjectComment => ({
   authorAvatar: safeAvatarUrl(r.author_avatar),
 });
 
-const when = (iso: string) => `${formatDateDisplay(iso.slice(0, 10))} · ${iso.slice(11, 16)}`;
+/**
+ * When a comment was written, on the reader's own clock. The stored time is UTC, and cutting the hour out of it showed a
+ * client in Texas a time six hours ahead (found 30-12-2026). The sample thread is in the server's HTML, where the reader's
+ * clock is not known, so it keeps the invoice zone's.
+ */
+const when = (iso: string, local: boolean) => formatMomentDateTime(iso, local ? VIEWER_TIME_ZONE : INVOICE_TIME_ZONE);
 
 /**
  * The comments on a project: a plain thread, oldest first, that the client and our team both write in - notes, questions,
@@ -85,8 +91,9 @@ export function ProjectComments({
       setPosting(false);
       return;
     }
-    const meta = (auth.user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string; picture?: string };
-    const name = meta.full_name || meta.name || auth.user.email?.split("@")[0] || "";
+    const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string; picture?: string };
+    // Their own name, as on their profile - the client's, or ours on a team reply.
+    const name = await displayNameOf(supabase, auth.user, { team: asTeam });
     // Their sign-in picture rides along, so the thread shows who wrote it (initials otherwise).
     const avatar = safeAvatarUrl(meta.avatar_url ?? meta.picture);
     const { data, error: insertError } = await supabase
@@ -124,7 +131,7 @@ export function ProjectComments({
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <span className="text-sm font-semibold">{m.authorName || (m.isTeam ? c.teamName : c.client)}</span>
                   {m.isTeam ? <span className="rounded-full bg-[linear-gradient(115deg,#ff5e00,#ff9a3c)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-white">{c.teamBadge}</span> : null}
-                  <span className="text-xs text-white/40">{when(m.createdAt)}</span>
+                  <span className="text-xs text-white/40">{when(m.createdAt, !sample)}</span>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-white/80">{m.body}</p>
               </div>

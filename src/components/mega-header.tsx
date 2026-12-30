@@ -78,6 +78,7 @@ export function MegaHeader({
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
   const closeTimer = useRef<number | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
   /** The hrefs of the tabs folded into the last tab's drop-down at the current width. */
@@ -186,8 +187,10 @@ export function MegaHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const show = (key: string) => {
+  /** `tab`: the tab the pointer or the focus is on - the video list opens under it (`--tab-left`, read by the list). */
+  const show = (key: string, tab?: HTMLElement) => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    if (tab) headerRef.current?.style.setProperty("--tab-left", `${Math.round(tab.getBoundingClientRect().left)}px`);
     setOpenKey(key);
   };
   // A short delay so a pointer grazing the edge does not snap it shut.
@@ -207,6 +210,7 @@ export function MegaHeader({
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "fixed inset-x-0 top-0 z-50 hidden w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block",
         hidden && !anyOpen ? "-translate-y-full" : "translate-y-0"
@@ -239,7 +243,7 @@ export function MegaHeader({
             // The server HTML carries every tab, and only the measurement (client side) knows how many fit - until then
             // the row is clear, so a tab is never seen cut off at the edge for the moment before the page hydrates.
             className={cn(
-              "relative flex min-w-0 flex-1 items-start justify-between gap-x-[1em] overflow-x-clip text-[length:calc(15px*var(--nav-fit,1))] font-semibold text-[#ececee] transition-opacity duration-200 xl:gap-x-[1.16em] xl:ps-4 xl:pe-7 min-[1900px]:gap-x-[1.55em] min-[1900px]:ps-8 min-[1900px]:pe-11 min-[1900px]:text-[length:calc(16px*var(--nav-fit,1))]",
+              "flex min-w-0 flex-1 items-start justify-between gap-x-[1em] overflow-x-clip text-[length:calc(15px*var(--nav-fit,1))] font-semibold text-[#ececee] transition-opacity duration-200 xl:gap-x-[1.16em] xl:ps-4 xl:pe-7 min-[1900px]:gap-x-[1.55em] min-[1900px]:ps-8 min-[1900px]:pe-11 min-[1900px]:text-[length:calc(16px*var(--nav-fit,1))]",
               !fitted && "opacity-0"
             )}
             style={fit < 1 ? ({ "--nav-fit": fit } as CSSProperties) : undefined}
@@ -269,10 +273,13 @@ export function MegaHeader({
                   {/* Each tab as wide as its title (or its list, if wider) - never narrower, so titles never overlap. */}
                   <div
                     className="flex shrink-0 flex-row"
-                    onMouseEnter={group.items.length ? () => show(group.href) : hide}
-                    onFocus={group.items.length ? () => show(group.href) : () => setOpenKey(null)}
+                    onMouseEnter={group.items.length ? (event) => show(group.href, event.currentTarget) : hide}
+                    onFocus={group.items.length ? (event) => show(group.href, event.currentTarget) : () => setOpenKey(null)}
                   >
-                    <div className="relative flex flex-col">
+                    {/* The video list hangs from the whole header, in the middle of the screen, not from its own tab: the
+                        row of tabs clips what runs past its right end (its second column was cut off on a laptop), so
+                        neither this box nor the row is the list's frame (no `relative` on either). */}
+                    <div className={cn("flex flex-col", !group.cta && "relative")}>
                       <div className="flex h-[4.25rem] items-center">
                         {group.cta ? (
                           <Link
@@ -304,35 +311,63 @@ export function MegaHeader({
                           transition={{ duration: isOpen ? 0.24 : 0.16, ease: EASE }}
                           inert={!isOpen}
                           className={cn(
-                            "absolute top-full z-10 rounded-2xl border border-white/10 bg-[linear-gradient(180deg,rgba(24,24,28,0.96)_0%,rgba(10,10,13,0.96)_100%)] p-2 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl",
-                            group.cta ? "w-[min(38rem,calc(100vw-3rem))] p-3" : "min-w-[15rem]",
-                            isLast ? "right-0" : "left-0",
+                            // A solid ground: at 96% the page's headline and films showed through the list (the owner, 29-12-2026).
+                            "absolute top-full z-10 rounded-2xl border border-white/10 bg-[linear-gradient(180deg,#17181c_0%,#0d0d10_100%)] p-2 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)]",
+                            group.cta ? "mt-2 p-2.5" : cn("min-w-[15rem]", isLast ? "right-0" : "left-0"),
                             !isOpen && "pointer-events-none"
                           )}
+                          // The video list: as wide as the screen allows up to 60rem, opening a little left of its tab
+                          // where there is room and kept 1.5rem inside both edges of the screen where there is not (on
+                          // a laptop that puts it in the middle). `100%` is the header's width - the screen's.
+                          style={
+                            group.cta
+                              ? {
+                                  width: "min(60rem, calc(100% - 3rem))",
+                                  left: "max(1.5rem, min(calc(var(--tab-left, 0px) - 1.5rem), calc(100% - min(60rem, 100% - 3rem) - 1.5rem)))",
+                                }
+                              : undefined
+                          }
                         >
                           <ul
                             aria-label={group.label}
                             className={cn(
                               "text-[0.9375rem] font-medium text-[#c9ccd2]",
-                              group.cta ? "grid grid-cols-2 gap-x-1" : "flex flex-col"
+                              // Three even columns of rows all the same height; on a short window the list scrolls inside
+                              // the panel, so its last rows stay in reach.
+                              group.cta ? "grid max-h-[calc(100svh-13rem)] auto-rows-fr grid-cols-3 gap-x-1 gap-y-0.5 overflow-y-auto overscroll-contain" : "flex flex-col"
                             )}
+                            data-lenis-prevent={group.cta ? "" : undefined}
                           >
                             {group.items.map((item) => (
                               <li key={item.href}>
                                 <Link
                                   href={item.href}
-                                  className="block cursor-pointer rounded-xl px-3.5 py-2.5 transition-[background-color,color,transform] duration-200 ease-out hover:translate-x-0.5 hover:bg-primary/10 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary focus-visible:outline-none"
+                                  className={cn(group.cta ? "flex h-full flex-col px-3.5 py-2" : "block px-3.5 py-2.5", "cursor-pointer rounded-xl transition-[background-color,color,transform] duration-200 ease-out hover:translate-x-0.5 hover:bg-primary/10 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary focus-visible:outline-none")}
                                 >
                                   <span className={cn("block", !group.cta && "whitespace-nowrap")}>{item.label}</span>
-                                  {item.hint ? <span className="mt-0.5 block text-[0.8125rem] leading-snug font-normal text-white/45">{item.hint}</span> : null}
+                                  {item.hint ? <span className="mt-0.5 line-clamp-2 text-[0.8125rem] leading-snug font-normal text-white/45">{item.hint}</span> : null}
                                 </Link>
                               </li>
                             ))}
+                            {/* "Browse all videos" is a box in the place the last row has left, so the list ends on a full
+                                row (the owner, 29-12-2026). */}
+                            {group.cta && group.footerLink && group.items.length % 3 ? (
+                              <li className={cn(group.items.length % 3 === 1 && "col-span-2")}>
+                                <Link
+                                  href={group.footerLink.href}
+                                  className="flex h-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#ff7a1a]/30 bg-[radial-gradient(120%_160%_at_100%_0%,rgba(255,106,20,0.22)_0%,rgba(255,106,20,0)_70%)] px-3.5 py-2.5 font-semibold text-[#ffb066] transition-[border-color,color,background-color] duration-200 ease-out hover:border-[#ff7a1a]/70 hover:text-primary focus-visible:border-[#ff7a1a]/70 focus-visible:outline-none"
+                                >
+                                  {group.footerLink.label}
+                                  <span aria-hidden>→</span>
+                                </Link>
+                              </li>
+                            ) : null}
                           </ul>
-                          {group.footerLink ? (
+                          {/* Under the list only when the box above has no place: the three columns end on a full row. */}
+                          {group.footerLink && !(group.cta && group.items.length % 3) ? (
                             <Link
                               href={group.footerLink.href}
-                              className="mt-2 flex cursor-pointer items-center justify-between rounded-xl border-t border-white/10 px-3.5 pt-3 pb-1.5 text-[0.9375rem] font-semibold text-[#ffb066] transition-colors duration-200 hover:text-primary focus-visible:text-primary focus-visible:outline-none"
+                              className={cn("mt-2 flex cursor-pointer items-center justify-between rounded-xl border-t border-white/10 px-3.5 pt-3 pb-1.5 text-[0.9375rem] font-semibold text-[#ffb066] transition-colors duration-200 hover:text-primary focus-visible:text-primary focus-visible:outline-none")}
                             >
                               {group.footerLink.label}
                               <span aria-hidden>→</span>

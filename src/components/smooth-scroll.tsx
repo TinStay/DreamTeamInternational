@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 import { scrollToElement } from "@/lib/smooth-scroll";
 
 /*
@@ -26,7 +26,7 @@ import { scrollToElement } from "@/lib/smooth-scroll";
  * browser's restored position.
  */
 export function SmoothScroll() {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const popped = useRef(false);
   const first = useRef(true);
   useEffect(() => {

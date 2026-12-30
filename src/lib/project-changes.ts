@@ -117,11 +117,17 @@ export function maxExtraSeconds(current: number, balance: number, formats = 1): 
 const dayNumber = (iso: string) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86_400_000);
 export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/** The soonest a deadline can be moved to: two days from today. */
+/**
+ * The soonest a deadline can be moved to: two days from today - the client's own today, or the database's (the UTC day)
+ * when that one is later: on an evening in Texas it is already tomorrow there, and `request_project_change()` refused
+ * the first date the calendar offered.
+ */
 export function minDeadline(today = new Date()): string {
   const d = new Date(today);
   d.setDate(d.getDate() + DEADLINE_MIN_LEAD_DAYS);
-  return isoDate(d);
+  const utc = new Date(today.getTime() + DEADLINE_MIN_LEAD_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const local = isoDate(d);
+  return utc > local ? utc : local;
 }
 
 /** The date an earlier deadline is counted from: the project's own, or its normal delivery date when it has none. */

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { IconMailFilled, IconX } from "@tabler/icons-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CompanyNumberFields } from "@/components/company-number-fields";
+import { PlanetLoader } from "@/components/ui/planet-loader";
 import { formatMoney } from "@/components/invoice-list";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { countryOptions } from "@/lib/countries";
 import { EU_COUNTRIES } from "@/lib/invoice-profiles";
 import { LAUNCH_DISCOUNT, discountPercent, rememberedDiscount } from "@/lib/discount";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDate } from "@/lib/dates";
 import { refundsPath, termsPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -72,6 +73,11 @@ export function InvoiceOrderDialog({
   const [loaded, setLoaded] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The form comes back from the loader at its top, and the message stands at its foot: bring it into view.
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error && !sending) errorRef.current?.scrollIntoView({ block: "center" });
+  }, [error, sending]);
   const [sent, setSent] = useState<SentInvoice | null>(null);
   // The discount code: what is typed, the percent it gives once applied, and what is wrong with it.
   const [firstOrder, setFirstOrder] = useState(false);
@@ -190,13 +196,23 @@ export function InvoiceOrderDialog({
                 </li>
               ))}
             </ol>
-            {sent.dueAt ? <p className="mt-4 text-xs text-white/45">{c.due.replace("{date}", formatDateDisplay(sent.dueAt.slice(0, 10)))}</p> : null}
+            {sent.dueAt ? <p className="mt-4 text-xs text-white/45">{c.due.replace("{date}", formatMomentDate(sent.dueAt))}</p> : null}
             <button type="button" onClick={() => close(false)} className={cn(PILL, "mt-6 bg-primary text-primary-foreground shadow-[0_10px_26px_-12px_var(--color-primary)] hover:brightness-110")}>
               {c.done}
             </button>
           </div>
         ) : (
-          <form onSubmit={send} className="p-6 sm:p-8">
+          <>
+          {/* Writing the invoice takes Stripe a few seconds: the planet turns meanwhile, and the form (kept mounted, so
+              nothing typed is lost if the order is refused) is out of sight. */}
+          {sending ? (
+            <div role="status" className="flex min-h-[24rem] flex-col items-center justify-center gap-5 p-8 text-center">
+              <PlanetLoader className="w-44" />
+              <p className="font-heading text-2xl leading-none font-black uppercase">{c.sendingTitle}</p>
+              <p className="max-w-[34ch] text-sm text-white/60">{c.sendingText}</p>
+            </div>
+          ) : null}
+          <form onSubmit={send} className={cn("p-6 sm:p-8", sending && "hidden")}>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ff8a1f]">{c.eyebrow}</p>
             <DialogTitle className="mt-2 pr-12 font-heading text-3xl font-black uppercase leading-none">{title}</DialogTitle>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
@@ -329,7 +345,7 @@ export function InvoiceOrderDialog({
               {c.consentAfter}
             </p>
             {error ? (
-              <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <p ref={errorRef} role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 {error}
               </p>
             ) : null}
@@ -342,6 +358,7 @@ export function InvoiceOrderDialog({
               </button>
             </div>
           </form>
+          </>
         )}
       </DialogContent>
     </Dialog>

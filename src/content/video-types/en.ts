@@ -1,17 +1,22 @@
-import { PLANS, formatPrice, type PlanKey } from "@/lib/pricing";
+import { PLANS, formatPrice, type Audience, type PlanKey } from "@/lib/pricing";
 import type { VideoTypeKey } from "@/lib/services/video-types";
 
 /*
  * The copy of the video type pages (`/services/ai-video/<slug>`), part of the dictionary as `videoTypes`. Each page's text
  * is its own - written for one search, no paragraph shared between two pages. Prices come from `lib/pricing.ts`. These
- * are pages for businesses, so they quote the Business prices only, though every plan includes commercial use since 23-12-2026 (an
- * artist's own music is the one exception: the music page's `buyers` point to an Individual plan too).
+ * are pages for businesses, so their texts quote the Business prices, and every plan includes commercial use since 23-12-2026:
+ * the plan section shows all six plans and highlights one Individual and one Business plan (`fits`).
  *
  * The topic of each page was picked from US search data on 10-12-2026 (searches a month): AI commercials 2,400 · corporate
  * video production 1,900 · social media video production 210 · AI product video 210 · animated explainer video 390 and
  * explainer video company 390 · AI UGC 1,900 · real estate marketing video 210 · music video production 390 · brand mascot
  * 1,600 and animated mascot 480 · motion graphics studio 390, motion graphics services 170 and logo animation 4,400 ·
  * launch video 390 and product launch video 260. Keep one topic per page, so the pages never compete with each other.
+ *
+ * Added on 29-12-2026 (same source): short dramas - AI drama 4,400, AI short drama 1,600, AI drama series 1,000, AI short
+ * film 720 (mostly viewers and people looking for a tool; almost no production companies in the results) · book trailers -
+ * book trailer 1,600, book trailer examples 320, how to make a book trailer 210, book trailer maker 140, book trailer
+ * services 50 (authors and publishers; the results for "services" are all companies that sell them).
  */
 
 const price = (key: string) => formatPrice(PLANS.business.find((plan) => plan.key === key)!.price!);
@@ -29,8 +34,9 @@ export type VideoTypeCopy = {
   intro: [string, ...string[]];
   useCases: { title: string; items: string[] };
   examples: { title: string; text: string };
-  /** Who orders this kind of video, and the plan that fits them (its name and price come from `lib/pricing.ts`). */
-  buyers: { plan: PlanKey; who: string; text: string }[];
+  /** The plan that fits this kind of video best, one for each audience, and why in one sentence. The page shows every
+   * plan and highlights these two (the owner, 28-12-2026); names, prices and volumes come from `lib/pricing.ts`. */
+  fits: Record<Audience, { plan: PlanKey; why: string }>;
   price: { q: string; a: string };
   faq: { q: string; a: string }[];
 };
@@ -54,6 +60,8 @@ export const videoTypesEn = {
     viewCase: "Read the case study",
     faqTitle: "Questions and answers",
     buyersTitle: "Which plan fits you",
+    bestFit: "Best fit",
+    bestFitFor: "Best fit for {kind}",
     ofVideo: "{volume} {unit}",
     comparePlans: "Compare the plans",
     related: "Other kinds of video",
@@ -90,11 +98,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "Commercials we have made", text: "Restaurants, retail, electronics and home services. Open any film to watch it with sound." },
-      buyers: [
-        { plan: "local", who: "Local businesses and restaurants", text: "One or two spots a month for local TV, streaming or YouTube. You bring the script, or add scriptwriting." },
-        { plan: "brand", who: "Growing brands that run campaigns", text: "Several spots with one look, delivered in up to 4K, with the scripts written for you." },
-        { plan: "enterprise", who: "National advertisers and marketing teams", text: "Campaign strategy, a dedicated producer and priority delivery, planned around your air dates." },
-      ],
+      fits: {
+        individual: { plan: "pro", why: "A minute a month is two 30-second spots, finished with sound design and color grading." },
+        business: { plan: "brand", why: "Several spots a month in one look, in up to 4K, with the scripts written for you." },
+      },
       price: {
         q: "How much does an AI commercial cost?",
         a: `Commercials for a business are made on our Business plans. Local is ${LOCAL} a month for 1.5 minutes of finished video, which is three 30-second spots. Brand is ${BRAND} a month for 3 minutes, in up to 4K with scriptwriting included. For larger campaigns, the Enterprise plan is built around your volume. Prices are before tax, and you can cancel anytime.`,
@@ -129,11 +136,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "Corporate videos we have made", text: "Among them, two presentation films for MindGuard, a Swiss mental health platform, shown to the President of Switzerland and to Klaus Schwab." },
-      buyers: [
-        { plan: "local", who: "Small companies", text: "One clear film for the website's home page, a pitch or a trade show screen." },
-        { plan: "brand", who: "Companies with several audiences", text: "Separate films for customers, investors and new hires, all in the same visual style." },
-        { plan: "enterprise", who: "Large organizations", text: "A series across departments or regions, with a dedicated producer and custom terms and invoicing." },
-      ],
+      fits: {
+        individual: { plan: "pro", why: "A one-minute company film each month, enough for a founder, a consultant or a small studio." },
+        business: { plan: "local", why: "One clear 90-second film a month for the website, a pitch or a trade show screen." },
+      },
       price: {
         q: "How much does a corporate video cost?",
         a: `The Local plan is ${LOCAL} a month for 1.5 minutes of finished video, enough for one 90-second company presentation. The Brand plan is ${BRAND} a month for 3 minutes, with scriptwriting and delivery in up to 4K. For a longer film or a series, the Enterprise plan is built around your volume. Prices are before tax.`,
@@ -167,12 +173,11 @@ export const videoTypesEn = {
           "Ads for people who already visited your site, each answering one question or one doubt",
         ],
       },
-      examples: { title: "Social ads we have made", text: "Vertical and wide ads for services, apps and local businesses. Open any film to watch it with sound." },
-      buyers: [
-        { plan: "local", who: "Shops, clinics and local services", text: "A few fresh ads every month, enough to replace the ones people have stopped noticing." },
-        { plan: "brand", who: "Online stores and apps with an ad budget", text: "Up to twelve 15-second ads a month, so there is always a new version to test." },
-        { plan: "enterprise", who: "Brands that advertise all year round", text: "New ads to test all year for every product, with the monthly volume built around your ad budget." },
-      ],
+      examples: { title: "Social ads we have made", text: "Vertical ads for products, services, apps and local businesses. Open any film to watch it with sound." },
+      fits: {
+        individual: { plan: "creator", why: "About two 20-second ads a month, enough for a solo seller to keep one campaign fresh." },
+        business: { plan: "local", why: "Six 15-second ads a month, enough to replace the ones people have stopped noticing." },
+      },
       price: {
         q: "How much do social media video ads cost?",
         a: `The Local plan is ${LOCAL} a month for 1.5 minutes of finished video: six 15-second ads, for example. The Brand plan is ${BRAND} a month for 3 minutes, or twelve 15-second ads. Both include commercial use. Ad spend on the platforms is separate, and prices are before tax.`,
@@ -207,11 +212,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "Product videos we have made", text: "Electronics, cookware and repair services. Open any film to watch it with sound." },
-      buyers: [
-        { plan: "local", who: "Stores with a few best sellers", text: "Videos for the products that bring in most of your sales, added month by month." },
-        { plan: "brand", who: "Brands that launch new products", text: "A launch film plus short versions for the product page and the ads, in up to 4K." },
-        { plan: "enterprise", who: "Retailers and manufacturers with a catalog", text: "Many products in one approved style, produced on a schedule you set." },
-      ],
+      fits: {
+        individual: { plan: "personal", why: "One product video, ordered once. A good start for a single best seller." },
+        business: { plan: "local", why: "Videos for your best sellers, added month by month: six 15-second or three 30-second films." },
+      },
       price: {
         q: "How much does a product video cost?",
         a: `With the Local plan, ${LOCAL} a month covers 1.5 minutes of finished video: four 20-second product videos, with time left for a short teaser. The Brand plan is ${BRAND} a month for 3 minutes in up to 4K. For a large catalog, the Enterprise plan is built around your volume. Prices are before tax.`,
@@ -245,12 +249,11 @@ export const videoTypesEn = {
           "Investor meetings and crowdfunding pages",
         ],
       },
-      examples: { title: "Explainers we have made", text: "Two films for Iceheart, a company that stores cooling in ice: the full explanation in under three minutes and a 24-second version. Open either one to watch it with sound." },
-      buyers: [
-        { plan: "local", who: "Startups with one product", text: "A 60 to 90 second explainer for the home page. Bring your script, or add scriptwriting." },
-        { plan: "brand", who: "Software and technology companies", text: "The main explainer plus shorter films for single features, with every script written by us." },
-        { plan: "enterprise", who: "Companies with a whole product line", text: "One visual style for every product, market and sales team, with a dedicated producer." },
-      ],
+      examples: { title: "Explainers we have made", text: "Two films for Iceheart, a company that stores cooling in ice: the full explanation in under three minutes and a 24-second version. Under them, four vertical what-if explainers of our own. Open any film to watch it with sound." },
+      fits: {
+        individual: { plan: "pro", why: "One minute a month covers a 60-second explainer, with sound design and color grading." },
+        business: { plan: "local", why: "A 60 to 90 second explainer for the home page, made within one month of the plan." },
+      },
       price: {
         q: "How much does an animated explainer video cost?",
         a: `On the Local plan, ${LOCAL} a month covers 1.5 minutes of finished video: one 90-second explainer, or a 60-second one and a 30-second version for ads. The Brand plan is ${BRAND} a month for 3 minutes and includes the scriptwriting, which matters most in an explainer. Prices are before tax.`,
@@ -285,11 +288,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "Product launch videos we have made", text: "A sample launch film for a software product, and our film for iSupport. Open either one to watch it with sound." },
-      buyers: [
-        { plan: "local", who: "Startups with a first product", text: "A one-minute launch film and two 15-second teasers, all from one month of the plan." },
-        { plan: "brand", who: "Software and consumer brands", text: "The launch film in up to 4K, a short version for each channel, and the scripts written by us." },
-        { plan: "enterprise", who: "Companies that launch all year", text: "A launch calendar with one producer who knows every product and priority delivery for fixed dates." },
-      ],
+      fits: {
+        individual: { plan: "pro", why: "A one-minute launch film for a solo founder or a creator with a product of their own." },
+        business: { plan: "brand", why: "The launch film in up to 4K and a short version for each channel, with the scripts written by us." },
+      },
       price: {
         q: "How much does a product launch video cost?",
         a: `One month on the Local plan is ${LOCAL} for 1.5 minutes of finished video, which fits a one-minute film and two short teasers. One month on the Brand plan is ${BRAND} for 3 minutes, with scriptwriting and up to 4K. You can take a plan for the launch and cancel it afterwards. Prices are before tax.`,
@@ -324,11 +326,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "A brand mascot at work", text: "A friendly mountain creature welcomes guests to a ski resort: on the slope, on the chairlift, by the fire. It is the same character in every scene." },
-      buyers: [
-        { plan: "local", who: "Local businesses and resorts", text: "A character created for you and a few short videos a month in which it presents your offers." },
-        { plan: "brand", who: "Brands that want to be remembered", text: "A mascot with a personality and its own stories, with scripts for every episode included." },
-        { plan: "enterprise", who: "Franchises, teams and large chains", text: "One character for every location and season, with a producer who protects how it looks and behaves." },
-      ],
+      fits: {
+        individual: { plan: "creator", why: "Two 20-second videos a month in which your character speaks to your followers." },
+        business: { plan: "brand", why: "A mascot with its own stories every month, with the script for each episode included." },
+      },
       price: {
         q: "How much does an animated mascot cost?",
         a: `The character is made as part of your video plan. Local is ${LOCAL} a month for 1.5 minutes of finished video, such as four 20-second scenes with your mascot. Brand is ${BRAND} a month for 3 minutes, including the scripts and delivery in up to 4K. You can continue with the same character every month. Prices are before tax.`,
@@ -362,12 +363,11 @@ export const videoTypesEn = {
           "Text-only ads for an offer, an event or a countdown",
         ],
       },
-      examples: { title: "Motion graphics we have made", text: "Metal letters that break apart and find their way back, with light and sparks around them. Open the film to watch it at full size." },
-      buyers: [
-        { plan: "local", who: "Businesses that need a finished look", text: "An animated logo, an intro and an outro, and time left for two short ads." },
-        { plan: "brand", who: "Marketing teams with regular content", text: "New titles, data animations and text ads each month, all in one consistent design." },
-        { plan: "enterprise", who: "Event companies, media and large brands", text: "Screens, openers and full packages for shows and channels, planned around your program." },
-      ],
+      examples: { title: "Motion graphics we have made", text: "Keplerbay in 30 seconds: animated type, our planet logo and a storyboard that turns into a finished ad. Open the film to watch it at full size." },
+      fits: {
+        individual: { plan: "creator", why: "40 seconds a month covers an animated logo, an intro and an outro for your channel." },
+        business: { plan: "local", why: "An animated logo, an intro and an outro, and time left for two short ads." },
+      },
       price: {
         q: "How much do motion graphics cost?",
         a: `You pay for the finished seconds of video, and design hours are not billed. The Local plan costs ${LOCAL} a month and gives you 1.5 minutes, while a logo animation usually takes 5 to 10 seconds of that. The Brand plan costs ${BRAND} a month for 3 minutes in up to 4K. Larger packages for events or channels go on the Enterprise plan. Prices are before tax.`,
@@ -402,11 +402,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "What AI UGC looks like", text: "A skincare demo shot like a bathroom selfie, and a vertical ad for Together Local with people speaking to the camera. Open a film to watch it with sound." },
-      buyers: [
-        { plan: "local", who: "Small online stores", text: "Six 15-second ads a month, enough to test a few openings on your best product." },
-        { plan: "brand", who: "Consumer brands that buy ads every week", text: "Twelve 15-second ads a month with the scripts included, and three rounds of revisions on each." },
-        { plan: "enterprise", who: "Marketing teams with many products", text: "A cast of recurring AI presenters and a monthly volume set by your testing plan." },
-      ],
+      fits: {
+        individual: { plan: "pro", why: "Four 15-second ads a month, enough to test a few openings on one product." },
+        business: { plan: "brand", why: "Twelve 15-second ads a month with the scripts included, and three rounds of revisions on each." },
+      },
       price: {
         q: "How much do AI UGC ads cost?",
         a: `A month on the Local plan is ${LOCAL} and gives you 1.5 minutes of finished video, or six 15-second ads. The Brand plan is ${BRAND} for 3 minutes, which makes twelve, with the scripts written for you. There are no creator fees and no usage rights to renew. Prices are before tax.`,
@@ -440,12 +439,11 @@ export const videoTypesEn = {
           "A brand film for a brokerage, a builder or a property manager",
         ],
       },
-      examples: { title: "Real estate videos", text: "New films for the international market are on their way to this page." },
-      buyers: [
-        { plan: "local", who: "Agents, small brokerages and builders", text: "A short film for one property or for your own brand, plus a few vertical clips for social media." },
-        { plan: "brand", who: "Developers with a project to sell", text: "A launch film in up to 4K, with separate versions for the website, the sales office and the ads." },
-        { plan: "enterprise", who: "Developers with several projects", text: "Every project in its own style, planned around construction phases and sales dates." },
-      ],
+      examples: { title: "Real estate videos", text: "A launch film for a new residence, two films for estate agents and a film for a new building. Open any film to watch it with sound." },
+      fits: {
+        individual: { plan: "personal", why: "One short film for a single listing, ordered once with no subscription." },
+        business: { plan: "local", why: "A short film for one property each month, plus a few vertical clips for social media." },
+      },
       price: {
         q: "How much does a real estate video cost?",
         a: `The Local plan costs ${LOCAL} a month for 1.5 minutes of finished video, such as a one-minute property film and two 15-second clips. The Brand plan costs ${BRAND} a month for 3 minutes, in up to 4K and with the script written for you. Several developments at once are planned on the Enterprise plan. Prices are before tax.`,
@@ -480,11 +478,10 @@ export const videoTypesEn = {
         ],
       },
       examples: { title: "What an AI music video can look like", text: "A short performance scene made entirely with AI: the singer, the band, the crowd and the light." },
-      buyers: [
-        { plan: "pro", who: "Independent artists", text: "Teasers, a looping visualizer or a one-minute performance clip for your own release." },
-        { plan: "brand", who: "Labels and artists with a single to launch", text: "Three minutes of finished video, which is a full music video for most songs." },
-        { plan: "enterprise", who: "Labels with a release calendar", text: "Videos, visualizers and clips for a whole roster, planned around the release dates." },
-      ],
+      fits: {
+        individual: { plan: "pro", why: "Teasers, a looping visualizer or a one-minute performance clip for your own release." },
+        business: { plan: "brand", why: "Three minutes of finished video a month, which is a full music video for most songs." },
+      },
       price: {
         q: "How much does a music video cost?",
         a: `It depends on the length of the song. The Brand plan is ${BRAND} a month for 3 minutes of finished video, which covers most songs from start to finish. The Local plan is ${LOCAL} a month for 1.5 minutes, enough for a visualizer and a set of vertical clips. Independent artists can also look at the Individual plans on the pricing page. Prices are before tax.`,
@@ -495,6 +492,124 @@ export const videoTypesEn = {
         { q: "Who owns the video and the song?", a: "The song stays yours, and the finished video is yours too. You confirm that you hold the rights to the track, or have permission to use it, when you send it to us." },
         { q: "Can I publish an AI music video on YouTube?", a: "Yes. YouTube accepts AI-made videos and asks you to mark realistic AI content when you upload. Music distributors have their own rules, so check yours before the release date." },
         { q: "How early should I order before a release?", a: "Delivery takes 3-10 days depending on the length and the scenes. Allow two to three weeks before the release, so there is time to agree the idea and for changes." },
+      ],
+    },
+    // Trend videos (28-12-2026). Search topic: "viral ai videos" (210 a month in the US), "ai video trends" (110) and
+    // "trend video" (1,300, mostly people looking for what is trending). No page had it.
+    trendVideos: {
+      name: "Trend Videos",
+      tagline: "For brands and creators who want to join a trend while it is hot",
+      metaTitle: "Viral AI Trend Videos for Brands & Creators | Keplerbay",
+      metaDescription: "AI trend videos for TikTok, Reels and Shorts: Neanderthals and mummies in modern life, what-if explainers and the next viral format, in 3-10 days.",
+      h1: { lead: "Viral AI", accent: "trend videos" },
+      intro: [
+        "Every few weeks a new kind of AI video fills TikTok, Reels and Shorts. We make that format for your brand or channel while people are still watching it. Created by our AI agents, with our team guiding the work.",
+        "A trend moves fast, and learning how each new format is made takes time most teams do not have. We make these formats ourselves and test them before we offer them, so your video can go out while the trend is still growing.",
+        "Tell us which trend you want to join and what you want people to remember. We write the idea around your product or message and send it to you before we make a scene.",
+      ],
+      useCases: {
+        title: "Trends we have made and tested",
+        items: [
+          "Neanderthals in modern life: a haircut, a queue for the club, a leaf blower in the ice age",
+          "Mummies on a night out in ancient Egypt: the barber, the bar and the limousine",
+          "What-if explainers: one question answered in pictures, in under a minute",
+          "The same character in a series, so viewers come back for the next part",
+          "A trend format with your product or message placed inside the story",
+        ],
+      },
+      examples: { title: "Trend videos we have made", text: "Neanderthals and mummies in modern life, a battle and four what-if explainers. Open any film to watch it with sound." },
+      fits: {
+        individual: { plan: "creator", why: "Two 20-second trend videos a month, enough to keep a channel in the conversation." },
+        business: { plan: "local", why: "Enough video each month to join a trend with several versions while it is still growing." },
+      },
+      price: {
+        q: "How much does a trend video cost?",
+        a: `Trend videos are short, so a plan goes a long way. The Local plan is ${LOCAL} a month for 1.5 minutes of finished video, which is four or more trend videos. The Brand plan is ${BRAND} a month for 3 minutes. Creators can also look at the Individual plans on the pricing page.`,
+      },
+      faq: [
+        { q: "How fast can you deliver a trend video?", a: "Delivery takes 3-10 days depending on the length and the scenes. Short trend formats are usually at the faster end. Tell us the date you need and we plan around it." },
+        { q: "Can you put my product or brand in the video?", a: "Yes. We write the idea so your product or message is part of the story. Send photos of the product and your brand guidelines with the brief." },
+        { q: "What if a new trend appears that is not on this page?", a: "Send us a link to an example. We study how the format is made, tell you if we can make it and what it needs, and then produce your version." },
+        { q: "Will my video go viral?", a: "Nobody can promise that. What we can do is make the format well, with a clear idea in the first seconds, and deliver it while the trend is still growing." },
+        { q: "Do I need to mark the video as AI-made?", a: "TikTok, Instagram and YouTube ask you to label realistic AI content when you upload. We tell you when a video needs the label." },
+      ],
+    },
+    shortDramas: {
+      name: "Short Films & Dramas",
+      tagline: "For writers, creators and brands with a story to tell",
+      metaTitle: "AI Short Drama & Short Film Production | Keplerbay",
+      metaDescription: "AI short dramas and short films made from your script: vertical episodes for drama apps and social channels, or a wide cinematic film. Delivered in 3-10 days.",
+      h1: { lead: "AI short dramas", accent: "and short films" },
+      intro: [
+        "Your script becomes a finished short drama or short film: characters, locations, voices, music and the edit. Created by our AI agents, with our team guiding the work.",
+        "A drama lives on its characters. Keeping the same faces, voices and costumes from the first scene to the last, and from one episode to the next, is the hard part of making drama with AI. It is where our agents and our team put most of their work.",
+        "The setting is free. A palace, a battlefield or a city that no longer exists costs the same to show as a kitchen. You send the script or the idea, and the story is agreed with you before a scene is made.",
+      ],
+      useCases: {
+        title: "What people order",
+        items: [
+          "Vertical drama episodes of one to two minutes for short drama apps, TikTok, Reels and Shorts",
+          "A pilot episode to test a story before the whole series is made",
+          "A wide short film for YouTube or a festival entry",
+          "Historical, fantasy and science fiction stories that would cost too much to film",
+          "A branded story where the product is part of the plot",
+        ],
+      },
+      examples: { title: "Short films we have made", text: "\"The Emperor Is Dead\", a five-minute fantasy film. Open it to watch it with sound." },
+      fits: {
+        individual: { plan: "pro", why: "A minute a month, finished with sound design and color grading: one episode or one key scene each month." },
+        business: { plan: "brand", why: "Three minutes a month in up to 4K with the scripts written for you: a pilot, or two episodes a month." },
+      },
+      price: {
+        q: "How much does an AI short drama cost?",
+        a: `The price follows the length of the finished film. The Local plan is ${LOCAL} a month for 1.5 minutes of finished video, which is about one episode. The Brand plan is ${BRAND} a month for 3 minutes, in up to 4K with scriptwriting included: two episodes, or one short film. A full series or a longer film is planned on the Enterprise plan, around its length and its schedule. Prices are before tax.`,
+      },
+      faq: [
+        { q: "Can you keep the same characters in every episode?", a: "Yes. Each character is built once, with a face, a voice and a wardrobe, and that reference is used in every scene and every episode." },
+        { q: "Do I need a finished script?", a: "A finished script is the fastest start. If you have an idea, an outline or a chapter of your own book, we can write the script from it. Scriptwriting is included in the Brand plan and is an add-on on the other plans." },
+        { q: "How long can an episode or a film be?", a: "Episodes for drama apps and social channels usually run one to two minutes, and a short film a few minutes. A longer story is made in parts and planned on the Enterprise plan." },
+        { q: "Can I get a vertical version and a wide one?", a: "Yes. You choose one aspect ratio for each film. A second one, vertical for apps or wide for YouTube, is made as its own version and uses video time from your plan." },
+        { q: "Who owns the film?", a: "You do. The film and its files are yours, and every plan includes commercial use, so you can publish it on channels and apps that pay you. In the US, work made fully with AI may have limited copyright protection, so ask a lawyer if that matters for your release." },
+        { q: "Do I have to say the film was made with AI?", a: "Most video platforms ask you to label realistic AI content when you upload it, and drama apps have their own rules. Check the rules of each place where the film will be shown." },
+      ],
+    },
+    bookTrailers: {
+      name: "Book Trailers",
+      tagline: "For authors and publishers with a book to launch",
+      metaTitle: "AI Book Trailers for Authors & Publishers | Keplerbay",
+      metaDescription: "Cinematic book trailers made from your own story: the world, the characters and the hook in 30-60 seconds, for your launch, Amazon and social media.",
+      h1: { lead: "Cinematic", accent: "book trailers" },
+      intro: [
+        "A trailer that shows your book the way a film studio would: its world, its characters and the question that makes a reader open the first page. Created by our AI agents, with our team guiding the work.",
+        "Many book trailers are built from stock footage and a title card. Yours is made from your own story: the scenes, the faces and the places come from your pages.",
+        "Send us the blurb, the cover and the scenes you want readers to see. You can write the trailer's script yourself or have us write it, and the trailer goes into production once you are happy with the script.",
+      ],
+      useCases: {
+        title: "Where authors use a book trailer",
+        items: [
+          "Launch week: your website, your newsletter and your social channels",
+          "Your Amazon author page",
+          "Vertical cuts for BookTok, Reels and Shorts",
+          "Ads on Facebook, Instagram and YouTube",
+          "A cover reveal, a pre-order or a crowdfunding campaign",
+        ],
+      },
+      examples: { title: "Book trailers we have made", text: "Trailers for two books: \"The Red Glow\" and \"P.I.A.\". Open either one to watch it with sound." },
+      fits: {
+        individual: { plan: "personal", why: "One trailer, one payment: a single video for your launch, priced by its length." },
+        business: { plan: "local", why: "For publishers and authors with several titles: a 60-second trailer and two short vertical cuts each month." },
+      },
+      price: {
+        q: "How much does a book trailer cost?",
+        a: `One trailer is a one-time order: you pay once, and the price follows the trailer's length. The pricing page shows it for every length. Publishers and authors with several books use a plan. Local is ${LOCAL} a month for 1.5 minutes of finished video, for example a 60-second trailer and two short vertical cuts. Brand is ${BRAND} a month for 3 minutes, in up to 4K with scriptwriting included. Prices are before tax.`,
+      },
+      faq: [
+        { q: "How long should a book trailer be?", a: "Most run 30 to 60 seconds. Shorter cuts of 15 to 20 seconds are common for ads and for TikTok, Reels and Shorts." },
+        { q: "Do you need to read the whole book?", a: "No. The blurb, the cover, a description of the main characters and the scenes you want to show are enough. A chapter or two helps us match the tone." },
+        { q: "Can the characters look the way I imagine them?", a: "Yes. Describe them or send reference pictures, and tell us what the cover shows. You watch the trailer in your account and can ask for changes within your plan's revisions." },
+        { q: "Will the trailer show my cover and where to buy the book?", a: "Yes. The trailer can end on your cover, the title, your name and a line you choose, such as the release date or where to buy the book." },
+        { q: "Can you make a trailer for a book that is not published yet?", a: "Yes. A trailer is often part of a cover reveal or a pre-order campaign. A manuscript and a draft cover are enough to start." },
+        { q: "Who owns the trailer, and do I need the rights to the book?", a: "The trailer is yours to use anywhere. Because it is made from the book's story, you need to be its author or publisher, or to have the rights holder's permission." },
       ],
     },
   } satisfies Record<VideoTypeKey, VideoTypeCopy>,

@@ -89,7 +89,7 @@ begin
        set status = 'production',
            revisions_used = revisions_used + 1,
            revisions = coalesce(revisions, '[]'::jsonb)
-                       || jsonb_build_array(jsonb_build_object('title', left(note, 2000), 'date', current_date, 'done', false)),
+                       || jsonb_build_array(jsonb_build_object('title', left(note, 2000), 'date', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'done', false)),
            next_step = null
      where id = p_id
     returning * into proj;

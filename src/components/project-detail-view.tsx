@@ -31,9 +31,10 @@ import { ProjectRating } from "@/components/project-rating";
 import { MAIN_WITH_FIXED_PAGE_BG_CLASS } from "@/lib/page-shell";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { formatDateDisplay } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { formatVideoTime } from "@/lib/account-info";
 import { myProjectsPath } from "@/lib/routes";
-import { scrollToElement } from "@/lib/smooth-scroll";
+import { scrollToElement, scrollToElementSettled } from "@/lib/smooth-scroll";
 import { DELIVERY_BUCKET, formatBytes, isApproved, progressOf, statusLabelOf, projectFilm, projectPoster, timelineFor, type ClientProject, type ProjectFile, type ProjectStatus } from "@/lib/client-projects";
 import { downloadPrivate, signedUrl } from "@/lib/supabase/storage";
 import { LinkedText } from "@/components/ui/linked-text";
@@ -41,8 +42,10 @@ import { cn } from "@/lib/utils";
 
 /** The drawer's width: what it opens at, and how far it can be dragged (never more than half the window). */
 const DRAWER = { initial: 440, min: 320, max: 680, step: 24, storageKey: "izi:project-drawer-width" };
-/** Clearance under the floating header when the page scrolls to a section. */
-const HEADER_OFFSET = 112;
+/** Clearance under the floating header when the page scrolls to a section: the section's top lands this far down the
+ * window (negative, like `SCROLL_HEADER_OFFSET`; it was +112 until 29-12-2026, which put the section's first 112px
+ * above the window - the Approve button with them). */
+const HEADER_OFFSET = -112;
 
 const clampWidth = (w: number) => Math.round(Math.min(Math.max(w, DRAWER.min), Math.min(DRAWER.max, Math.floor(window.innerWidth * 0.5))));
 
@@ -70,6 +73,7 @@ export function ProjectDetailView({
   initialAction?: "approve" | "revision";
 }) {
   const { t, language } = useLanguage();
+  const viewer = useViewerDate();
   const p = t.account.projectsPage;
   const statusLabels = p.status as Record<ProjectStatus, string>;
   const backHref = `${myProjectsPath(language)}${sample ? "?sample=1" : ""}`;
@@ -195,7 +199,7 @@ export function ProjectDetailView({
   function applied(next: ClientProject, message: string) {
     setProject(next);
     // Just approved: the rating card appears at the top - take the client there.
-    if (isApproved(next)) window.setTimeout(() => scrollToElement(document.getElementById("review"), { offset: HEADER_OFFSET }), 350);
+    if (isApproved(next)) scrollToElementSettled(() => document.getElementById("review"), { offset: HEADER_OFFSET });
     setNotice(message);
     // A revision request is written into the thread as a comment: load the thread again so it shows at once.
     if (!isApproved(next)) setPrefillKey((k) => k + 1);
@@ -208,11 +212,14 @@ export function ProjectDetailView({
     scrollToElement(reviewRef.current, { offset: HEADER_OFFSET });
   }
 
-  // Opened from an email's Approve / Request a revision button: bring the review card into view once laid out.
+  // Opened from an email's button. "Review & approve" lands on the film, with the Approve card right under it (watch
+  // first, then decide); "Request a revision" on the card, whose form is open.
   useEffect(() => {
     if (!initialAction) return;
-    const id = window.setTimeout(() => scrollToElement(reviewRef.current, { offset: HEADER_OFFSET }), 400);
-    return () => window.clearTimeout(id);
+    return scrollToElementSettled(
+      () => (initialAction === "approve" ? (document.getElementById("project-film") ?? reviewRef.current) : reviewRef.current),
+      { offset: HEADER_OFFSET }
+    );
   }, [initialAction]);
 
   return (
@@ -250,7 +257,7 @@ export function ProjectDetailView({
               {project.approvedAt ? (
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
                   <IconCircleCheckFilled className="size-4" aria-hidden />
-                  {p.review.approvedOn.replace("{date}", formatDateDisplay(project.approvedAt.slice(0, 10)))}
+                  {p.review.approvedOn.replace("{date}", viewer.date(project.approvedAt))}
                 </p>
               ) : null}
               <div className="mt-4 flex items-center gap-3">
@@ -323,7 +330,7 @@ export function ProjectDetailView({
                       <IconCircleCheckFilled className={cn("mt-0.5 size-4 shrink-0", r.done ? "text-[#ff8a1f]" : "text-white/25")} aria-hidden />
                       <span>
                         {r.title}
-                        {r.date ? <span className="text-white/40"> · {formatDateDisplay(r.date.slice(0, 10))}</span> : null}
+                        {r.date ? <span className="text-white/40"> · {viewer.date(r.date)}</span> : null}
                       </span>
                     </li>
                   ))

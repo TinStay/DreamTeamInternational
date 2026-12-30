@@ -11,7 +11,8 @@ import { ProfileForm } from "@/components/profile-form";
 import { PlanDetailsDialog } from "@/components/plan-details-dialog";
 import { useMyPlan } from "@/lib/supabase/use-my-plan";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDate } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { pricingPath } from "@/lib/routes";
 import type { AccountInfo } from "@/lib/account-info";
 import type { ProfileFields } from "@/lib/clients";
@@ -45,6 +46,7 @@ export function AccountPageView({
   orders?: AccountOrder[];
 }) {
   const { t, language } = useLanguage();
+  const viewer = useViewerDate();
   const a = t.account;
   const s = a.subscription;
   // The plan exactly as bought, in full, in the plan details window.
@@ -76,7 +78,7 @@ export function AccountPageView({
           <div className="mt-2">
             <AccountRow label={a.email}>{info.email}</AccountRow>
             <AccountRow label={a.signedInWith}>{providers[info.provider] ?? info.provider}</AccountRow>
-            <AccountRow label={a.memberSince}>{formatDateDisplay(info.createdAt.slice(0, 10))}</AccountRow>
+            <AccountRow label={a.memberSince}>{viewer.date(info.createdAt)}</AccountRow>
           </div>
         </section>
 
@@ -105,7 +107,7 @@ export function AccountPageView({
                   </span>
                 </AccountRow>
                 {subscription.periodEnd ? (
-                  <AccountRow label={subscription.cancelAtPeriodEnd ? s.ends : s.renews}>{formatDateDisplay(subscription.periodEnd.slice(0, 10))}</AccountRow>
+                  <AccountRow label={subscription.cancelAtPeriodEnd ? s.ends : s.renews}>{formatMomentDate(subscription.periodEnd)}</AccountRow>
                 ) : null}
                 <p className="mt-3 text-xs leading-relaxed text-white/45">
                   {s.change}{" "}
@@ -152,7 +154,7 @@ export function AccountPageView({
               <tbody className="divide-y divide-white/8">
                 {orders.map((order) => (
                   <tr key={order.id}>
-                    <td className="py-3 pr-4 text-white/60">{formatDateDisplay(order.createdAt.slice(0, 10))}</td>
+                    <td className="py-3 pr-4 text-white/60">{formatMomentDate(order.createdAt)}</td>
                     <td className="py-3 pr-4">
                       <span className="font-semibold">{planNames[order.planKey]?.name ?? order.planKey}</span>
                       <span className="block text-xs text-white/45">

@@ -9,7 +9,7 @@ import { PricingCard } from "./pricing-card";
  * The pricing cards: the one-time video's length slider moves the price by the published rule ($299 for up to 20
  * seconds, +$119 per extra 10), and buying passes the chosen length to the checkout; a subscription card has neither.
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/pricing" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/pricing" }));
 
 const p = getDictionary("en").plans;
 const personal = PLANS.individual.find((x) => x.key === "personal") as Plan;
@@ -20,7 +20,7 @@ afterEach(cleanup);
 function renderCard(plan: Plan, onBuy = vi.fn()) {
   render(
     <LanguageProvider>
-      <PricingCard plan={plan} billing="monthly" href="/en/contact" onBuy={onBuy} />
+      <PricingCard plan={plan} billing="monthly" href="/contact" onBuy={onBuy} />
     </LanguageProvider>
   );
   return onBuy;

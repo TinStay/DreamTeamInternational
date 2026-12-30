@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { PricingPageView } from "@/components/pricing/pricing-page-view";
 import { localeAlternates } from "@/lib/routes";
@@ -25,11 +26,11 @@ export async function generateMetadata({
     title: t.plans.metaTitle,
     description: t.plans.metaDescription,
     alternates: {
-      canonical: `/${lang}/pricing`,
+      canonical: localePath(lang, `/pricing`),
       languages: localeAlternates("/pricing"),
     },
     // The share card (and what a chat app's link preview shows) carries the price line too.
-    openGraph: openGraphFor(lang, { title: t.plans.metaTitle, description: t.plans.metaDescription, path: `/${lang}/pricing` }),
+    openGraph: openGraphFor(lang, { title: t.plans.metaTitle, description: t.plans.metaDescription, path: localePath(lang, `/pricing`) }),
   };
 }
 

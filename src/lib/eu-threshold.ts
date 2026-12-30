@@ -1,3 +1,4 @@
+import { startOfDayInZone, todayIso } from "@/lib/dates";
 import type Stripe from "stripe";
 import { EU_COUNTRIES } from "@/lib/invoice-profiles";
 
@@ -37,10 +38,11 @@ export function thresholdAmount(invoice: Stripe.Invoice): number | null {
 }
 
 /** The year's total so far. Reads at most `cap` invoices (newest first). */
-export async function euSalesTotal(stripe: Stripe, year = new Date().getUTCFullYear(), cap = 3000): Promise<EuSalesTotal> {
+export async function euSalesTotal(stripe: Stripe, year = Number(todayIso().slice(0, 4)), cap = 3000): Promise<EuSalesTotal> {
   const result: EuSalesTotal = { year, totalEurCents: 0, invoices: 0, missingRate: 0 };
-  const from = Math.floor(Date.UTC(year, 0, 1) / 1000);
-  const to = Math.floor(Date.UTC(year + 1, 0, 1) / 1000);
+  // The calendar year as the invoices are dated: in the invoices' own time zone (`INVOICE_TIME_ZONE`).
+  const from = Math.floor(startOfDayInZone(year, 1, 1).getTime() / 1000);
+  const to = Math.floor(startOfDayInZone(year + 1, 1, 1).getTime() / 1000);
   let read = 0;
   for await (const invoice of stripe.invoices.list({ created: { gte: from, lt: to }, limit: 100, expand: ["data.customer"] })) {
     if (++read > cap) break;

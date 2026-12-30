@@ -7,9 +7,10 @@ import { openConsentSettings } from "@/lib/consent";
 import { EMAIL_PRIMARY } from "@/lib/contact-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { BrandWordmark } from "@/components/ui/brand-wordmark";
-import { aboutPath, careersPath, contactProcessPath, homePath, investorsPath, portfolioPath, pricingPath, privacyPath, projectsPath, refundsPath, termsPath, videoTypePath } from "@/lib/routes";
+import { aboutPath, careersPath, contactProcessPath, homePath, investorsPath, teamAgentsPath, portfolioPath, pricingPath, privacyPath, projectsPath, refundsPath, termsPath, videoTypePath } from "@/lib/routes";
 import { isVideoTypeKey } from "@/lib/services/video-types";
 import { SOCIAL_LINKS } from "@/lib/social-links";
+import { SocialIcon } from "@/components/social-icon";
 import { cn } from "@/lib/utils";
 
 /*
@@ -23,7 +24,7 @@ const linkClass = "text-muted-foreground transition-colors hover:text-primary";
 const headingClass = "mb-2 font-heading font-semibold text-foreground";
 
 /** The video styles under "Order a video" (keys of `packages.items`) and the packs under "Pricing" (keys of `plans.tiers`). */
-const STYLES = ["socialAds", "corporate", "tvAds", "productVideos", "brandMascots", "motionGraphics", "launchVideos", "explainerVideos", "ugcAds", "realEstate", "musicVideos"] as const;
+const STYLES = ["socialAds", "corporate", "tvAds", "productVideos", "brandMascots", "motionGraphics", "launchVideos", "explainerVideos", "ugcAds", "realEstate", "musicVideos", "trendVideos", "shortDramas", "bookTrailers"] as const;
 const PACKS = [
   { key: "personal", audience: "individual" },
   { key: "creator", audience: "individual" },
@@ -102,6 +103,9 @@ export function Footer() {
             <Link href={contactProcessPath(language)} className={linkClass}>
               {t.header.contact}
             </Link>
+            <Link href={teamAgentsPath(language)} className={linkClass}>
+              {t.header.teamAgents}
+            </Link>
             <Link href={investorsPath(language)} className={linkClass}>
               {t.header.investors}
             </Link>
@@ -131,12 +135,13 @@ export function Footer() {
             </Link>
           </div>
 
-          {/* Socials: plain text links - none while the profiles are parked. */}
+          {/* Socials: each network's icon and name - none while the list is empty. */}
           {SOCIAL_LINKS.length ? (
             <div className="flex flex-col items-center gap-2.5 text-sm sm:items-start">
               <h3 className={headingClass}>{f.socials}</h3>
               {SOCIAL_LINKS.map((s) => (
-                <a key={s.alt} href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <a key={s.alt} href={s.href} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "group inline-flex items-center gap-2")}>
+                  <SocialIcon name={s.alt} className="size-6" />
                   {s.alt}
                 </a>
               ))}

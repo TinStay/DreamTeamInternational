@@ -11,7 +11,7 @@ import { ProjectReviewCard } from "./project-review-card";
  * go through `client_project_action()`; a revision needs a note, uses up one included revision and is posted as a
  * comment so the team sees it.
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/my-projects/p1" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/my-projects/p1" }));
 
 const supabase = vi.hoisted(() => ({
   rpc: vi.fn(),

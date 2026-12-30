@@ -11,6 +11,7 @@ import { AccountAvatar } from "@/components/account-avatar";
 import { AccountPlanCard } from "@/components/account-plan-card";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { accountInfoFromUser } from "@/lib/account-info";
+import { useDisplayName } from "@/lib/supabase/display-name";
 import { accountPath, homePath, myProjectsPath, teamPath } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,8 @@ export function AccountMenu({ user }: { user: User }) {
   const menuRef = useRef<HTMLDivElement>(null);
   // The menu is drawn on <body> (the header bar clips what overflows it) and placed under the icon, right edges aligned.
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
-  const info = accountInfoFromUser(user);
+  // The name on their profile, once read (an email sign-up has no other).
+  const info = { ...accountInfoFromUser(user), name: useDisplayName(user) };
 
   useEffect(() => {
     if (!open) return;

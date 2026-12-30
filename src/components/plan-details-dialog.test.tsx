@@ -9,7 +9,7 @@ import { PlanDetailsDialog } from "./plan-details-dialog";
  * The plan details window: it must say exactly what was bought (the plan, subscription or one-time, the billing, the
  * price, the renewal), list what the plan includes and what a revision is, and offer the right way up.
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/my-projects" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/my-projects" }));
 
 const dict = getDictionary("en");
 const d = dict.account.planDetails;
@@ -46,7 +46,7 @@ describe("PlanDetailsDialog", () => {
     expect(upgrade.getAttribute("href")).toContain("mailto:");
     expect(decodeURIComponent(upgrade.getAttribute("href") ?? "")).toContain(`${d.upgradeSubject} (${dict.plans.tiers.brand.name})`);
     // Compare plans opens the client's own audience (Brand is a business plan).
-    expect(w.getByRole("link", { name: d.compare }).getAttribute("href")).toBe("/en/pricing?for=business");
+    expect(w.getByRole("link", { name: d.compare }).getAttribute("href")).toBe("/pricing?for=business");
   });
 
   it("says Ends on for a subscription cancelled at the period's end", () => {
@@ -69,7 +69,7 @@ describe("PlanDetailsDialog", () => {
   it("invites a client without a plan to pick one", () => {
     const w = within(open({ kind: "none" }));
     expect(w.getByRole("heading", { name: d.noneTitle })).toBeTruthy();
-    expect(w.getByRole("link", { name: new RegExp(d.seePlans) }).getAttribute("href")).toBe("/en/pricing?for=individual");
+    expect(w.getByRole("link", { name: new RegExp(d.seePlans) }).getAttribute("href")).toBe("/pricing?for=individual");
   });
 
   it("shows the video time per month once, without repeating the period", () => {

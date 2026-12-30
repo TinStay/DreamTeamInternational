@@ -16,6 +16,9 @@ export const PORTFOLIO_KEYS = [
   "ugcAds",
   "realEstate",
   "musicVideos",
+  "trendVideos",
+  "shortDramas",
+  "bookTrailers",
 ] as const;
 
 export type PortfolioKey = (typeof PORTFOLIO_KEYS)[number];
@@ -49,6 +52,10 @@ export type PortfolioItem = {
   /** Where the film shows: one category or several, the first one naming it under "All". */
   categories: PortfolioKey[];
   orientation: "wide" | "tall";
+  /** The frame the tile stands in, width / height, when it is not the orientation's own 16:9 or 9:16 (a video type page's 4:3 films). */
+  frame?: number;
+  /** The film's own shape, width / height, for the full player; without it the orientation's. */
+  ratio?: number;
   /** A film on Bunny Stream (plays on hover from its MP4) ... */
   film?: BunnyVideo;
   /** ... or a YouTube clip (its poster until opened). */

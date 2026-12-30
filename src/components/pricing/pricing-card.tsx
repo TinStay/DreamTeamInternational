@@ -68,10 +68,10 @@ export function PricingCard({
   return (
     <article
       className={cn(
-        "flex flex-col rounded-[20px] border p-[22px] text-[#f4f4f5] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1",
+        "flex flex-col rounded-[20px] border p-[22px] text-[#f4f4f5] transition-[box-shadow,border-color] duration-300 ease-out",
         plan.popular
-          ? "border-[#ff7a1a]/60 shadow-[0_0_0_1px_rgba(255,122,26,0.15),0_30px_70px_-30px_rgba(255,106,20,0.45)]"
-          : "border-white/[0.09] shadow-[0_30px_70px_-34px_rgba(0,0,0,0.9)]"
+          ? "border-[#ff7a1a]/60 shadow-[0_0_0_1px_rgba(255,122,26,0.15),0_30px_70px_-30px_rgba(255,106,20,0.45)] hover:border-[#ff7a1a] hover:shadow-[0_0_0_1px_rgba(255,122,26,0.5),0_30px_80px_-28px_rgba(255,106,20,0.7)]"
+          : "border-white/[0.09] shadow-[0_30px_70px_-34px_rgba(0,0,0,0.9)] hover:border-[#ff7a1a]/60 hover:shadow-[0_0_0_1px_rgba(255,122,26,0.35),0_30px_60px_-28px_rgba(255,106,20,0.4)]"
       )}
       style={{ background: `linear-gradient(170deg, ${TINT[plan.tint]} 0%, #141518 58%)` }}
     >

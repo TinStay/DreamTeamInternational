@@ -8,6 +8,7 @@ import { customerFor } from "@/lib/stripe-customers";
 import { invoiceSummary, listInvoices, parseAddress, parseInvoiceDraft, sendCustomInvoice } from "@/lib/invoices";
 import { taxEnabled } from "@/lib/stripe-tax";
 import { createRateLimiter, isCrossSite } from "@/lib/server/form-guards";
+import { isAddressUnrecognized } from "@/lib/invoice-numbers";
 
 export const runtime = "nodejs";
 
@@ -84,6 +85,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ invoice: invoiceSummary(invoice) });
   } catch (err) {
     // Stripe's own reason (an address it cannot tax, a tax setting not active…) is what the team needs to fix it.
+    if (isAddressUnrecognized(err)) return NextResponse.json({ error: "address_unrecognized" }, { status: 400 });
     if (err instanceof Stripe.errors.StripeError) return NextResponse.json({ error: "stripe", message: err.message }, { status: 502 });
     return NextResponse.json({ error: "generic" }, { status: 500 });
   }

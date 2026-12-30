@@ -12,12 +12,12 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   // `safeNextPath` also refuses `/\host`, which a browser reads as `//host`.
-  const next = safeNextPath(searchParams.get("next")) ?? "/en/my-projects";
+  const next = safeNextPath(searchParams.get("next")) ?? "/my-projects";
 
   if (code && supabaseConfigured) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${next}`);
   }
-  return NextResponse.redirect(`${origin}/en?auth=error`);
+  return NextResponse.redirect(`${origin}/?auth=error`);
 }

@@ -6,13 +6,15 @@ import { useRouter } from "next/navigation";
 import { FilmInTheMaking } from "@/components/film-in-the-making";
 import { ProjectFilmLightbox } from "@/components/project-film-lightbox";
 import { StatusChip } from "@/components/project-status-chip";
-import { IconCalendarFilled, IconChevronRight, IconPlayerPlayFilled, IconPlus, IconSearch, IconStarFilled, IconFilterFilled } from "@tabler/icons-react";
+import { IconCalendarFilled, IconChevronRight, IconClockFilled, IconPlayerPlayFilled, IconPlus, IconSearch, IconStarFilled, IconFilterFilled } from "@tabler/icons-react";
 import { Input } from "@/components/ui/input";
 import { PillSelect } from "@/components/ui/pill-select";
 import { SubmitProjectDialog } from "@/components/submit-project-dialog";
-import { notifyCreditsChanged } from "@/lib/supabase/use-credits";
+import { notifyCreditsChanged, useCredits } from "@/lib/supabase/use-credits";
+import { useWaitingOrders } from "@/lib/supabase/use-waiting-orders";
+import { WaitingInvoiceNotice } from "@/components/waiting-invoice-notice";
+import { formatVideoTime } from "@/lib/account-info";
 import { AccountShell, ACCOUNT_CARD } from "@/components/account-shell";
-import { TigerCta } from "@/components/hero-tiger/tiger-cta";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { myProjectsPath, pricingPath } from "@/lib/routes";
 import { formatDateDisplay } from "@/lib/dates";
@@ -61,6 +63,9 @@ export function MyProjectsPageView({ projects: saved, sample = false, purchased 
     const timers = [1500, 4000, 8000, 15000].map((ms) => window.setTimeout(notifyCreditsChanged, ms));
     return () => timers.forEach(window.clearTimeout);
   }, [purchased]);
+  // What the client can spend, and an invoice still to be paid (never asked for the sample page).
+  const credits = useCredits(!sample);
+  const waitingOrders = useWaitingOrders(!sample);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("newest");
   const [query, setQuery] = useState("");
@@ -92,6 +97,8 @@ export function MyProjectsPageView({ projects: saved, sample = false, purchased 
         </p>
       ) : null}
 
+      {sample ? null : <WaitingInvoiceNotice orders={waitingOrders} className="mt-5" />}
+
       {sample ? (
         <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#ff8a1f]/40 bg-[#ff7a1a]/10 px-4 py-1.5 text-sm text-[#ffb066]">
           <span className="size-1.5 rounded-full bg-[#ff8a1f]" aria-hidden />
@@ -104,7 +111,7 @@ export function MyProjectsPageView({ projects: saved, sample = false, purchased 
           <p className="mx-auto max-w-[44ch] text-white/65">{a.ordersEmpty}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
             <SubmitButton onClick={() => setSubmitOpen(true)} label={p.submit.button} />
-            <TigerCta href={`${pricingPath(language)}?for=individual`} label={a.startOrder} className="tiger-cta--sm" />
+            <VideoTimeBox seconds={credits?.balance ?? null} waiting={Boolean(waitingOrders?.length)} href={`${pricingPath(language)}?for=individual`} />
           </div>
           <p className="mt-5 text-sm">
             <Link href={`${myProjectsPath(language)}?sample=1`} className="text-white/50 underline decoration-white/25 underline-offset-2 transition-colors hover:text-[#ff8a1f]">
@@ -196,7 +203,7 @@ function ProjectCard({ project, statusLabel, href, onPlay }: { project: ClientPr
     <div className="relative h-full">
     <Link
       href={href}
-      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(160deg,#1c1d22_0%,#121316_60%)] text-left shadow-[0_24px_50px_-30px_rgba(0,0,0,0.9)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[#ff7a1a]/45 hover:shadow-[0_30px_60px_-28px_rgba(255,106,20,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8a1f]"
+      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(160deg,#1c1d22_0%,#121316_60%)] text-left shadow-[0_24px_50px_-30px_rgba(0,0,0,0.9)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:border-[#ff7a1a]/45 hover:shadow-[0_30px_60px_-28px_rgba(255,106,20,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8a1f]"
     >
       <span className="relative block aspect-video w-full overflow-hidden border-b border-white/10 bg-[#0d0e10]">
         {film && poster ? (
@@ -254,6 +261,37 @@ function ProjectCard({ project, statusLabel, href, onPlay }: { project: ClientPr
           </button>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Beside Submit a project while there is no project yet: the video time the client can spend now. With none, it says so
+ * and links to the price list - or, while an invoice is out, that the time comes with the payment. (A "Start with one
+ * video" button stood here; next to Submit a project it read as a second way to start - the owner, 30-12-2026.)
+ */
+function VideoTimeBox({ seconds, waiting, href }: { seconds: number | null; waiting: boolean; href: string }) {
+  const { t } = useLanguage();
+  const v = t.account.projectsPage.videoTime;
+  const has = (seconds ?? 0) > 0;
+  return (
+    <div className="flex h-12 items-center gap-3 rounded-full border border-white/12 bg-white/[0.04] py-1 pr-1.5 pl-4 text-left">
+      <IconClockFilled className={cn("size-5 shrink-0", has ? "text-[#ff8a1f]" : "text-white/35")} aria-hidden />
+      <span className="leading-tight">
+        <span className="block text-[10px] font-semibold tracking-[0.14em] text-white/45 uppercase">{v.label}</span>
+        <span className={cn("block text-sm font-bold", has ? "text-white" : "text-white/60")}>{seconds === null ? "…" : has ? formatVideoTime(seconds ?? 0) : waiting ? v.onItsWay : v.none}</span>
+      </span>
+      {seconds !== null && !has && !waiting ? (
+        <Link
+          href={href}
+          className="group ml-1 inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-white px-4 text-sm font-bold text-black transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(255,255,255,0.7)]"
+        >
+          {v.get}
+          <IconChevronRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      ) : (
+        <span className="w-2" aria-hidden />
+      )}
     </div>
   );
 }

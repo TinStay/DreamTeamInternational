@@ -21,6 +21,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { FORMAT_ICONS } from "@/components/format-icon";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { formatDateDisplay } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { formatVideoTime } from "@/lib/account-info";
 import { pricingPath } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/client";
@@ -97,6 +98,7 @@ export function ProjectChanges({
   /** Told which kinds have a request waiting for the team, so the drawer's facts can say so. */
   onPendingChange?: (pending: PendingChanges) => void;
 }) {
+  const viewer = useViewerDate();
   const currency = useCurrency();
   const { t } = useLanguage();
   const c = t.account.projectsPage.changes;
@@ -311,7 +313,7 @@ export function ProjectChanges({
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">{summary(r)}</span>
                   <span className="block text-xs text-white/45">
-                    {formatDateDisplay(r.createdAt.slice(0, 10))} · {costOf(r)}
+                    {viewer.date(r.createdAt)} · {costOf(r)}
                     {r.teamNote ? ` · ${r.teamNote}` : ""}
                   </span>
                 </span>

@@ -20,28 +20,28 @@ beforeEach(() => exchange.mockClear().mockResolvedValue({ error: null }));
 
 describe("/auth/callback", () => {
   it("signs the client in and lands them on Your Projects by default", async () => {
-    expect(await land("?code=abc")).toEqual({ status: 307, to: "http://localhost:3000/en/my-projects" });
+    expect(await land("?code=abc")).toEqual({ status: 307, to: "http://localhost:3000/my-projects" });
     expect(exchange).toHaveBeenCalledWith("abc");
   });
 
   it("lands on the page asked for, on this site", async () => {
-    expect((await land("?code=abc&next=%2Fen%2Faccount")).to).toBe("http://localhost:3000/en/account");
+    expect((await land("?code=abc&next=%2Faccount")).to).toBe("http://localhost:3000/account");
   });
 
   it("never redirects to another site, whatever `next` says", async () => {
     for (const next of ["https://evil.example", "//evil.example", "evil.example"]) {
-      expect((await land(`?code=abc&next=${encodeURIComponent(next)}`)).to).toBe("http://localhost:3000/en/my-projects");
+      expect((await land(`?code=abc&next=${encodeURIComponent(next)}`)).to).toBe("http://localhost:3000/my-projects");
     }
   });
 
   it("stays on the host it was reached on (localhost in development, the live domain in production)", async () => {
     const res = await GET(new Request("https://keplerbay.com/auth/callback?code=abc"));
-    expect(res.headers.get("location")).toBe("https://keplerbay.com/en/my-projects");
+    expect(res.headers.get("location")).toBe("https://keplerbay.com/my-projects");
   });
 
   it("sends a failed or missing code home with ?auth=error", async () => {
     exchange.mockResolvedValueOnce({ error: { message: "expired" } });
-    expect((await land("?code=old")).to).toBe("http://localhost:3000/en?auth=error");
-    expect((await land("")).to).toBe("http://localhost:3000/en?auth=error");
+    expect((await land("?code=old")).to).toBe("http://localhost:3000/?auth=error");
+    expect((await land("")).to).toBe("http://localhost:3000/?auth=error");
   });
 });

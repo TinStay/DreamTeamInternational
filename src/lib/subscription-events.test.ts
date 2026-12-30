@@ -58,7 +58,7 @@ describe("subscription emails", () => {
   it("a cancellation says until when, and offers to resume", () => {
     const e = subscriptionClientEmail({ ...facts, change: { kind: "cancelled" } }, "Ana", "https://keplerbay.com");
     expect(e.html).toContain("active until 09-11-2026");
-    expect(e.html).toContain("https://keplerbay.com/en/account");
+    expect(e.html).toContain("https://keplerbay.com/account");
     expect(e.html).toContain("Resume your subscription");
   });
 

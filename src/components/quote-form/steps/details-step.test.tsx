@@ -4,7 +4,7 @@ import { DetailsStep } from "./details-step";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import { QUOTE_FORM_DEFAULTS } from "@/lib/quote-form/constants";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/my-projects" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/my-projects" }));
 
 /** Normal delivery is in the price; an earlier date is a paid express request on the project, never a free pick here. */
 describe("the project form's deadline", () => {

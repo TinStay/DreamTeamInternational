@@ -12,6 +12,7 @@ export const en = {
     projects: "Customers",
     pricingPage: "Pricing",
     investors: "Investor Relations",
+    teamAgents: "For Teams",
     // The mega menu's tabs (`site-header.tsx`): Home, the glowing "Explore Videos" tab (a list of every video category),
     // About Us, Customers, Pricing, Careers, Investor Relations - and "More" for what does not fit a narrow window.
     nav: {
@@ -97,6 +98,7 @@ export const en = {
     off: "{n}% off",
     mostPopular: "Most popular",
     oneTimeTag: "One-time",
+    from: "from {price}",
     perMonth: "per month",
     perMonthAnnual: "per mo · annual",
     oneTimePer: "one-time · no subscription",
@@ -150,6 +152,8 @@ export const en = {
       consentAfter: ", and ask us to start work on your projects straight away.",
       send: "Send my invoice",
       sending: "Sending…",
+      sendingTitle: "Writing your invoice",
+      sendingText: "This takes a few seconds. Please keep this window open.",
       cancel: "Cancel",
       close: "Close",
       done: "Done",
@@ -185,6 +189,7 @@ export const en = {
         already_subscribed: "You already have an active subscription. To change or add to your plan, message us and we'll switch it for you.",
         rate_limited: "Too many tries - please wait a minute.",
         failed: "We couldn't send the invoice. Please try again.",
+        address_unrecognized: "We couldn't find this address, and the tax on your invoice is worked out from it. Check the street, the city, the state and the postal code, then send again. A US ZIP code has 5 digits.",
         invalid_code: "We don't recognize this code. Check it, or clear the field to order at the full price.",
         code_waiting: "Your discount is already on an invoice waiting for your payment. Pay that one, or clear the field to order at the full price.",
         code_used: "This code is for a first order only. Clear the field to order at the full price.",
@@ -204,7 +209,7 @@ export const en = {
     tiers: {
       personal: {
         name: "Personal",
-        for: "One video, one payment - for personal projects, gifts & occasions",
+        for: "One video, one payment - for personal and one-time projects, gifts & occasions",
         volume: "1 video",
         volumeUnit: "up to 20 seconds",
         volumeNote: "Longer? +$119 per extra 10 seconds",
@@ -306,6 +311,7 @@ export const en = {
           "Color grading",
           "4+ free revisions per video",
           "Dedicated producer",
+          "On request: our AI agent workflow set up for your own team",
           "Priority delivery",
           "Custom terms & invoicing"
         ],
@@ -390,6 +396,10 @@ export const en = {
       socialAds: {
         title: "Social Media Ads",
         line: "Scroll-stopping Reels, TikToks and Shorts built to convert"
+      },
+      trendVideos: {
+        title: "Trend Videos",
+        line: "The AI video formats people are watching right now"
       },
       tvAds: {
         title: "TV Ads",
@@ -497,6 +507,8 @@ export const en = {
       title: "Available video time",
       of: "of {total} added",
       noPlan: "No plan yet",
+      invoiceSent: "Invoice sent",
+      waitingPayment: "Waiting for your payment",
       empty: "No video time yet - buy a pack or a subscription, then submit your first project.",
       buy: "Buy more time",
       submit: "Submit a project"
@@ -639,7 +651,6 @@ export const en = {
       error: "We couldn't save your details. Please try again."
     },
     ordersEmpty: "Nothing here yet. Your orders and finished videos will appear here.",
-    startOrder: "Start with one video",
     providers: { google: "Google", azure: "Microsoft", email: "Email link" },
     // The header's Your Projects button and the /my-projects page.
     projectsButton: "Your Projects",
@@ -648,6 +659,20 @@ export const en = {
       trySample: "Want to see how it will look? Preview with sample projects",
       purchased: "Thank you for your order! Your video seconds are added once your bank transfer arrives, which usually takes one to three business days. We email you when it does.",
       sampleBanner: "Sample projects - made up, to preview this page.",
+      // An order whose invoice is out and not paid yet (`waiting-invoice-notice.tsx`).
+      waiting: {
+        title: "Your invoice is waiting for payment",
+        pack: "{what}, ordered on {date}. The invoice with our bank details is in your email. Your video time is added as soon as your bank transfer arrives.",
+        plan: "{what} plan, ordered on {date}. The invoice with our bank details is in your email. Your plan starts and its video time is added as soon as your bank transfer arrives.",
+        more: "{n} more waiting",
+      },
+      // The video time box beside Submit a project, while there is no project yet.
+      videoTime: {
+        label: "Video time available",
+        none: "None yet",
+        onItsWay: "Added when your payment arrives",
+        get: "Get video time",
+      },
       subtitle: "Every video we're making for you, and every one we've delivered. Select a project to see its details and timeline.",
       status: {
         brief: "Brief received",
@@ -1079,7 +1104,9 @@ export const en = {
         noAlerts: "No alerts - everything is on track.",
         inReview: "{n} with the client for review",
         due: "due",
-        tags: { payment: "Payment", reply: "Reply", overdue: "Overdue" },
+        tags: { payment: "Payment", reply: "Reply", overdue: "Overdue", invoice: "Invoice" },
+        invoiceWaiting: "Invoice waiting for a bank transfer",
+        invoicesWaiting: "{n} invoices waiting for a bank transfer",
         quickTitle: "Quick actions",
         actions: { payment: "Review the missing payment", reply: "Reply to the next client", projects: "All projects", clients: "All clients", asClient: "See the client view" }
       }
@@ -1093,6 +1120,8 @@ export const en = {
       cols: { client: "Client", company: "Company", balance: "Video time", plan: "Plan", projects: "Projects", activity: "Last activity" },
       open: "open",
       noPlan: "No plan",
+      invoiceWaiting: "Invoice waiting",
+      invoiceWaitingHint: "An invoice is waiting for this client's bank transfer. When the money arrives, press Mark as paid under Invoices.",
       subscription: {
         active: "Active",
         trialing: "Trial",
@@ -1155,6 +1184,7 @@ export const en = {
           invalid: "Check the lines: each needs a description and an amount of at least $1.",
           address_required: "Add the client's billing address - Stripe needs it to work out the tax.",
           invalid_address: "The address is incomplete. A US address needs the street, city, state and ZIP.",
+          address_unrecognized: "Stripe can't find the client's address, so it can't work out the tax. Check the street, the city, the state and the ZIP or postal code.",
           not_configured: "Stripe isn't set up on this site yet.",
           stripe: "Stripe refused the invoice: {message}",
           generic: "We couldn't send the invoice. Please try again."
@@ -1297,6 +1327,8 @@ export const en = {
     getPackage: "Get your package",
     seeExamples: "See examples",
     compare: "Compare packages",
+    // The closing box of the grid: all the films, on Our Work.
+    exploreAll: { eyebrow: "Our work", title1: "Explore", title2: "all videos", line: "Every film we have made, sorted by kind. Open any one to watch it with sound." },
     items: {
       socialAds: { title: "Social Media Ads", line: "Reels, TikToks and Shorts that stop the scroll" },
       corporate: { title: "Corporate Videos", line: "Brand films, presentations and internal comms" },
@@ -1308,7 +1340,10 @@ export const en = {
       explainerVideos: { title: "Explainer Videos", line: "Complex ideas made simple in under a minute" },
       ugcAds: { title: "UGC Ads", line: "Creator-style ads, without hiring creators" },
       realEstate: { title: "Real Estate Videos", line: "Homes and developments shown before they're built" },
-      musicVideos: { title: "Music Videos", line: "Cinematic visuals for artists and labels" }
+      musicVideos: { title: "Music Videos", line: "Cinematic visuals for artists and labels" },
+      trendVideos: { title: "Trend Videos", line: "The formats people are watching right now, made for your brand" },
+      shortDramas: { title: "Short Films & Dramas", line: "Your script as a short drama series or a short film" },
+      bookTrailers: { title: "Book Trailers", line: "Your book's world and characters in a cinematic trailer" }
     }
   },
   // `/investors` - the investor relations page (it replaced the contact page): why Keplerbay, who we want to hear from,
@@ -1316,7 +1351,7 @@ export const en = {
   contactPage: {
     metaTitle: "Contact Keplerbay | AI Video Production",
     metaDescription:
-      "Questions about a video, a plan or an order? Write to the Keplerbay team at hq@keplerbay.com.",
+      "Questions about a video, a plan or an order? Write to the Keplerbay team at hq@keplerbay.com and we will answer by email.",
     eyebrow: "Contact",
     title1: "Talk to",
     title2: "our team",
@@ -1327,6 +1362,97 @@ export const en = {
     links: { pricing: "Prices and plans", refunds: "Refund policy", terms: "Terms and conditions" },
     companyTitle: "Company details",
     company: { name: "Company", trading: "trading as Keplerbay", uic: "Company number (UIC)", vat: "VAT number", address: "Registered address" },
+  },
+  // The service for companies with their own marketing or video team (the owner, 28-12-2026). A first text: the steps
+  // and what is included are the owner's to confirm before it goes live.
+  teamAgents: {
+    metaTitle: "AI Video Agents for In-House Marketing Teams | Keplerbay",
+    metaDescription:
+      "Want AI video production in-house? Keplerbay brings its production process and AI agents into your company, helps your team use them every day and supports you.",
+    eyebrow: "For in-house teams",
+    title1: "AI video agents for",
+    title2: "your team",
+    lead:
+      "There are two ways to work with Keplerbay. We can make your videos for you. Or, if you want video production in-house, we bring our production process and the AI agents behind it into your company, and your team supplies the expertise. We help you integrate it and support your team until it is part of the everyday work.",
+    cta: "Talk to us about your team",
+    whyTitle: "What your team gets",
+    why: [
+      {
+        title: "The process we use ourselves",
+        text: "The same AI agents and production steps we use for our clients' videos: script, storyboard, scenes and edit. Our team built and tested them from its own experience of making videos.",
+      },
+      {
+        title: "Your team's expertise",
+        text: "Your people know your brand, your products and your customers. They write the brief, guide the agents and approve the result. We bring the process and everything behind it.",
+      },
+      {
+        title: "Part of the everyday work",
+        text: "We fit the workflow to your brand guidelines, your formats and the tools your team already uses, and help your people use it on their real projects.",
+      },
+      {
+        title: "Support throughout",
+        text: "We are beside your team from the first setup to daily use: training on your own projects, help when something is unclear, and updates as the AI models change.",
+      },
+    ],
+    lookingTitle: "Who it is for",
+    looking: [
+      "Marketing departments that publish video every week",
+      "In-house video and production teams",
+      "Brands with many products, markets or languages",
+      "Media companies and studios",
+    ],
+    stepsTitle: "How it works",
+    steps: [
+      { title: "We look at how you work", text: "A call and a short review of your video process, your tools and the videos you make most." },
+      { title: "We build your workflow", text: "We set up the agents for your formats and brand, and test them on real briefs from your team." },
+      { title: "We bring it into your daily work", text: "Working sessions where your people make their own videos with the agents, until the workflow is part of their routine." },
+      { title: "We stay with you", text: "Support throughout the process, and updates as the AI models change." },
+    ],
+    direct: {
+      title: "Start with a conversation",
+      text: "Tell us about your team and the videos you make. Scope and price are set for each company.",
+      cta: "Email us",
+      subject: "AI video agents for our team",
+    },
+    note: "Would you rather have us make the videos?",
+    noteCta: "See the Business plans",
+  },
+  // "Hop on the trend" on the home page (the owner, 28-12-2026): the AI video trends the team has made and tested.
+  trends: {
+    eyebrow: "Trending now",
+    title1: "Hop on the",
+    title2: "trend",
+    lead: "Every few weeks a new kind of AI video takes over TikTok, Reels and Shorts. We make these formats ourselves and test them, so your brand can join a trend while people are still watching it.",
+    items: [
+      { title: "Neanderthals in modern life", text: "Cave people at the barber, in the queue for the club or clearing snow with a leaf blower. The contrast is the joke, and people share it." },
+      { title: "Mummies on a night out", text: "The same idea in ancient Egypt: mummies at the bar, at the barber and stepping out of a limousine." },
+      { title: "What-if explainers", text: "One question, such as what would happen if a black hole appeared, answered in pictures in under a minute." },
+    ],
+    cta: "See the trend videos",
+    // The three films' captions, in the order of `FILMS` in `trends-section.tsx`.
+    captions: ["Neanderthals try modern life #aivideo", "Mummies in the modern world #aivideo", "What if a black hole appeared? #whatif"],
+    // The words on the app screens drawn over the films (`trend-app-screen.tsx`): a picture of each app's interface.
+    apps: {
+      handle: "keplerbay",
+      reels: "Reels",
+      follow: "Follow",
+      audio: "Original audio",
+      following: "Following",
+      forYou: "For You",
+      sound: "original sound - keplerbay",
+      home: "Home",
+      friends: "Friends",
+      inbox: "Inbox",
+      profile: "Profile",
+      shorts: "Shorts",
+      subscribe: "Subscribe",
+      dislike: "Dislike",
+      share: "Share",
+      remix: "Remix",
+      subscriptions: "Subscriptions",
+      you: "You",
+      views: "views",
+    },
   },
   investors: {
     metaTitle: "Investor Relations | Keplerbay",
@@ -2134,7 +2260,8 @@ export const en = {
       },
       mindguard: {
         name: "Mindguard",
-        headline: "Calm you can see",
+        // The owner, 28-12-2026: say what the films were for (it read "Calm you can see").
+        headline: "Videos for investors and key meetings",
         description:
           "A 60-second animated explainer that makes the Mindguard platform clear - shown to Klaus Schwab, the President of Switzerland and Ukraine's largest TV channel.",
         highlight: "Calm you can see - a mental-health platform made clear in 60 seconds.",

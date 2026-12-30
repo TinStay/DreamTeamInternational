@@ -245,7 +245,7 @@ function PackWindow({
         />
         <div
           ref={frameRef}
-          className="relative aspect-video transform-gpu overflow-hidden rounded-2xl border border-white/10 bg-[#141518] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-[transform,border-color] duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:-translate-y-1.5 group-hover:border-[#ff7a1a]/50"
+          className="relative aspect-video transform-gpu overflow-hidden rounded-2xl border border-white/10 bg-[#141518] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-[transform,border-color] duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:border-[#ff7a1a]/70"
         >
           {/* The first still is the biggest thing on a phone's first screen, and a poster alone is fetched last. */}
           {clip && index === 0 ? <link rel="preload" as="image" href={bunnyThumbnailUrl(clip)} fetchPriority="high" media={PHONE_QUERY} /> : null}

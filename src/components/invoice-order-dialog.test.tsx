@@ -8,7 +8,7 @@ import { InvoiceOrderDialog, type OrderDetails, type OrderResult } from "./invoi
  * The order window of the invoice flow: nothing is paid on the site. It must say where the invoice goes, start from the
  * billing details Stripe already holds, send exactly what the client entered, and then say the invoice is on its way.
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/pricing" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/pricing" }));
 
 const c = getDictionary("en").plans.invoiceOrder;
 
@@ -51,6 +51,23 @@ describe("InvoiceOrderDialog", () => {
     expect(submit).toHaveBeenCalledWith({ name: "Ada Client", address: { line1: "1 Main St", city: "Dallas", state: "TX", postal_code: "78701", country: "US" }, company: null });
     expect(w.getByText(/000000-0104 for \$466\.80 was sent to ada@example\.com/)).toBeTruthy();
     expect(w.getByText(c.due.replace("{date}", "18-11-2026"))).toBeTruthy();
+  });
+
+  it("shows the planet and says the invoice is being written while the order is sent, then says why an address was refused", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    let finish: (r: OrderResult) => void = () => {};
+    const submit = vi.fn(() => new Promise<OrderResult>((resolve) => (finish = resolve)));
+    const w = open({ email: "ada@example.com", name: "Ada Client", company: false, address: { line1: "test", city: "New York", state: "NY", postal_code: "3423", country: "US" } }, submit);
+    await waitFor(() => expect((w.getByLabelText(c.address) as HTMLInputElement).value).toBe("test"));
+    fireEvent.click(w.getByRole("button", { name: c.send }));
+    await waitFor(() => expect(w.getByText(c.sendingTitle)).toBeTruthy());
+    expect(w.getByText(c.sendingText)).toBeTruthy();
+
+    finish({ error: "address_unrecognized" });
+    await waitFor(() => expect(w.getByRole("alert").textContent).toBe(c.errors.address_unrecognized));
+    expect(w.queryByText(c.sendingTitle)).toBeNull();
+    // Nothing typed is lost: the form was only out of sight.
+    expect((w.getByLabelText(c.address) as HTMLInputElement).value).toBe("test");
   });
 
   it("orders for a company: its name and number go along, and a bank order says how it is paid", async () => {

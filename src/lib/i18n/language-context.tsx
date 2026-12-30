@@ -2,26 +2,23 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LOCALES, dictionaries, type Language, type Dictionary } from "./config";
+import { DEFAULT_LOCALE, LOCALES, dictionaries, localePath, publicPathname, type Language, type Dictionary } from "./config";
 
 // Re-exported so existing imports from "@/lib/i18n/language-context" keep working.
 export { LOCALES };
 export type { Language };
 
-// The locale is the path's first segment - English, the only one today (the root redirects to /en).
+// The locale is the path's first segment when it names one; English, the default, has no segment (`/pricing`).
 function getRouteLanguage(pathname: string | null): Language {
   const segment = pathname?.split("/")[1] ?? "";
-  return (LOCALES as readonly string[]).includes(segment) ? (segment as Language) : "en";
+  return (LOCALES as readonly string[]).includes(segment) ? (segment as Language) : DEFAULT_LOCALE;
 }
 
+/** The same page in another language: the path without its own language's prefix, under the target's. */
 function switchLocalePath(path: string, target: Language): string {
-  for (const locale of LOCALES) {
-    if (path === `/${locale}`) return `/${target}`;
-    if (path.startsWith(`/${locale}/`)) {
-      return `/${target}${path.slice(`/${locale}`.length)}`;
-    }
-  }
-  return `/${target}`;
+  const current = getRouteLanguage(path);
+  const bare = current === DEFAULT_LOCALE ? publicPathname(path) : path.slice(`/${current}`.length) || "/";
+  return localePath(target, bare === "/" ? "" : bare);
 }
 
 interface LanguageContextType {
