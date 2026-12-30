@@ -28,6 +28,7 @@ import { formatVideoTime as fmtTime } from "@/lib/account-info";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { formatDateDisplay } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { formatVideoTime } from "@/lib/account-info";
 import { MODAL_BACKDROP_Z, MODAL_CONTENT_Z, MODAL_CONTROL_Z } from "@/lib/modal-layer";
 import { formatBytes, isApproved, progressOf, projectFromRow, PROJECT_STATUSES, statusLabelOf, timelineFor, type BriefFile, type ClientProject, type ProjectStatus, type RevisionEntry, type TimelineStep } from "@/lib/client-projects";
@@ -104,6 +105,7 @@ export function TeamProjectPopup({
 
 function Body({ project, sample, statusLabels, onSaved }: { project: ClientProject; sample: boolean; statusLabels: Record<ProjectStatus, string>; onSaved: (p: ClientProject) => void }) {
   const { t } = useLanguage();
+  const viewer = useViewerDate();
   const d = t.team;
   const p = t.account.projectsPage;
 
@@ -256,7 +258,7 @@ function Body({ project, sample, statusLabels, onSaved }: { project: ClientProje
               {project.approvedAt ? (
                 <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-emerald-300">
                   <IconCircleCheckFilled className="size-4" aria-hidden />
-                  {d.approved.replace("{date}", formatDateDisplay(project.approvedAt.slice(0, 10)))}
+                  {d.approved.replace("{date}", viewer.date(project.approvedAt))}
                 </p>
               ) : null}
               <div className="mt-4 flex items-center gap-3">
@@ -273,7 +275,7 @@ function Body({ project, sample, statusLabels, onSaved }: { project: ClientProje
               <p className="mt-1 text-sm text-white/50">{d.stageHint}</p>
               {locked ? (
                 <p role="note" className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-200">
-                  {d.approvedLocked.replace("{date}", formatDateDisplay(project.approvedAt!.slice(0, 10)))}
+                  {d.approvedLocked.replace("{date}", viewer.date(project.approvedAt))}
                 </p>
               ) : null}
               <div className="mt-3 flex flex-col gap-1.5" role="radiogroup" aria-label={d.stage}>
@@ -324,7 +326,7 @@ function Body({ project, sample, statusLabels, onSaved }: { project: ClientProje
                   <p className="truncate text-base font-semibold">{project.clientName ?? d.unknownClient}</p>
                   {project.clientEmail ? <p className="truncate text-sm text-white/50">{project.clientEmail}</p> : null}
                   <p className="text-sm text-white/40">
-                    {d.submitted} {project.createdAt ? formatDateDisplay(project.createdAt.slice(0, 10)) : p.tbd}
+                    {d.submitted} {project.createdAt ? viewer.date(project.createdAt) : p.tbd}
                   </p>
                 </div>
               </div>

@@ -119,20 +119,51 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
                 <li key={id}>
                   <Link
                     href={projectPath(language, id)}
-                    className="group relative isolate flex aspect-[4/3] cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-[#141518] p-6 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/30 sm:aspect-video lg:aspect-[5/2] lg:p-8"
+                    className="group relative isolate flex aspect-[4/3] cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-[#141518] p-6 transition-[border-color,box-shadow] duration-300 ease-out hover:border-[#ff7a1a]/60 hover:shadow-[0_0_0_1px_rgba(255,122,26,0.35),0_30px_60px_-28px_rgba(255,106,20,0.4)] sm:aspect-video lg:aspect-[5/2] lg:p-8"
                   >
-                    {project.clip ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- the pull zone serves posters only with the site as referrer
-                      <img
-                        src={bunnyThumbnailUrl(project.clip)}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="origin"
-                        className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    ) : null}
-                    <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.5)_40%,rgba(0,0,0,0.05)_80%)]" />
-                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ffb066]">{item.name}</span>
+                    {project.cover ? (
+                      <>
+                        <span
+                          aria-hidden
+                          className="absolute inset-0 -z-10"
+                          style={{
+                            backgroundColor: project.cover.ground,
+                            backgroundImage: `radial-gradient(60% 90% at 78% 55%, color-mix(in srgb, ${project.cover.accent} 55%, transparent) 0%, transparent 70%)`,
+                          }}
+                        />
+                        {/* The key visual stands on the right, its edges fading into the ground. */}
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-0 right-0 -z-10 w-[46%] [mask-image:linear-gradient(90deg,transparent_0%,black_55%,black_100%)] transition-transform duration-700 ease-out group-hover:scale-[1.03] max-sm:w-[58%] max-sm:opacity-60 lg:w-[38%]"
+                        >
+                          <Image src={project.cover.image} alt="" fill sizes="(min-width: 1024px) 40vw, 60vw" className="object-cover object-top" />
+                        </span>
+                        <span
+                          aria-hidden
+                          className="absolute inset-0 -z-10"
+                          style={{ backgroundImage: `linear-gradient(90deg, ${project.cover.ground} 0%, color-mix(in srgb, ${project.cover.ground} 70%, transparent) 42%, transparent 70%)` }}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        {project.clip ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- the pull zone serves posters only with the site as referrer
+                          <img
+                            src={bunnyThumbnailUrl(project.clip)}
+                            alt=""
+                            loading="lazy"
+                            referrerPolicy="origin"
+                            className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        ) : null}
+                        <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.5)_40%,rgba(0,0,0,0.05)_80%)]" />
+                      </>
+                    )}
+                    {project.cover ? (
+                      <Image src={project.cover.logo} alt={item.name} width={412} height={124} className="mb-auto h-10 w-auto self-start sm:h-12 lg:h-16" />
+                    ) : (
+                      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ffb066]">{item.name}</span>
+                    )}
                     <span className="mt-2 max-w-[26ch] font-heading text-2xl leading-[1.05] font-black uppercase tracking-tight lg:text-3xl">{item.headline}</span>
                     <span className={cn(TEXT_LINK, "mt-3")}>
                       {shared.viewCase}
@@ -163,7 +194,7 @@ export function VideoTypePageView({ kind }: { kind: VideoTypeKey }) {
         </ol>
       </section>
 
-      <PlanFit buyers={copy.buyers} className={SECTION} />
+      <PlanFit fits={copy.fits} kind={copy.name} className={SECTION} />
 
       <section aria-labelledby="faq-title" className={cn(SECTION, SPLIT)}>
         <div className="lg:sticky lg:top-32 lg:self-start">
@@ -239,13 +270,39 @@ function Films({ kind, title, text }: { kind: VideoTypeKey; title: string; text:
           </h2>
           <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-white/70 lg:text-lg">{text}</p>
         </div>
-        <Link href={`${portfolioPath(language)}?category=${kind}`} className={TEXT_LINK}>
-          {shared.allWork}
-          <IconArrowRight className={ARROW} aria-hidden />
-        </Link>
+        {/* No link while the page still waits for its first film: its category on Our Work would be empty. */}
+        {[...wide, ...tall].some(Boolean) && (
+          <Link href={`${portfolioPath(language)}?category=${kind}`} className={TEXT_LINK}>
+            {shared.allWork}
+            <IconArrowRight className={ARROW} aria-hidden />
+          </Link>
+        )}
       </div>
 
-      {tall.length ? (
+      {tall.length && !wide.length ? (
+        // Vertical films only: three in a row on phones, all of them in one row from lg.
+        <ul className={cn("mt-8 grid grid-cols-3 gap-3 lg:gap-4", tall.length > 6 ? "lg:grid-cols-7" : tall.length > 3 && "lg:grid-cols-6")}>
+          {tall.map((film, index) => (
+            <li key={film?.id ?? `soon-${index}`}>{film ? tile(film, "tall") : soon("tall")}</li>
+          ))}
+        </ul>
+      ) : tall.length && wide.length > 1 ? (
+        // Several of each (the owner, 28-12-2026): the wide films in a row first, then the vertical ones in a row of their own.
+        <>
+          <ul className={cn("mt-8 grid gap-3 sm:grid-cols-2 lg:gap-4", wide.length > 2 && (wide.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"))}>
+            {wide.map((film, index) => (
+              <li key={film?.id ?? `soon-${index}`} className={cn(wide.length % 2 === 1 && index === wide.length - 1 && "sm:max-lg:col-span-2")}>
+                {film ? tile(film, "wide") : soon("wide")}
+              </li>
+            ))}
+          </ul>
+          <ul className={cn("mt-3 grid gap-3 lg:mt-4 lg:gap-4", tall.length === 2 ? "grid-cols-2 lg:mx-auto lg:w-1/2" : tall.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3", tall.length > 4 && "lg:grid-cols-6")}>
+            {tall.map((film, index) => (
+              <li key={film?.id ?? `soon-${index}`}>{film ? tile(film, "tall") : soon("tall")}</li>
+            ))}
+          </ul>
+        </>
+      ) : tall.length ? (
         // One wide film beside the vertical ones, the columns in the films' own ratios so all stand equally tall from lg.
         <ul className="mt-8 grid grid-cols-3 gap-3 lg:grid-cols-[1.7778fr_0.5625fr_0.5625fr_0.5625fr] lg:gap-4">
           {wide.filter((film) => film !== null).map((film) => (
@@ -258,7 +315,8 @@ function Films({ kind, title, text }: { kind: VideoTypeKey; title: string; text:
           ))}
         </ul>
       ) : (
-        <ul className={cn("mt-8 grid gap-3 sm:grid-cols-2 lg:gap-4", wide.length > 2 && "lg:grid-cols-3")}>
+        // A single film (the short dramas page's five-minute film) is the page's showpiece: one big frame in the middle.
+        <ul className={cn("mt-8 grid gap-3 lg:gap-4", wide.length === 1 ? "mx-auto max-w-5xl" : "sm:grid-cols-2", wide.length > 2 && (wide.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"))}>
           {wide.map((film, index) => (
             // An odd last film would sit alone in the two-column row.
             <li key={film?.id ?? `soon-${index}`} className={cn(wide.length % 2 === 1 && index === wide.length - 1 && "sm:max-lg:col-span-2")}>
@@ -273,7 +331,7 @@ function Films({ kind, title, text }: { kind: VideoTypeKey; title: string; text:
       )}
 
       <Lightbox
-        item={open ? tileOf(kind, open.film, open.orientation) : null}
+        item={open ? tileOf(kind, open.film, open.film.player ?? open.orientation) : null}
         label={open?.film.title ?? ""}
         closeLabel={shared.close}
         onClose={() => setOpen(null)}

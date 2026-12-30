@@ -61,13 +61,25 @@ export async function assignInvoiceNumber(stripe: Stripe, invoiceId: string, all
   }
 }
 
+/** The error of a draft whose address Stripe Tax cannot place (`requireVat`). */
+export const ADDRESS_UNRECOGNIZED = "address_unrecognized";
+export const isAddressUnrecognized = (err: unknown) => err instanceof Error && err.message === ADDRESS_UNRECOGNIZED;
+
 /**
  * Refuses a **draft** that must carry Bulgarian VAT and has none: a client in Bulgaria, or one in the EU without a VAT
  * number (the profiles `bg` and `intl_vat`). On 23-12-2026 the first live invoice went out without its 20% because
  * `STRIPE_TAX_ENABLED` was off; with this an order fails instead, before it takes a number. The draft is deleted.
+ *
+ * And a draft Stripe Tax cannot place (`address_unrecognized`: a US ZIP that does not exist, a Canadian address without
+ * its province): Stripe refuses to finalize it, which used to happen after the draft had taken its number - a gap in the
+ * series for every try (found 30-12-2026). The client is told to check the address instead.
  */
 export async function requireVat(stripe: Stripe, invoiceId: string): Promise<void> {
   const invoice = await stripe.invoices.retrieve(invoiceId, { expand: ["customer"] });
+  if (invoice.automatic_tax?.enabled && invoice.automatic_tax.status === "requires_location_inputs") {
+    await stripe.invoices.del(invoiceId).catch(() => undefined);
+    throw new Error(ADDRESS_UNRECOGNIZED);
+  }
   const profile = (invoice.customer as Stripe.Customer | null)?.metadata?.invoice_profile;
   if (profile !== "bg" && profile !== "intl_vat") return;
   const total = invoice.total ?? 0;

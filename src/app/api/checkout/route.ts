@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { invoiceSummary } from "@/lib/invoices";
 import { billingDetailsOf, parseBillingDetails, saveBillingDetails } from "@/lib/billing-details";
 import { sendOrderInvoice, hasOpenOrderInvoice, voidOpenOrderInvoices } from "@/lib/invoice-orders";
+import { isAddressUnrecognized } from "@/lib/invoice-numbers";
 
 // Every checkout writes an order and opens a Stripe session - a handful a minute per client is plenty.
 const isRateLimited = createRateLimiter(60_000, 10);
@@ -150,8 +151,10 @@ export async function POST(request: Request) {
       await updateOrder(orderId, { stripe_session_id: invoice.id ?? undefined });
       const summary = invoiceSummary(invoice);
       return NextResponse.json({ invoice: { number: summary.number, email: invoice.customer_email ?? auth.user.email ?? "", totalCents: summary.totalCents, currency: summary.currency, dueAt: summary.dueAt } });
-    } catch {
+    } catch (err) {
       await updateOrder(orderId, { status: "failed" });
+      // Stripe Tax could not place the address (a ZIP that does not exist): the client can put that right.
+      if (isAddressUnrecognized(err)) return NextResponse.json({ error: "address_unrecognized" }, { status: 400 });
       return NextResponse.json({ error: "invoice_failed" }, { status: 502 });
     }
   }
@@ -179,8 +182,8 @@ export async function POST(request: Request) {
     ],
     metadata,
     ...(spec.oneTime ? { payment_intent_data: { metadata } } : { subscription_data: { metadata } }),
-    success_url: `${origin}/en/my-projects?purchase=success`,
-    cancel_url: `${origin}/en/pricing?cancelled=1`,
+    success_url: `${origin}/my-projects?purchase=success`,
+    cancel_url: `${origin}/pricing?cancelled=1`,
   });
 
   await updateOrder(orderId, { stripe_session_id: session.id });

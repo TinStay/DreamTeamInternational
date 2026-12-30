@@ -52,7 +52,7 @@ export function VslPlayer({ className }: { className?: string }) {
         aria-label={`${copy.play}: ${copy.title}`}
         className={cn(
           frame,
-          "cursor-pointer transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[#ff8a1f]/50 hover:shadow-[0_36px_90px_-30px_rgba(255,106,20,0.55),0_24px_60px_-30px_rgba(0,0,0,0.9)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff8a1f]",
+          "cursor-pointer transition-[transform,border-color,box-shadow] duration-300 ease-out hover:border-[#ff8a1f]/50 hover:shadow-[0_36px_90px_-30px_rgba(255,106,20,0.55),0_24px_60px_-30px_rgba(0,0,0,0.9)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff8a1f]",
           className,
         )}
       >

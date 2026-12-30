@@ -27,6 +27,7 @@ import {
   contactProcessPath,
   planPath,
   investorsPath,
+  teamAgentsPath,
   homePath,
   portfolioPath,
   pricingPath,
@@ -249,6 +250,8 @@ export function SiteHeader() {
     { label: t.header.about, href: aboutPath(language), items: [], divideBefore: true, collapse: 8 },
     { label: t.header.projects, href: projectsPath(language), items: [], collapse: 7 },
     { label: t.header.pricingPage, href: pricingPath(language), items: [] },
+    // The service for companies with their own video team; the first tab to fold into "More" on a narrow bar.
+    { label: t.header.teamAgents, href: teamAgentsPath(language), items: [], collapse: 10 },
     { label: t.footer.careers, href: careersPath(language), items: [], collapse: 9 },
     { label: t.header.investors, href: investorsPath(language), items: [], divideBefore: true },
     // "More" is only on the bar while tabs are folded into it (a narrow window).

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { trainingPath } from "@/lib/routes";
 import Image from "next/image";
 import { IconHourglassFilled } from "@tabler/icons-react";
 import { motion } from "motion/react";
@@ -81,7 +82,7 @@ export function TrainingExpandableCards({ cards, className }: TrainingExpandable
         >
           {/* Journey part (home): cards arrive from the left / right (/ below) in turn. */}
           <JourneyItem index={index} from={CARD_SIDES[index % CARD_SIDES.length]} className="h-full">
-          <Link href={`/${language}/training/${card.id}`} className="block h-full">
+          <Link href={`${trainingPath(language)}/${card.id}`} className="block h-full">
             <motion.div
               role="link"
               tabIndex={0}

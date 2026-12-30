@@ -26,7 +26,7 @@ const cents = (amount: string) => Math.round(Number.parseFloat(amount.replace(/[
  * bill a custom quote - lines in USD before tax, the days until it is due, a note, and the billing address when the client
  * has none on file (Stripe needs one to work out the tax). Sending goes through `/api/team/invoices`; Stripe emails it.
  */
-export function TeamClientInvoices({ userId, sample = false }: { userId: string; sample?: boolean }) {
+export function TeamClientInvoices({ userId, sample = false, onPaid }: { userId: string; sample?: boolean; /** An invoice was marked as paid. */ onPaid?: () => void }) {
   const { t } = useLanguage();
   const v = t.team.clients.invoices;
   const [invoices, setInvoices] = useState<InvoiceSummary[] | null>(sample ? [] : null);
@@ -191,7 +191,10 @@ export function TeamClientInvoices({ userId, sample = false }: { userId: string;
         </p>
       ) : null}
 
-      {invoices === null ? <p className="mt-3 text-sm text-white/45">{t.team.clients.loading}</p> : <InvoiceList bulgarianCopy invoices={invoices} onPaid={(paid) => setInvoices((prev) => (prev ?? []).map((inv) => (inv.id === paid.id ? paid : inv)))} />}
+      {invoices === null ? <p className="mt-3 text-sm text-white/45">{t.team.clients.loading}</p> : <InvoiceList bulgarianCopy invoices={invoices} onPaid={(paid) => {
+        setInvoices((prev) => (prev ?? []).map((inv) => (inv.id === paid.id ? paid : inv)));
+        onPaid?.();
+      }} />}
     </div>
   );
 }

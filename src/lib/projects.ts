@@ -54,6 +54,9 @@ export type Project = {
    * this clip only for a project whose film is not on YouTube (MindGuard).
    */
   clip?: BunnyVideo;
+  /** The project's case study card on the video pages, in the client's own dress: its key visual on the right, its
+   * white-ink logo over the title, on its ground colour with a light in its accent. Without one the card shows the film's poster. */
+  cover?: { image: string; logo: string; ground: string; accent: string };
   /**
    * Clip for the home showcase frame only - a stand-in that must NOT be
    * attributed to the client on the case study / cards. Falls back to `clip`, then `videoId`.
@@ -140,8 +143,9 @@ export const PROJECTS: Project[] = [
     style: "realistic",
     partnerId: "emblema",
     videoId: null,
-    // The /projects card plays "Eria Video 1 - Movie Style" (the story's first film).
-    clip: bunny("28f54810-3c7b-4beb-9a0a-f6f0926323d5"),
+    // The /projects card plays "Eria Video 1 - Movie Style" (the story's first film), in the cut without the Bulgarian
+    // voiceover or the closing logo (28-12-2026).
+    clip: bunny("398c1693-14dd-45e3-8202-13875d8ce155"),
     orientation: "wide",
     since: null,
     platforms: [],
@@ -153,7 +157,7 @@ export const PROJECTS: Project[] = [
     // only - the "Eria Video 2" frame, the family in the park, an ERIA cut that did not match the copy, was off).
     story: {
       films: [
-        { clip: { bunny: { library: "750681", id: "28f54810-3c7b-4beb-9a0a-f6f0926323d5" } }, orientation: "wide" },
+        { clip: { bunny: { library: "750681", id: "398c1693-14dd-45e3-8202-13875d8ce155" } }, orientation: "wide" },
         { clip: { bunny: { library: "750681", id: "d491c5e2-2f68-489b-8318-bdae7816a1a9" } }, orientation: "tall" },
         // District Living (no film yet): { clip: { bunny: { library: "750681", id: "521631f9-1eb7-4dca-a39d-603bf7d61c3f" } }, orientation: "tall" } - or copy only: null,
       ],
@@ -167,6 +171,13 @@ export const PROJECTS: Project[] = [
     videoId: null, // the films are on Bunny Stream, not YouTube - see `clip` and `story.clips`
     // The PR film (the one presented to Prof. Klaus Schwab) - the cards' poster + player.
     clip: bunny("dbb13635-0fda-4d13-8ff6-1a832cbc54af"),
+    // The case study page's own key visual and the client's logo, on MindGuard's charcoal and teal (the owner, 28-12-2026).
+    cover: {
+      image: "/projects/mindguard/story/hero-phone.webp",
+      logo: "/company_icons/mindguard_logo_dark.png",
+      ground: "#0E1116",
+      accent: "#45A199",
+    },
     // The showcase tablet plays the UI/UX film (the interface, made for TV).
     showcaseClip: bunny("973736cf-0b6c-417e-b0fe-45c5e2dfa14b"),
     // Story: the four films of the client's case study - the PR film (the presentation to Klaus Schwab), the user

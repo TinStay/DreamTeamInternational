@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { CareersPageView } from "@/components/careers-page-view";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: t.careers.metaTitle,
     description: t.careers.metaDescription,
-    alternates: { canonical: `/${lang}/careers`, languages: localeAlternates("/careers") },
+    alternates: { canonical: localePath(lang, `/careers`), languages: localeAlternates("/careers") },
   };
 }
 

@@ -6,6 +6,7 @@ import { PackagesSection } from "@/components/packages-section";
 import { AiPartnersSection } from "@/components/ai-partners-section";
 import { HowItWorksSection } from "@/components/how-it-works-section";
 import { WhyUsSection } from "@/components/why-us-section";
+import { TrendsSection } from "@/components/trends-section";
 import { ReviewsSection } from "@/components/reviews-section";
 import { ClientSpotlight } from "@/components/client-spotlight";
 import { FaqSection } from "@/components/faq-section";
@@ -40,6 +41,8 @@ export function EnHomePage() {
         {/* "Find the package that fits your needs" - the kinds of video we make. */}
         {/* Its cards tip up one after another with the scroll (the section animates itself). */}
         <PackagesSection />
+        {/* The AI video trends the team has made and tested (the owner, 28-12-2026). */}
+        <TrendsSection className="px-[max(1.25rem,3vw)] py-12 sm:py-16" />
         {/* The AI companies whose models we work with, scrolling by in an orange card. */}
         {/* The band opens out, the title and logos slide in from the sides (its own animation). */}
         <AiPartnersSection />

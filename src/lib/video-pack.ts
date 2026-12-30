@@ -9,7 +9,7 @@ import type { VideoTypeKey } from "@/lib/services/video-types";
  * `null` for a branded empty window. `page` is the kind's own page, which a click on the window opens
  * (`videoTypePath`); `null` would open the AI video hub (every window has a page today).
  */
-export const VIDEO_PACK_KEYS = ["socialAds", "tvAds", "corporate", "launchVideos", "ugc"] as const;
+export const VIDEO_PACK_KEYS = ["socialAds", "trendVideos", "tvAds", "corporate", "launchVideos", "ugc"] as const;
 export type VideoPackKey = (typeof VIDEO_PACK_KEYS)[number];
 
 /**
@@ -33,6 +33,8 @@ export const HOME_VSL: VslSource | null = {
 
 export const VIDEO_PACK: { key: VideoPackKey; clip: BunnyVideo | null; page: VideoTypeKey | null }[] = [
   { key: "socialAds", clip: bunny("b7bd4d28-a15f-46cc-a82e-800d9d4e3ee9"), page: "socialAds" },
+  // Trend videos (the owner, 28-12-2026): the first Neanderthal film, a 4:3 file the window crops to its 16:9.
+  { key: "trendVideos", clip: bunny("bd6f1e25-210a-4897-b5dd-556a9c6fa2c7"), page: "trendVideos" },
   { key: "tvAds", clip: bunny("5b06ab4b-b780-4e11-96fe-571b71dfa9aa"), page: "tvAds" },
   { key: "corporate", clip: bunny("3fe879b1-3a7e-4adb-851d-7e6a04da71f9"), page: "corporate" },
   // Launch videos took the place of "Brand Video Campaigns" (the owner, 22-12-2026); the film is the iSupport launch film.

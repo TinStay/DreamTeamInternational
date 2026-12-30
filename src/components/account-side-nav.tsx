@@ -3,7 +3,7 @@
 // The account area's side menu: video time available, then the account pages.
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 import { IconChevronRight, IconCoinFilled, IconFolderFilled, IconUserFilled } from "@tabler/icons-react";
 import { useState, type ComponentType } from "react";
 import { PlanDetailsDialog } from "@/components/plan-details-dialog";
@@ -14,6 +14,7 @@ import { formatVideoTime } from "@/lib/account-info";
 import { accountPath, myProjectsPath, pricingPath } from "@/lib/routes";
 import { useAuthUser } from "@/lib/supabase/use-auth-user";
 import { useCredits } from "@/lib/supabase/use-credits";
+import { useWaitingOrders } from "@/lib/supabase/use-waiting-orders";
 import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }> };
@@ -28,7 +29,7 @@ type Item = { href: string; label: string; icon: ComponentType<{ className?: str
 export function AccountSideNav() {
   const { t, language } = useLanguage();
   const n = t.account.nav;
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const user = useAuthUser();
   const credits = useCredits(Boolean(user));
   const c = t.account.credits;
@@ -38,6 +39,8 @@ export function AccountSideNav() {
   // The plan exactly as bought (the live subscription, else the last one-time video) - the card says it and opens it.
   const plan = useMyPlan(Boolean(user));
   const [planOpen, setPlanOpen] = useState(false);
+  // An order whose invoice is still to be paid: the card says so where it would read "No plan yet".
+  const invoiceWaiting = Boolean(useWaitingOrders(Boolean(user))?.length);
   const d = t.account.planDetails;
   const planName = plan && plan.kind !== "none" ? ((t.plans.tiers as Record<string, { name: string }>)[plan.planKey]?.name ?? plan.planKey) : null;
   const planKind = plan?.kind === "subscription" ? (plan.billing ? d.billing[plan.billing] : d.subscription) : plan?.kind === "one_time" ? d.oneTime : null;
@@ -69,13 +72,19 @@ export function AccountSideNav() {
             <span aria-hidden className="pointer-events-none absolute -top-12 -right-12 size-32 rounded-full bg-[radial-gradient(circle,rgba(255,110,20,0.25),transparent_68%)]" />
             <div className="relative flex items-center justify-between gap-2">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">{c.title}</p>
-              <span className="truncate rounded-full bg-[linear-gradient(115deg,#ff5e00,#ff9a3c)] px-2 py-0.5 text-[10px] font-bold text-white">{planName ?? c.noPlan}</span>
+              <span className="truncate rounded-full bg-[linear-gradient(115deg,#ff5e00,#ff9a3c)] px-2 py-0.5 text-[10px] font-bold text-white">{planName ?? (invoiceWaiting ? c.invoiceSent : c.noPlan)}</span>
             </div>
             <p className="relative mt-2 font-heading text-2xl leading-tight font-black text-white">{credits ? formatVideoTime(balance) : <span className="text-white/30">…</span>}</p>
             <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
               <div className="h-full rounded-full bg-[linear-gradient(90deg,#ff5e00,#ffb066)] transition-[width] duration-700" style={{ width: `${share}%` }} />
             </div>
             {added > 0 ? <p className="relative mt-1.5 text-xs text-white/45">{c.of.replace("{total}", formatVideoTime(added))}</p> : null}
+            {invoiceWaiting ? (
+              <p className="relative mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#ffb066]">
+                <span className="size-1.5 rounded-full bg-[#ff8a1f]" aria-hidden />
+                {c.waitingPayment}
+              </p>
+            ) : null}
             {/* The plan as bought, and the way into its details. */}
             <div className="relative mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
               <span className="min-w-0 text-xs">

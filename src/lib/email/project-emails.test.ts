@@ -9,12 +9,12 @@ describe("project emails", () => {
   it("ready for review: one Review & approve button, opening the review card on the project page", () => {
     const e = statusEmail(base, "Ana Petrova", ORIGIN)!;
     expect(e.subject).toBe("Your video is ready to review: Spring launch film");
-    expect(e.html).toContain(`${ORIGIN}/en/my-projects/${ID}?action=approve`);
+    expect(e.html).toContain(`${ORIGIN}/my-projects/${ID}?action=approve`);
     expect(e.html).not.toContain("?action=revision");
     expect(e.html).not.toContain("Request a revision");
     expect(e.html).toContain("Hi Ana,");
     expect(e.html).toContain("2 of 2 revisions left");
-    expect(e.text).toContain(`Review & approve: ${ORIGIN}/en/my-projects/${ID}?action=approve`);
+    expect(e.text).toContain(`Review & approve: ${ORIGIN}/my-projects/${ID}?action=approve`);
     // Dates in the site's DD-MM-YYYY.
     expect(e.html).toContain("20-10-2026");
   });
@@ -52,7 +52,7 @@ describe("project emails", () => {
     expect(declined.html).toContain("The shoot is booked.");
     const alert = teamAlertEmail(base, { name: "Ana Petrova", email: "ana@example.com" }, { kind: "revision", note: "Make the logo bigger" }, ORIGIN);
     expect(alert.subject).toBe("Revision requested: Spring launch film (Ana Petrova)");
-    expect(alert.html).toContain(`${ORIGIN}/en/admin?project=${ID}`);
+    expect(alert.html).toContain(`${ORIGIN}/admin?project=${ID}`);
     expect(alert.html).toContain("Make the logo bigger");
   });
 

@@ -12,29 +12,17 @@ import { YOUTUBE_EMBED_BASE } from "@/lib/youtube-embeds";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
-/** Height of a tile relative to its width (16:9 and 9:16), for dealing the tiles into columns. */
-const HEIGHT = { wide: 9 / 16, tall: 16 / 9 } as const;
-
-/** The number of columns the grid uses at the current width (2 on a phone, up to 5 on a big screen). */
-function useColumns() {
-  const sm = useMediaQuery("(min-width: 640px)");
-  const lg = useMediaQuery("(min-width: 1024px)");
-  const xl = useMediaQuery("(min-width: 1536px)");
-  return xl ? 5 : lg ? 4 : sm ? 3 : 2;
-}
-
-/** Deal the tiles into columns, each to the currently shortest one - a masonry that keeps the reading order. */
-function dealIntoColumns(items: PortfolioItem[], count: number) {
-  const columns: PortfolioItem[][] = Array.from({ length: count }, () => []);
-  const heights = new Array<number>(count).fill(0);
-  for (const item of items) {
-    let target = 0;
-    for (let i = 1; i < count; i++) if (heights[i] < heights[target] - 0.001) target = i;
-    columns[target].push(item);
-    heights[target] += HEIGHT[item.orientation];
-  }
-  return columns;
-}
+/**
+ * The grid of the films (the owner, 28-12-2026: the vertical films were far bigger than the wide ones). It counts in small
+ * units: a wide film takes two columns and two rows, a vertical one a single column and three rows - so a vertical film is
+ * half as wide as a wide one and one and a half times as tall, where it used to be over three times as tall. The row
+ * height comes from the grid's own width (`cqw`: the wrapper is a size container), so a wide tile is exactly 16:9 and a
+ * vertical one within a few percent of 9:16. Later films fill the gaps a wide one leaves (`grid-flow-dense`).
+ */
+const GRID =
+  "grid grid-flow-dense gap-[var(--gap)] [--gap:0.75rem] [--cols:2] sm:[--cols:4] lg:[--cols:6] 2xl:[--cols:8] " +
+  "grid-cols-[repeat(var(--cols),minmax(0,1fr))] " +
+  "auto-rows-[calc(((100cqw-(var(--cols)-1)*var(--gap))/var(--cols)*2+var(--gap))*0.28125-var(--gap)/2)]";
 
 /** Reads `?category=` (wrapped in Suspense by the caller, which keeps the page static) and reports the filter. */
 function FilterFromUrl({ onFilter }: { onFilter: (filter: PortfolioFilter) => void }) {
@@ -93,7 +81,22 @@ function YoutubePreview({ id, tall }: { id: string; tall: boolean }) {
  * pointer, or on a touch screen while it is the tile in the middle of the screen (`active`: one at a time, whichever its
  * source). A click opens the full player.
  */
-export function Tile({ item, active, label, playLabel, onOpen }: { item: PortfolioItem; active: boolean; label: string; playLabel: string; onOpen: () => void }) {
+export function Tile({
+  item,
+  active,
+  label,
+  playLabel,
+  onOpen,
+  fill,
+}: {
+  item: PortfolioItem;
+  active: boolean;
+  label: string;
+  playLabel: string;
+  onOpen: () => void;
+  /** The tile takes the size of the grid cell it stands in (the portfolio's grid), not a shape of its own. */
+  fill?: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   const [preview, setPreview] = useState(false);
   const coarse = useMediaQuery("(hover: none)");
@@ -128,8 +131,9 @@ export function Tile({ item, active, label, playLabel, onOpen }: { item: Portfol
       onBlur={leave}
       className={cn(
         "group relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#141518] transition-[border-color] duration-300 ease-out hover:border-white/30",
-        item.orientation === "tall" ? "aspect-[9/16]" : "aspect-video"
+        fill ? "size-full" : item.frame ? undefined : item.orientation === "tall" ? "aspect-[9/16]" : "aspect-video"
       )}
+      style={!fill && item.frame ? { aspectRatio: item.frame } : undefined}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- video posters (Bunny's is referer-gated, YouTube's is a still) */}
       <img src={posterOf(item)} alt="" loading="lazy" referrerPolicy="origin" className="absolute inset-0 size-full object-cover" />
@@ -160,6 +164,8 @@ export function Tile({ item, active, label, playLabel, onOpen }: { item: Portfol
 /** The full player over the page (Escape / the backdrop / the X close it). */
 export function Lightbox({ item, label, closeLabel, onClose }: { item: PortfolioItem | null; label: string; closeLabel: string; onClose: () => void }) {
   const tall = item?.orientation === "tall";
+  // A film in a shape of its own (4:3, square): the player takes that shape, as tall as the window allows.
+  const ratio = item?.ratio;
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loaded = item !== null && loadedId === item.id;
   return (
@@ -168,8 +174,9 @@ export function Lightbox({ item, label, closeLabel, onClose }: { item: Portfolio
         showCloseButton={false}
         className={cn(
           "max-w-none gap-0 rounded-2xl border-0 bg-black p-0 ring-white/15 sm:max-w-none",
-          tall ? "w-[min(92vw,calc(88vh*9/16))]" : "w-[min(96vw,72rem)]"
+          ratio ? undefined : tall ? "w-[min(92vw,calc(88vh*9/16))]" : "w-[min(96vw,72rem)]"
         )}
+        style={ratio ? { width: `min(96vw, 72rem, calc(86vh * ${ratio}))` } : undefined}
       >
         {item ? (
           <>
@@ -183,7 +190,7 @@ export function Lightbox({ item, label, closeLabel, onClose }: { item: Portfolio
             >
               <IconX className="size-5" aria-hidden />
             </button>
-            <div className={cn("relative w-full overflow-hidden rounded-2xl bg-black", tall ? "aspect-[9/16]" : "aspect-video")}>
+            <div className={cn("relative w-full overflow-hidden rounded-2xl bg-black", ratio ? undefined : tall ? "aspect-[9/16]" : "aspect-video")} style={ratio ? { aspectRatio: ratio } : undefined}>
               {/* The still and a spinner while the player loads: a bare black box reads as a film that will not play. */}
               {/* eslint-disable-next-line @next/next/no-img-element -- video posters (Bunny's is referer-gated, YouTube's is a still) */}
               <img src={posterOf(item)} alt="" referrerPolicy="origin" className="absolute inset-0 size-full object-cover" />
@@ -249,8 +256,8 @@ export function useCentreTile(enabled: boolean, tiles: unknown) {
 
 /**
  * The portfolio page's body: the heading, a row of category chips (the same kinds of video as the home page's package
- * cards - `?category=<key>` picks one) and the films, in the order the team set in the admin dashboard, in a masonry grid
- * of 16:9 and 9:16 tiles that play in place.
+ * cards - `?category=<key>` picks one) and the films, in the order the team set in the admin dashboard, in a grid of
+ * wide and vertical tiles that play in place (`GRID`).
  */
 export function PortfolioGrid({ items: all }: { items: PortfolioItem[] }) {
   const { t } = useLanguage();
@@ -258,12 +265,10 @@ export function PortfolioGrid({ items: all }: { items: PortfolioItem[] }) {
   const names = t.packages.items as Record<string, { title: string }>;
   const [filter, setFilter] = useState<PortfolioFilter>("all");
   const [open, setOpen] = useState<PortfolioItem | null>(null);
-  const columnCount = useColumns();
   const coarse = useMediaQuery("(hover: none)");
 
   const items = useMemo(() => filterPortfolio(all, filter), [all, filter]);
-  const columns = useMemo(() => dealIntoColumns(items, columnCount), [items, columnCount]);
-  const activeTile = useCentreTile(coarse, columns);
+  const activeTile = useCentreTile(coarse, items);
   // Named after the category on screen, so a film in several reads right in each.
   const labelOf = (item: PortfolioItem) => names[filter !== "all" && item.categories.includes(filter) ? filter : item.categories[0]]?.title ?? p.categories.all;
 
@@ -275,9 +280,10 @@ export function PortfolioGrid({ items: all }: { items: PortfolioItem[] }) {
     window.history.replaceState(null, "", url);
   };
 
+  // A category with no film yet has no chip (book trailers on 29-12-2026), unless its own link opened the page on it.
   const chips: { key: PortfolioFilter; label: string }[] = [
     { key: "all", label: p.categories.all },
-    ...PORTFOLIO_KEYS.map((key) => ({ key: key as PortfolioFilter, label: names[key].title })),
+    ...PORTFOLIO_KEYS.filter((key) => key === filter || all.some((item) => item.categories.includes(key))).map((key) => ({ key: key as PortfolioFilter, label: names[key].title })),
   ];
 
   return (
@@ -322,14 +328,14 @@ export function PortfolioGrid({ items: all }: { items: PortfolioItem[] }) {
       {items.length === 0 ? (
         <p className="mt-16 text-white/60">{p.empty}</p>
       ) : (
-        <div className="mt-8 flex items-start gap-3 lg:mt-10">
-          {columns.map((column, index) => (
-            <div key={index} className="flex min-w-0 flex-1 flex-col gap-3">
-              {column.map((item) => (
-                <Tile key={item.id} item={item} active={item.id === activeTile} label={labelOf(item)} playLabel={p.play} onOpen={() => setOpen(item)} />
-              ))}
-            </div>
-          ))}
+        <div className="@container mt-8 lg:mt-10">
+          <ul className={GRID}>
+            {items.map((item) => (
+              <li key={item.id} className={item.orientation === "tall" ? "row-span-3" : "col-span-2 row-span-2"}>
+                <Tile item={item} active={item.id === activeTile} label={labelOf(item)} playLabel={p.play} onOpen={() => setOpen(item)} fill />
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

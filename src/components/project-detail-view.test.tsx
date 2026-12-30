@@ -5,7 +5,7 @@ import { SAMPLE_PROJECTS } from "@/lib/client-projects-sample";
 import { getDictionary } from "@/lib/i18n/config";
 import { ProjectDetailView } from "./project-detail-view";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/my-projects/p1" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/my-projects/p1" }));
 // The page chrome is not under test here (and pulls in browser-only pieces).
 vi.mock("@/components/site-header", () => ({ SiteHeader: () => null }));
 vi.mock("@/components/mobile-nav", () => ({ MobileNav: () => null }));
@@ -29,7 +29,7 @@ describe("ProjectDetailView", () => {
 
   it("is its own page: a way back, the title, and every section - no dialog, no tab bar", () => {
     renderPage();
-    expect(screen.getByRole("link", { name: new RegExp(p.backToAll) }).getAttribute("href")).toBe("/en/my-projects?sample=1");
+    expect(screen.getByRole("link", { name: new RegExp(p.backToAll) }).getAttribute("href")).toBe("/my-projects?sample=1");
     expect(screen.getByRole("heading", { level: 1, name: project.title })).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("tablist")).toBeNull();

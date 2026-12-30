@@ -3,14 +3,14 @@
 import { PillSelect } from "@/components/ui/pill-select";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { IconCheck, IconChevronRight, IconLoader2, IconMail, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronRight, IconHourglassFilled, IconLoader2, IconMail, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import { ACCOUNT_CARD } from "@/components/account-shell";
 import { StatusChip } from "@/components/project-status-chip";
 import { TeamCreditAdjuster } from "@/components/team-credit-adjuster";
 import { TeamClientInvoices } from "@/components/team-client-invoices";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { formatDateDisplay } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { formatVideoTime } from "@/lib/account-info";
 import { MODAL_BACKDROP_Z, MODAL_CONTENT_Z, MODAL_CONTROL_Z } from "@/lib/modal-layer";
 import { isApproved, statusLabelOf, type ClientProject, type ProjectStatus } from "@/lib/client-projects";
@@ -27,11 +27,17 @@ import {
   type ProfileFields,
 } from "@/lib/clients";
 import { createClient } from "@/lib/supabase/client";
+import { displayNameOf } from "@/lib/supabase/display-name";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 type Sort = "activity" | "name" | "balance";
 
-const date = (iso: string | null) => (iso ? formatDateDisplay(iso.slice(0, 10)) : "-");
+/** A moment on the reader's own day, or a dash. */
+const useDate = () => {
+  const viewer = useViewerDate();
+  return (iso: string | null) => (iso ? viewer.date(iso) : "-");
+};
 
 /**
  * The team dashboard's Clients tab: every client (`client_overview` - supabase/profiles.sql) with their video time,
@@ -55,6 +61,7 @@ export function TeamClientsView({
   onOpenClient?: (id: string | null) => void;
 }) {
   const { t } = useLanguage();
+  const date = useDate();
   const c = t.team.clients;
   const planNames = t.plans.tiers as Record<string, { name: string }>;
   const [clients, setClients] = useState(initial ?? []);
@@ -126,6 +133,12 @@ export function TeamClientsView({
                     {x.planKey ? planNames[x.planKey]?.name ?? x.planKey : <span className="text-white/35">{c.noPlan}</span>}
                     {x.subscriptionStatus && x.subscriptionStatus !== "active" ? (
                       <span className="block text-xs text-[#ffb066]">{c.subscription[x.subscriptionStatus] ?? x.subscriptionStatus}</span>
+                    ) : null}
+                    {x.invoicesWaiting ? (
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-[#ffb066]">
+                        <span className="size-1.5 shrink-0 rounded-full bg-[#ff8a1f]" aria-hidden />
+                        {c.invoiceWaiting}
+                      </span>
                     ) : null}
                   </span>
                   <span className="text-sm text-white/70">
@@ -208,6 +221,8 @@ function ClientBody({
   onOpenProject: (id: string) => void;
 }) {
   const { t } = useLanguage();
+  const router = useRouter();
+  const date = useDate();
   const c = t.team.clients;
   const statusLabels = t.account.projectsPage.status as Record<ProjectStatus, string>;
   const planNames = t.plans.tiers as Record<string, { name: string }>;
@@ -276,8 +291,7 @@ function ClientBody({
     if (!sample) {
       const supabase = createClient();
       const { data: auth } = await supabase.auth.getUser();
-      const meta = (auth.user?.user_metadata ?? {}) as { full_name?: string; name?: string };
-      const authorName = meta.full_name || meta.name || auth.user?.email?.split("@")[0] || null;
+      const authorName = auth.user ? (await displayNameOf(supabase, auth.user, { team: true })) || null : null;
       const { data, error } = await supabase
         .from("client_notes")
         .insert({ client_id: client.id, author_id: auth.user?.id, author_name: authorName, body })
@@ -345,6 +359,13 @@ function ClientBody({
             </div>
           ))}
         </dl>
+
+        {client.invoicesWaiting ? (
+          <p role="status" className="flex items-start gap-2.5 rounded-xl border border-[#ff8a1f]/35 bg-[#ff7a1a]/[0.08] p-3 text-sm leading-relaxed text-white/80">
+            <IconHourglassFilled className="mt-0.5 size-4 shrink-0 text-[#ff8a1f]" aria-hidden />
+            {c.invoiceWaitingHint}
+          </p>
+        ) : null}
 
         <section>
           <SideTitle>{c.profileTitle}</SideTitle>
@@ -434,7 +455,15 @@ function ClientBody({
             </ul>
           </div>
 
-          <TeamClientInvoices userId={client.id} sample={sample} />
+          {/* Marked as paid: the "invoice waiting" note goes at once here, and from the status card once the webhook has settled the order. */}
+          <TeamClientInvoices
+            userId={client.id}
+            sample={sample}
+            onPaid={() => {
+              onChange({ ...client, invoicesWaiting: Math.max(0, (client.invoicesWaiting ?? 0) - 1) });
+              window.setTimeout(() => router.refresh(), 4000);
+            }}
+          />
 
           <div>
             <SideTitle>{c.historyTitle}</SideTitle>

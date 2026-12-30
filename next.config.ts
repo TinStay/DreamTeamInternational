@@ -13,26 +13,36 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true, inlineCss: true },
   async redirects() {
     return [
-      // The International site is English only: the bare domain opens /en (temporary, so a locale can come back later
-      // without a cached permanent redirect in the way), and every old /bg link lands on its English page.
-      { source: "/", destination: "/en", permanent: false },
-      { source: "/bg", destination: "/en", permanent: true },
-      { source: "/bg/individual", destination: "/en/training/individual", permanent: true },
-      { source: "/bg/:path*", destination: "/en/:path*", permanent: true },
-      { source: "/privacy", destination: "/en/privacy", permanent: true },
-      { source: "/terms", destination: "/en/terms", permanent: true },
-      { source: "/refunds", destination: "/en/refunds", permanent: true },
-      { source: "/training", destination: "/en/training", permanent: true },
-      { source: "/individual", destination: "/en/training/individual", permanent: true },
-      { source: "/en/individual", destination: "/en/training/individual", permanent: true },
+      // English has no prefix (the owner, 28-12-2026): the old /en addresses, and the /bg and /zh ones before them, lead
+      // to the short ones for good. The specific rules stand before the general ones.
+      { source: "/en/individual", destination: "/training/individual", permanent: true },
+      { source: "/bg/individual", destination: "/training/individual", permanent: true },
+      { source: "/individual", destination: "/training/individual", permanent: true },
       // Video only, for now (10-12-2026): one services hub, and the retired services lead to it. Temporary, so they can return.
-      { source: "/en/services", destination: "/en/services/ai-video", permanent: false },
-      { source: "/en/services/brand-mascots", destination: "/en/services/ai-video/brand-mascots", permanent: false },
-      { source: "/en/services/:old(ai-images|ai-automation)", destination: "/en/services/ai-video", permanent: false },
-      // Retired Chinese locale → English (replaces the old /zh middleware redirect).
-      { source: "/zh", destination: "/en", permanent: true },
-      { source: "/zh/:path*", destination: "/en/:path*", permanent: true },
+      { source: "/services", destination: "/services/ai-video", permanent: false },
+      { source: "/services/brand-mascots", destination: "/services/ai-video/brand-mascots", permanent: false },
+      { source: "/services/:old(ai-images|ai-automation)", destination: "/services/ai-video", permanent: false },
+      { source: "/en/services", destination: "/services/ai-video", permanent: false },
+      { source: "/en/services/brand-mascots", destination: "/services/ai-video/brand-mascots", permanent: false },
+      { source: "/en/services/:old(ai-images|ai-automation)", destination: "/services/ai-video", permanent: false },
+      { source: "/:old(en|bg|zh)", destination: "/", permanent: true },
+      { source: "/:old(en|bg|zh)/:path*", destination: "/:path*", permanent: true },
     ];
+  },
+  async rewrites() {
+    return {
+      // The pages live under `[lang]`; an address without a language is the English page. Not the API, the sign-in
+      // callback, Next's own files, the share image or anything with a file extension (pictures, sitemap.xml, llms.txt).
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        {
+          source: "/:path((?!en/|en$|api/|auth/|_next/|_vercel/|opengraph-image)(?!.*\\.[a-zA-Z0-9]+$).+)",
+          destination: "/en/:path",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     // Baseline security headers. A Content-Security-Policy is intentionally

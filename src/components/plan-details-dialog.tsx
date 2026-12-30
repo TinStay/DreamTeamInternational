@@ -7,7 +7,7 @@ import { IconArrowUpRight, IconCheck, IconDiamondFilled, IconX } from "@tabler/i
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PEARL_TAG } from "@/components/pricing/pricing-card";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDate } from "@/lib/dates";
 import { formatVideoTime } from "@/lib/account-info";
 import { EMAIL_PRIMARY } from "@/lib/contact-info";
 import { PLANS, formatPrice, planPrice, planPricing } from "@/lib/pricing";
@@ -43,7 +43,7 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const cancelled = plan?.kind === "subscription" ? (override ?? plan.cancelAtPeriodEnd) : false;
-  const endDate = plan?.kind === "subscription" && plan.periodEnd ? formatDateDisplay(plan.periodEnd.slice(0, 10)) : null;
+  const endDate = plan?.kind === "subscription" && plan.periodEnd ? formatMomentDate(plan.periodEnd) : null;
 
   const close = (next: boolean) => {
     if (!next) {
@@ -152,12 +152,12 @@ export function PlanDetailsDialog({ plan, open, onOpenChange }: { plan: MyPlan |
                   ? [
                       [d.status, statusLabels[plan.status] ?? plan.status],
                       [d.billingLabel, plan.billing ? d.billing[plan.billing] : "-"],
-                      ...(plan.periodEnd ? [[cancelled ? d.ends : d.renews, formatDateDisplay(plan.periodEnd.slice(0, 10))]] : []),
+                      ...(plan.periodEnd ? [[cancelled ? d.ends : d.renews, formatMomentDate(plan.periodEnd)]] : []),
                       [d.videoTime, d.videoTimeMonthly.replace("{volume}", copy.volume).replace("{unit}", copy.volumeUnit)],
                     ]
                   : [
                       [d.videoTime, d.videoTimeOneTime.replace("{n}", formatVideoTime(plan.seconds))],
-                      ...(plan.paidAt ? [[d.bought, formatDateDisplay(plan.paidAt.slice(0, 10))]] : []),
+                      ...(plan.paidAt ? [[d.bought, formatMomentDate(plan.paidAt)]] : []),
                     ]
                 ).map(([k, v]) => (
                   <div key={k} className="rounded-xl border border-white/[0.09] bg-white/[0.05] px-3.5 py-3">

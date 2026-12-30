@@ -74,6 +74,10 @@ describe("deadlineCost / minDeadline", () => {
   it("never lets a deadline come sooner than two days from today", () => {
     expect(minDeadline(new Date(2026, 9, 8))).toBe("2026-10-10");
     expect(minDeadline(new Date(2026, 11, 31))).toBe("2027-01-02");
+    // An evening behind UTC: the database already counts from tomorrow, so the calendar starts a day later.
+    const now = new Date(2026, 9, 8, 12);
+    const utcDay = new Date(now.getTime() + 2 * 86_400_000).toISOString().slice(0, 10);
+    expect(minDeadline(now) >= utcDay).toBe(true);
   });
 });
 

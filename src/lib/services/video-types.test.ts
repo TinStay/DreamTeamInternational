@@ -35,12 +35,11 @@ describe("the video type pages", () => {
     }
   });
 
-  it("name three buyers each, a Business plan for all but an artist's own music", () => {
-    const business = PLANS.business.map((plan) => plan.key as string);
+  it("highlight one Individual and one Business plan each, with a reason", () => {
     for (const { key, copy } of pages) {
-      expect(copy.buyers).toHaveLength(3);
-      const others = copy.buyers.map((buyer) => buyer.plan).filter((plan) => !business.includes(plan));
-      expect(others, key).toEqual(key === "musicVideos" ? ["pro"] : []);
+      expect(PLANS.individual.map((plan) => plan.key), key).toContain(copy.fits.individual.plan);
+      expect(PLANS.business.map((plan) => plan.key), key).toContain(copy.fits.business.plan);
+      for (const fit of Object.values(copy.fits)) expect(fit.why.length, key).toBeGreaterThan(30);
     }
   });
 

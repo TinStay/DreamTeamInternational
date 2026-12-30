@@ -30,12 +30,12 @@ beforeEach(() => {
 
 describe("/api/auth/email", () => {
   it("emails the code and a link that works on any device, and tells the browser neither", async () => {
-    const res = await post({ email: " Ana@Example.com ", next: "/en/my-projects/1" });
+    const res = await post({ email: " Ana@Example.com ", next: "/my-projects/1" });
     expect(await res.json()).toEqual({ ok: true });
     const mail = sendEmail.mock.calls[0][0] as { to: string; subject: string; html: string; text: string };
     expect(mail.to).toBe("ana@example.com");
     expect(mail.subject).toContain("482913");
-    expect(mail.text).toContain("https://www.keplerbay.com/en/sign-in#token=hash-1&next=%2Fen%2Fmy-projects%2F1");
+    expect(mail.text).toContain("https://www.keplerbay.com/sign-in#token=hash-1&next=%2Fmy-projects%2F1");
   });
 
   it("never creates an account on a log-in", async () => {

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { localePrefix } from "@/lib/i18n/config";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 import { Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -34,6 +35,8 @@ function segmentToLabel(
       return t.header.projects;
     case "investors":
       return t.header.investors;
+    case "ai-video-agents":
+      return t.teamAgents.eyebrow;
     case "contact":
       return t.header.contact;
     case "training":
@@ -89,18 +92,17 @@ function segmentToLabel(
 
 /** `lastLabel` names the final crumb when its segment is an id (a client project: its title, not its uuid). */
 export function PageBreadcrumbs({ className, lastLabel }: { className?: string; lastLabel?: string }) {
-  const pathname = usePathname() ?? "/";
+  const pathname = usePublicPathname();
   const { language, t } = useLanguage();
 
   const parts = pathname.split("/").filter(Boolean);
-  const isLocalizedHome =
-    pathname === "/en" || pathname === "/";
+  const isLocalizedHome = pathname === "/";
 
   if (isLocalizedHome) return null;
 
-  const langPrefix = homePath(language);
-  const trimmed =
-    parts[0] === "en" ? parts.slice(1) : parts;
+  const home = homePath(language);
+  const langPrefix = localePrefix(language);
+  const trimmed = parts[0] === language ? parts.slice(1) : parts;
   const crumbs = trimmed.flatMap((seg, idx) => {
     // `/services` is only a redirect to the AI video service, the next crumb.
     if (seg === "services" && idx < trimmed.length - 1) return [];
@@ -111,7 +113,7 @@ export function PageBreadcrumbs({ className, lastLabel }: { className?: string; 
   // The same trail as structured data (rendered on the server like the rest of this component), so every inner
   // page carries a BreadcrumbList without each page building its own.
   const trail = breadcrumbList([
-    { name: t.legal.home, url: absoluteUrl(langPrefix) },
+    { name: t.legal.home, url: absoluteUrl(home) },
     ...crumbs.map((c) => ({ name: c.label, url: absoluteUrl(c.href) })),
   ]);
 
@@ -122,7 +124,7 @@ export function PageBreadcrumbs({ className, lastLabel }: { className?: string; 
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link href={langPrefix} aria-label={t.legal.home}>
+            <Link href={home} aria-label={t.legal.home}>
               <Home className="size-4" />
             </Link>
           </BreadcrumbLink>

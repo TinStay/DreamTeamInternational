@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 import {
   IconBook,
   IconBriefcase,
@@ -13,6 +13,7 @@ import {
   IconMail,
   IconMenu2,
   IconTrendingUp,
+  IconUsersGroup,
   IconVideo,
 } from "@tabler/icons-react";
 import { MobileMenuAccount } from "@/components/mobile-account";
@@ -31,6 +32,7 @@ import {
   planPath,
   homePath,
   investorsPath,
+  teamAgentsPath,
   myProjectsPath,
   portfolioPath,
   pricingPath,
@@ -53,7 +55,7 @@ export function MobileNav() {
   const servicesHref = servicesPath(language);
   const english = language === "en";
   const user = useAuthUser();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   // The page you are on reads in orange (the dock and the English menu).
   const isActive = (href: string) => pathname === href;
   // The English menu: the same links as the desktop mega menu, in its order (the big "Explore Videos" button leads the
@@ -63,6 +65,7 @@ export function MobileNav() {
     { label: t.header.about, href: aboutPath(language), Icon: IconInfoCircle },
     { label: t.header.projects, href: projectsHref, Icon: IconFolder },
     { label: t.header.pricingPage, href: pricingPath(language), Icon: IconCoins },
+    { label: t.header.teamAgents, href: teamAgentsPath(language), Icon: IconUsersGroup },
     { label: t.footer.careers, href: careersPath(language), Icon: IconBriefcase },
     { label: t.header.investors, href: investorsPath(language), Icon: IconTrendingUp },
   ];

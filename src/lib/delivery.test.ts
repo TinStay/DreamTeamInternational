@@ -81,7 +81,8 @@ describe("progress and timeline", () => {
     expect(timelineFor(base, labels).at(-1)?.date).toBeNull();
     const approved = timelineFor({ ...base, status: "delivered", approvedAt: "2026-10-18T12:00:00Z" }, { ...labels, approved: "Approved" });
     expect(approved.at(-2)).toMatchObject({ title: "Delivered", date: null, done: true });
-    expect(approved.at(-1)).toMatchObject({ title: "Approved", date: "2026-10-18", done: true, approved: true });
+    // The whole moment: the page names its day on the reader's own clock.
+    expect(approved.at(-1)).toMatchObject({ title: "Approved", date: "2026-10-18T12:00:00Z", done: true, approved: true });
   });
 
   it("walks the stages in order: done before, current at, ahead after", () => {

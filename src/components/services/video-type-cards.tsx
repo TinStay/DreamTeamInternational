@@ -27,7 +27,7 @@ export function VideoTypeCards({ title, text, relatedTo, className }: { title: s
             <li key={key}>
               <Link
                 href={videoTypePath(language, key)}
-                className="group relative flex aspect-[4/3] cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-[#141518] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[#ff7a1a]/50 hover:shadow-[0_30px_60px_-28px_rgba(255,106,20,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8a1f]"
+                className="group relative flex aspect-[4/3] cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-[#141518] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:border-[#ff7a1a]/50 hover:shadow-[0_30px_60px_-28px_rgba(255,106,20,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8a1f]"
               >
                 <Image
                   src={`/packages/${key}.webp`}

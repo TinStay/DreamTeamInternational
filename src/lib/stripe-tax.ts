@@ -65,7 +65,7 @@ export function checkoutConsent(
   origin: string,
 ): Pick<Stripe.Checkout.SessionCreateParams, "custom_text" | "consent_collection"> {
   const renewal = mode === "subscription" ? "Your plan renews automatically at this price until you cancel, which you can do at any time from your account. " : "";
-  const message = `${renewal}By paying you agree to our [Terms](${origin}/en/terms) and [Refund Policy](${origin}/en/refunds), and ask us to start work on your projects straight away.`;
+  const message = `${renewal}By paying you agree to our [Terms](${origin}/terms) and [Refund Policy](${origin}/refunds), and ask us to start work on your projects straight away.`;
   const tick = process.env.STRIPE_TOS_CONSENT === "true";
   return {
     custom_text: tick ? { terms_of_service_acceptance: { message } } : { submit: { message } },

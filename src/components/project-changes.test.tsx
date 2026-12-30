@@ -15,7 +15,7 @@ import { ProjectRating } from "./project-rating";
  * a format for the film's length in seconds, $49 a revision. A finished project can't be changed; an approved one can be
  * rated on quality, speed and attitude.
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/my-projects/p1" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/my-projects/p1" }));
 
 const p = getDictionary("en").account.projectsPage;
 const c = p.changes;
@@ -85,7 +85,7 @@ describe("ProjectChanges", () => {
     fireEvent.change(slider, { target: { value: "60" } });
     expect(dialog.getByText(c.costMixed.replace("{n}", "45 sec").replace("{amount}", "$178.50"))).toBeTruthy();
     expect(dialog.getByText(c.duration.topupTitle.replace("{n}", "15 sec"))).toBeTruthy();
-    expect(dialog.getByRole("link", { name: new RegExp(c.duration.upgrade) }).getAttribute("href")).toBe("/en/pricing?for=individual");
+    expect(dialog.getByRole("link", { name: new RegExp(c.duration.upgrade) }).getAttribute("href")).toBe("/pricing?for=individual");
     expect(dialog.getByRole("button", { name: (n) => n.includes(c.pay.replace("{amount}", "$178.50")) })).toBeTruthy();
   });
 

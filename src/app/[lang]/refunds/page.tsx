@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { LegalPageShell } from "@/components/legal/legal-page-shell";
 import { RefundsEnglishContent } from "@/components/legal/refunds-english-content";
@@ -31,7 +32,7 @@ export async function generateMetadata({
     title: META[lang].title,
     description: META[lang].description,
     alternates: {
-      canonical: `/${lang}/refunds`,
+      canonical: localePath(lang, `/refunds`),
       languages: localeAlternates("/refunds"),
     },
   };
@@ -47,7 +48,7 @@ export default async function LocaleRefundsPage({
   const t = getDictionary(lang);
   return (
     <LegalPageShell
-      homeHref={`/${lang}`}
+      homeHref={localePath(lang)}
       docTitle={t.legal.refundsTitle}
       lastUpdatedLabel={t.legal.lastUpdated}
       lastUpdated={LAST_UPDATED}

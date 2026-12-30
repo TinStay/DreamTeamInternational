@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { EnHomePage } from "@/app/en-home-page";
 import { localeAlternates } from "@/lib/routes";
@@ -24,7 +25,7 @@ export async function generateMetadata({
     title: home.title,
     description: home.description,
     keywords: home.keywords,
-    alternates: { canonical: `/${lang}`, languages: localeAlternates() },
+    alternates: { canonical: localePath(lang), languages: localeAlternates() },
   };
 }
 

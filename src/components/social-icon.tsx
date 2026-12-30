@@ -3,7 +3,9 @@ import {
   IconBrandFacebook,
   IconBrandInstagram,
   IconBrandLinkedin,
+  IconBrandThreads,
   IconBrandTiktok,
+  IconBrandX,
   IconBrandYoutube,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +17,8 @@ const GLYPHS: Record<string, ComponentType<{ className?: string; stroke?: number
   LinkedIn: IconBrandLinkedin,
   YouTube: IconBrandYoutube,
   TikTok: IconBrandTiktok,
+  X: IconBrandX,
+  Threads: IconBrandThreads,
 };
 
 /**

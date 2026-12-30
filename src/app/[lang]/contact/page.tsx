@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { ContactPageView } from "@/components/contact-page-view";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: t.contactPage.metaTitle,
     description: t.contactPage.metaDescription,
-    alternates: { canonical: `/${lang}/contact`, languages: localeAlternates("/contact") },
+    alternates: { canonical: localePath(lang, `/contact`), languages: localeAlternates("/contact") },
   };
 }
 

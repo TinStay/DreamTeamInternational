@@ -167,13 +167,14 @@ export function timelineFor(project: ClientProject, labels: StageLabels): (Timel
       return {
         title: labels[status],
         // Only dates that happened: when the brief came in (the approval's date is on the Approved step) - never the deadline.
-        date: index === 0 ? project.createdAt.slice(0, 10) : null,
+        // The whole moment, not its UTC day: `TimelineView` names the day on the reader's own clock.
+        date: index === 0 ? project.createdAt : null,
         note: null,
         done: index < at || (project.status === "delivered" && index === at),
       };
     });
   if (isApproved(project) && !steps.some((s) => s.approved)) {
-    steps.push({ title: labels.approved ?? "Approved", date: project.approvedAt!.slice(0, 10), note: null, done: true, approved: true });
+    steps.push({ title: labels.approved ?? "Approved", date: project.approvedAt!, note: null, done: true, approved: true });
   }
   const currentIndex = steps.findIndex((s) => !s.done);
   return steps.map((s, i) => ({ ...s, current: i === currentIndex }));

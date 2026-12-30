@@ -1,32 +1,37 @@
-import type { Language } from "@/lib/i18n/language-context";
+import { localePath, localePrefix, type Language } from "@/lib/i18n/config";
 import { VIDEO_TYPES, VIDEO_TYPE_SERVICE, type VideoTypeKey } from "@/lib/services/video-types";
 
 /** Localized home path, matching locale segment routing. */
 export function homePath(language: Language) {
-  return `/${language}`;
+  return localePath(language);
 }
 
 /** Localized contact page (the form, the email and the company details). */
 export function contactProcessPath(language: Language) {
-  return `/${language}/contact`;
+  return `${localePrefix(language)}/contact`;
 }
 
 /** Localized investor relations page (it took the place of the contact page). */
 export function investorsPath(language: Language) {
-  return `/${language}/investors`;
+  return `${localePrefix(language)}/investors`;
 }
 
 /** Localized training hub path. */
 export function trainingPath(language: Language) {
-  return `/${language}/training`;
+  return `${localePrefix(language)}/training`;
 }
 
 /** Localized monthly plans page. */
 export function pricingPath(language: Language) {
-  return `/${language}/pricing`;
+  return `${localePrefix(language)}/pricing`;
 }
 
 /** Where every "Get your plan" button goes: the price list, opened on the personal (Individual) plans - the owner's rule, 10-12-2026, for every general pricing button. Only a link about one named business plan, or a business client's own plan, opens the Business tab. */
+/** The service for companies with their own video team: Keplerbay's agent workflow set up inside the company. */
+export function teamAgentsPath(language: Language) {
+  return `${localePrefix(language)}/services/ai-video-agents`;
+}
+
 export function planPath(language: Language) {
   return `${pricingPath(language)}?for=individual`;
 }
@@ -38,7 +43,7 @@ export function servicesPath(language: Language) {
 
 /** Localized path for a single service page. */
 export function servicePath(language: Language, slug: string) {
-  return `/${language}/services/${slug}`;
+  return `${localePrefix(language)}/services/${slug}`;
 }
 
 /** Localized path for the page of one kind of video (`/services/ai-video/ai-commercials`). */
@@ -48,32 +53,32 @@ export function videoTypePath(language: Language, key: VideoTypeKey) {
 
 /** Localized portfolio page path. */
 export function portfolioPath(language: Language) {
-  return `/${language}/portfolio`;
+  return `${localePrefix(language)}/portfolio`;
 }
 
 /** Localized projects (case studies) hub path. */
 export function projectsPath(language: Language) {
-  return `/${language}/projects`;
+  return `${localePrefix(language)}/projects`;
 }
 
 /** Localized path for a single project case study. */
 export function projectPath(language: Language, slug: string) {
-  return `/${language}/projects/${slug}`;
+  return `${localePrefix(language)}/projects/${slug}`;
 }
 
 /** Localized terms page path. */
 export function termsPath(language: Language) {
-  return `/${language}/terms`;
+  return `${localePrefix(language)}/terms`;
 }
 
 /** Localized refund policy path. */
 export function refundsPath(language: Language) {
-  return `/${language}/refunds`;
+  return `${localePrefix(language)}/refunds`;
 }
 
 /** Localized privacy page path. */
 export function privacyPath(language: Language) {
-  return `/${language}/privacy`;
+  return `${localePrefix(language)}/privacy`;
 }
 
 /**
@@ -82,38 +87,38 @@ export function privacyPath(language: Language) {
  */
 export function localeAlternates(pathSuffix = "") {
   return {
-    en: `/en${pathSuffix}`,
-    "x-default": `/en${pathSuffix}`,
+    en: pathSuffix || "/",
+    "x-default": pathSuffix || "/",
   };
 }
 
 export function accountPath(language: Language) {
-  return `/${language}/account`;
+  return `${localePrefix(language)}/account`;
 }
 
 export function myProjectsPath(language: Language) {
-  return `/${language}/my-projects`;
+  return `${localePrefix(language)}/my-projects`;
 }
 
 /** The admin dashboard (team accounts only) - it was `/team`, which now redirects here. */
 export function adminPath(language: Language) {
-  return `/${language}/admin`;
+  return `${localePrefix(language)}/admin`;
 }
 
 /** The admin dashboard, by its old name (emails, menus). */
 export const teamPath = adminPath;
 
 export function careersPath(language: Language) {
-  return `/${language}/careers`;
+  return `${localePrefix(language)}/careers`;
 }
 
 export function aboutPath(language: Language) {
-  return `/${language}/about`;
+  return `${localePrefix(language)}/about`;
 }
 
 /** One of the client's projects, on its own page. */
 export function myProjectPath(language: Language, id: string) {
-  return `/${language}/my-projects/${id}`;
+  return `${localePrefix(language)}/my-projects/${id}`;
 }
 
 /**

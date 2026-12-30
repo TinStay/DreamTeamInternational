@@ -69,7 +69,7 @@ describe("/api/project-requests/checkout", () => {
     expect(s.mode).toBe("payment");
     expect(s.line_items[0].price_data.unit_amount).toBe(15000);
     expect(s.metadata).toMatchObject({ request_id: ID, purchase_type: "project_request", user_id: state.user!.id });
-    expect(s.success_url).toBe("http://localhost:3000/en/my-projects/p1?request=paid");
+    expect(s.success_url).toBe("http://localhost:3000/my-projects/p1?request=paid");
     // Only this client's request was looked up, and the session is remembered on it.
     expect(state.filters).toContainEqual(["user_id", state.user!.id]);
     expect(state.updates).toEqual([{ stripe_session_id: "cs_req" }]);

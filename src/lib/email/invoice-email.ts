@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import type { BankDetails } from "@/lib/invoice-profiles";
-import { formatDateDisplay } from "@/lib/dates";
+import { formatMomentDate } from "@/lib/dates";
 import { renderBrandEmail } from "@/lib/email/layout";
 import { sendEmail, teamInbox, type SendResult } from "@/lib/email/send";
 import { adminPath, myProjectsPath } from "@/lib/routes";
@@ -19,7 +19,7 @@ const whenPaid = (type: string | undefined) =>
 export function invoiceEmail(invoice: Stripe.Invoice, bank: BankDetails): { subject: string; html: string; text: string } {
   const number = invoice.number ?? "";
   const total = money(invoice.total ?? 0, invoice.currency);
-  const due = invoice.due_date ? formatDateDisplay(new Date(invoice.due_date * 1000).toISOString().slice(0, 10)) : null;
+  const due = invoice.due_date ? formatMomentDate(new Date(invoice.due_date * 1000)) : null;
   return {
     subject: `Your Keplerbay invoice ${number}`.trim(),
     ...renderBrandEmail({
@@ -86,7 +86,7 @@ export async function emailTeamNewOrder(invoice: Stripe.Invoice, line: string): 
         { label: "Invoice", value: number },
         { label: "Amount", value: total },
         { label: "Email", value: invoice.customer_email ?? "-" },
-        ...(invoice.due_date ? [{ label: "Pay by", value: formatDateDisplay(new Date(invoice.due_date * 1000).toISOString().slice(0, 10)) }] : []),
+        ...(invoice.due_date ? [{ label: "Pay by", value: formatMomentDate(new Date(invoice.due_date * 1000)) }] : []),
       ],
       buttons: [{ label: "Open the clients", href: `${SITE_URL}${adminPath("en")}?view=clients` }],
       footnotes: ["Sent to the Keplerbay team."],

@@ -5,7 +5,7 @@ import { SAMPLE_PROJECTS } from "@/lib/client-projects-sample";
 import { getDictionary } from "@/lib/i18n/config";
 import { MyProjectsPageView } from "./my-projects-page-view";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/en/my-projects" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/my-projects" }));
 vi.mock("@/components/site-header", () => ({ SiteHeader: () => null }));
 vi.mock("@/components/mobile-nav", () => ({ MobileNav: () => null }));
 vi.mock("@/components/footer", () => ({ Footer: () => null }));
@@ -77,7 +77,7 @@ describe("Your Projects - search, filter, sort", () => {
     );
     const ctas = screen.getAllByRole("link", { name: p.rating.cta });
     expect(ctas).toHaveLength(1);
-    expect(ctas[0].getAttribute("href")).toBe("/en/my-projects/a1?sample=1#review");
+    expect(ctas[0].getAttribute("href")).toBe("/my-projects/a1?sample=1#review");
     // The stage reads once per card - on the chip - not again in the card's bottom row.
     const card = screen.getByRole("link", { name: /Being Made/ });
     expect(within(card).getAllByText(p.status.production)).toHaveLength(1);

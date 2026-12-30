@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { AboutPageView } from "@/components/about-page-view";
 import { LOCALES, isLocale, getDictionary } from "@/lib/i18n/config";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: t.about.metaTitle,
     description: t.about.metaDescription,
-    alternates: { canonical: `/${lang}/about`, languages: localeAlternates("/about") },
+    alternates: { canonical: localePath(lang, `/about`), languages: localeAlternates("/about") },
   };
 }
 

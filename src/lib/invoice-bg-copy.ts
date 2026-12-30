@@ -1,3 +1,4 @@
+import { formatMomentDate } from "@/lib/dates";
 import type Stripe from "stripe";
 import { BRAND_NAME, LEGAL_NAME_BG, LEGAL_UIC, LEGAL_VAT } from "@/lib/brand";
 import { EU_COUNTRIES, invoicePayBy } from "@/lib/invoice-profiles";
@@ -16,8 +17,8 @@ import { eurShares, withoutEurBracket } from "@/lib/eur-equivalent";
 const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const date = (unix: number | null | undefined) => {
   if (!unix) return "-";
-  const d = new Date(unix * 1000);
-  return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
+  // The same day as on the invoice itself (`INVOICE_TIME_ZONE`).
+  return formatMomentDate(new Date(unix * 1000));
 };
 const amount = (minor: number, currency: string) => `${(minor / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ${currency.toUpperCase()}`;
 

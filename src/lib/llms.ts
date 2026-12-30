@@ -9,6 +9,7 @@ import {
   aboutPath,
   homePath,
   investorsPath,
+  teamAgentsPath,
   contactProcessPath,
   portfolioPath,
   pricingPath,
@@ -159,7 +160,7 @@ function section(lang: Language, full: boolean) {
   for (const key of VIDEO_TYPE_KEYS) {
     const kind = t.videoTypes.pages[key];
     lines.push(`- **${kind.name}** - ${kind.metaDescription} ${absoluteUrl(videoTypePath(lang, key))}`);
-    if (full) for (const buyer of kind.buyers) lines.push(`  - ${buyer.who} (${t.plans.tiers[buyer.plan].name} plan): ${buyer.text}`);
+    if (full) for (const fit of AUDIENCES.map((audience) => kind.fits[audience])) lines.push(`  - ${t.plans.tiers[fit.plan].name} plan: ${fit.why}`);
   }
   lines.push(`- ${f.formats}: ${Object.values(t.packages.items).map((item) => `${item.title} (${item.line})`).join("; ")}`);
   lines.push("");
@@ -203,6 +204,7 @@ function section(lang: Language, full: boolean) {
   lines.push(`- ${t.header.portfolio}: ${absoluteUrl(portfolioPath(lang))}`);
   lines.push(`- ${t.header.about}: ${absoluteUrl(aboutPath(lang))}`);
   lines.push(`- ${t.header.contact}: ${absoluteUrl(contactProcessPath(lang))}`);
+  lines.push(`- ${t.teamAgents.eyebrow} (${t.teamAgents.metaDescription}): ${absoluteUrl(teamAgentsPath(lang))}`);
   lines.push(`- ${t.header.investors}: ${absoluteUrl(investorsPath(lang))}`);
   lines.push("");
 

@@ -83,7 +83,7 @@ describe("checkoutConsent", () => {
     const once = checkoutConsent("payment", "https://www.keplerbay.com");
     expect(JSON.stringify(sub.custom_text)).toContain("renews automatically");
     expect(JSON.stringify(once.custom_text)).not.toContain("renews");
-    expect(JSON.stringify(once.custom_text)).toContain("https://www.keplerbay.com/en/refunds");
+    expect(JSON.stringify(once.custom_text)).toContain("https://www.keplerbay.com/refunds");
   });
 
   it("asks for a tick box only when the terms link is set up", () => {

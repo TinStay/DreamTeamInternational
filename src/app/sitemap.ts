@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { localePath } from "@/lib/i18n/config";
 import { LOCALES, getDictionary, type Language } from "@/lib/i18n/config";
 import { youtubeThumbnailUrl } from "@/lib/portfolio-highlights";
 import { LISTED_PROJECTS, PROJECTS } from "@/lib/projects";
@@ -27,6 +28,7 @@ const PATHS: readonly string[] = [
   "/pricing",
   "/about",
   "/careers",
+  "/services/ai-video-agents",
   "/investors",
   "/contact",
   "/privacy",
@@ -66,14 +68,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return LOCALES.flatMap((lang) =>
     PATHS.map((path) => ({
-      url: `${SITE_URL}/${lang}${path}`,
+      url: `${SITE_URL}${localePath(lang, path)}`,
       lastModified,
       changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
       priority: priorityFor(path),
       alternates: {
         languages: {
-          en: `${SITE_URL}/en${path}`,
-          "x-default": `${SITE_URL}/en${path}`,
+          en: `${SITE_URL}${localePath("en", path)}`,
+          "x-default": `${SITE_URL}${localePath("en", path)}`,
         },
       },
       videos: videosFor(path, lang),

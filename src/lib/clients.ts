@@ -18,6 +18,8 @@ export type ClientOverview = {
   /** Stripe's status of the latest subscription (active, past_due, canceled, ...), if they ever had one. */
   subscriptionStatus: string | null;
   lastActivity: string | null;
+  /** Orders whose invoice is out and not paid yet (`lib/waiting-orders.ts`) - a bank transfer the team is waiting for. */
+  invoicesWaiting?: number;
 };
 
 /** One of the team's private notes about a client (`client_notes`). */
@@ -32,7 +34,7 @@ export type ProfileFields = { fullName: string; company: string; phone: string; 
 const text = (v: unknown) => (typeof v === "string" && v ? v : null);
 const int = (v: unknown) => (typeof v === "number" ? v : Number.parseInt(String(v ?? ""), 10) || 0);
 
-export function clientFromRow(row: Record<string, unknown>): ClientOverview {
+export function clientFromRow(row: Record<string, unknown>, invoicesWaiting = 0): ClientOverview {
   const plan = text(row.plan_key);
   return {
     id: String(row.id),
@@ -49,6 +51,7 @@ export function clientFromRow(row: Record<string, unknown>): ClientOverview {
     planKey: plan && plan in PLAN_SECONDS ? plan : null,
     subscriptionStatus: text(row.subscription_status),
     lastActivity: text(row.last_activity),
+    invoicesWaiting,
   };
 }
 

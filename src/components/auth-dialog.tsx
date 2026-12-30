@@ -286,7 +286,10 @@ export function AuthDialog() {
           </div>
 
           {/* The way in, beneath it. */}
-          <div className="relative overflow-hidden p-6 pt-5 sm:px-8 sm:pb-7 xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:justify-center xl:p-10">
+          {/* `overflow-clip`, never `overflow-hidden`: the glow in the corner is wider than this box, and a box that hides
+              its overflow can still be scrolled to it (a focus, a selection drag) - the form then stood half out of the
+              window, its tick box out of sight (30-12-2026). */}
+          <div className="relative overflow-clip p-6 pt-5 sm:px-8 sm:pb-7 xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:justify-center xl:p-10">
             <span
               aria-hidden
               className="pointer-events-none absolute -right-24 -bottom-24 size-72 rounded-full bg-[radial-gradient(circle,rgba(255,122,26,0.12),transparent_65%)]"

@@ -10,7 +10,7 @@ create table if not exists public.portfolio_videos (
   -- A film can sit in several categories. `PORTFOLIO_KEYS` in src/lib/portfolio-grid.ts - keep the two in step.
   categories  text[] not null check (
                 cardinality(categories) > 0
-                and categories <@ array['socialAds', 'corporate', 'tvAds', 'productVideos', 'brandMascots', 'motionGraphics', 'launchVideos', 'explainerVideos', 'ugcAds', 'realEstate', 'musicVideos']
+                and categories <@ array['socialAds', 'corporate', 'tvAds', 'productVideos', 'brandMascots', 'motionGraphics', 'launchVideos', 'explainerVideos', 'ugcAds', 'realEstate', 'musicVideos', 'trendVideos', 'shortDramas', 'bookTrailers']
               ),
   orientation text not null check (orientation in ('wide', 'tall')),
   created_at  timestamptz not null default now()
@@ -81,7 +81,7 @@ select v.* from (values
   (21, 'bunny', '6f440f38-5b5b-4fd6-8b41-d56688a30ab4', array['corporate'], 'wide'),
   (22, 'bunny', '360b7a78-a7f5-4acf-808f-93f560eca261', array['tvAds'], 'wide'),
   (23, 'bunny', 'b633c834-4cd0-4d14-8207-8fe5a61e3e8a', array['brandMascots'], 'wide'),
-  (24, 'bunny', 'f3940b7f-7cbc-424f-a484-9f689ef13cc6', array['motionGraphics'], 'wide'),
+  (24, 'bunny', 'f85ef168-a6b4-4d75-89d6-4a4c2d0b94ca', array['motionGraphics'], 'wide'),
   (25, 'bunny', 'f7556ae8-ed63-43d5-b11a-4de81b3382f8', array['launchVideos'], 'wide'),
   (26, 'bunny', '03a3e5bb-fc72-4dfc-889c-fd1d7756a391', array['ugcAds'], 'wide'),
   (27, 'bunny', '32bb5984-0c9e-4eed-9d9c-9fb83cb69347', array['realEstate'], 'wide'),

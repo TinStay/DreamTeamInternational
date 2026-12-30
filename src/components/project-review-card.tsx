@@ -7,6 +7,7 @@ import { IconCheck, IconLoader2, IconPencil } from "@tabler/icons-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { projectFromRow, type ClientProject } from "@/lib/client-projects";
 import { createClient } from "@/lib/supabase/client";
+import { displayNameOf } from "@/lib/supabase/display-name";
 import { cn } from "@/lib/utils";
 
 /**
@@ -45,7 +46,7 @@ export function ProjectReviewCard({
     setError(null);
 
     if (sample) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date().toISOString();
       onDone(
         action === "approve"
           ? { ...project, status: "delivered", approvedAt: new Date().toISOString(), nextStep: null }
@@ -69,9 +70,9 @@ export function ProjectReviewCard({
       // The request also goes into the thread, so the team sees a client comment waiting for a reply.
       const { data: auth } = await supabase.auth.getUser();
       if (auth.user) {
-        const meta = (auth.user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string; picture?: string };
+        const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string; picture?: string };
         const avatar = safeAvatarUrl(meta.avatar_url ?? meta.picture);
-        const name = meta.full_name || meta.name || auth.user.email?.split("@")[0] || "";
+        const name = await displayNameOf(supabase, auth.user);
         await supabase.from("project_comments").insert({ project_id: project.id, user_id: auth.user.id, author_name: name, is_team: false, body: `${p.comments.revisionPrefill}${text}`, ...(avatar ? { author_avatar: avatar } : {}) });
       }
     }

@@ -1,6 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { IconCheck } from "@tabler/icons-react";
-import { formatDateDisplay } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { cn } from "@/lib/utils";
 
 /**
@@ -76,7 +78,7 @@ export function StepDot({ done, current, approved = false }: { done: boolean; cu
 
 /** A project's timeline, drawn: across the content when there is room (`@3xl`), down it otherwise. */
 export function TimelineView({ steps }: { steps: { title: string; date: string | null; note: string | null; done: boolean; current: boolean; approved?: boolean }[]; }) {
-  const date = (iso: string) => formatDateDisplay(iso.slice(0, 10));
+  const { date } = useViewerDate();
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 @3xl:p-7">
       <ol className="hidden @3xl:flex">

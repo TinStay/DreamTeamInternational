@@ -27,13 +27,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const info = await requireAccount(lang);
+  const signedIn = await requireAccount(lang);
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const uid = auth.user?.id ?? "";
 
   const { data: row, error: profileError } = await supabase.from("profiles").select("full_name, company, phone, country").eq("id", uid).maybeSingle();
+  // The name on the profile leads (an email sign-up has no sign-in name, only the first part of its address).
+  const info = { ...signedIn, name: (typeof row?.full_name === "string" && row.full_name.trim()) || signedIn.name };
   const fields: ProfileFields | null =
     profileError || !row ? null : { fullName: row.full_name ?? info.name, company: row.company ?? "", phone: row.phone ?? "", country: row.country ?? "" };
 

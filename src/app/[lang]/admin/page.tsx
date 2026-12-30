@@ -10,6 +10,7 @@ import { clientFromRow, SAMPLE_CLIENTS } from "@/lib/clients";
 import { getPortfolioItems } from "@/lib/portfolio-videos-server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/config";
+import { WAITING_ORDER_COLUMNS, waitingByUser, waitingFromRows } from "@/lib/waiting-orders";
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -73,6 +74,9 @@ export default async function TeamPage({
     .select("*")
     .eq("is_team", false)
     .order("last_activity", { ascending: false, nullsFirst: false });
-  const clients = clientsError ? null : (clientRows ?? []).map((row) => clientFromRow(row as Record<string, unknown>));
+  // Orders whose invoice is out and not paid: the bank transfers the team is waiting for, counted per client.
+  const { data: pendingOrders } = await supabase.from("orders").select(WAITING_ORDER_COLUMNS).eq("status", "pending");
+  const waiting = waitingByUser(waitingFromRows(pendingOrders as Record<string, unknown>[] | null));
+  const clients = clientsError ? null : (clientRows ?? []).map((row) => clientFromRow(row as Record<string, unknown>, waiting.get(String((row as { id?: unknown }).id)) ?? 0));
   return <TeamDashboardView projects={projects} clients={clients} portfolio={portfolio} sample={false} initialProjectId={projectId} initialList={initialList} />;
 }

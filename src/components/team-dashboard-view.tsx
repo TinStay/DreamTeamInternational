@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { IconAlertTriangle, IconChevronRight, IconClock, IconFolderFilled, IconMessageCircle, IconMovie, IconPaperclip, IconSearch, IconUsersGroup } from "@tabler/icons-react";
 import { ACCOUNT_CARD } from "@/components/account-shell";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { InboxCard, hasMissingPayment } from "@/components/admin/inbox-card";
+import { InboxCard, hasInvoiceWaiting, hasMissingPayment } from "@/components/admin/inbox-card";
 import { EuThresholdCard } from "@/components/admin/eu-threshold-card";
 import { StatusChip } from "@/components/project-status-chip";
 import { TeamProjectPopup } from "@/components/team-project-popup";
@@ -17,6 +17,7 @@ import type { ClientOverview } from "@/lib/clients";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { formatDateDisplay } from "@/lib/dates";
+import { useViewerDate } from "@/lib/use-viewer-date";
 import { formatVideoTime } from "@/lib/account-info";
 import { scrollToElement } from "@/lib/smooth-scroll";
 import { isApproved, PROJECT_STATUSES, statusLabelOf, type ClientProject, type ProjectStatus } from "@/lib/client-projects";
@@ -26,8 +27,8 @@ type Filter = "all" | ProjectStatus;
 type Sort = "newest" | "due" | "client";
 export type AdminList = "projects" | "clients" | "portfolio";
 
-const today = () => new Date().toISOString().slice(0, 10);
-const isOverdue = (p: ClientProject) => p.status !== "delivered" && !!p.dueDate && p.dueDate.slice(0, 10) < today();
+/** Past its deadline: `today` is the reader's own day (yyyy-mm-dd), not the UTC one. */
+const isOverdue = (p: ClientProject, today: string) => p.status !== "delivered" && !!p.dueDate && p.dueDate.slice(0, 10) < today;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
@@ -85,10 +86,13 @@ export function TeamDashboardView({
     for (const p of projects) c[p.status] += 1;
     return c;
   }, [projects]);
-  const overdueList = useMemo(() => projects.filter(isOverdue), [projects]);
+  const viewer = useViewerDate();
+  const today = viewer.today();
+  const overdueList = useMemo(() => projects.filter((p) => isOverdue(p, today)), [projects, today]);
   const overdue = overdueList.length;
   const waiting = useMemo(() => projects.filter((p) => p.awaitingReply), [projects]);
   const missing = useMemo(() => (clients ?? []).filter(hasMissingPayment), [clients]);
+  const invoicesWaiting = useMemo(() => (clients ?? []).filter(hasInvoiceWaiting), [clients]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -143,6 +147,7 @@ export function TeamDashboardView({
         <InboxCard
           waiting={waiting}
           missing={missing}
+          invoices={invoicesWaiting}
           overdue={overdueList}
           inReview={counts.review}
           onReply={(id) => openProject(id, "comments")}
@@ -260,7 +265,7 @@ export function TeamDashboardView({
         ) : (
           <ul className="divide-y divide-white/8">
             {shown.map((p) => {
-              const late = isOverdue(p);
+              const late = isOverdue(p, today);
               return (
                 <li key={p.id}>
                   <button
@@ -287,7 +292,7 @@ export function TeamDashboardView({
                       {late ? <IconAlertTriangle className="size-4" aria-hidden /> : <IconClock className="size-4 text-white/35" aria-hidden />}
                       {p.dueDate ? formatDateDisplay(p.dueDate.slice(0, 10)) : "-"}
                     </span>
-                    <span className="text-sm text-white/55">{p.createdAt ? formatDateDisplay(p.createdAt.slice(0, 10)) : "-"}</span>
+                    <span className="text-sm text-white/55">{p.createdAt ? viewer.date(p.createdAt) : "-"}</span>
                     <span className={cn("flex items-center gap-1.5 text-sm", p.briefFiles.length ? "text-[#ffb066]" : "text-white/30")}>
                       <IconPaperclip className="size-4" aria-hidden />
                       {p.briefFiles.length}

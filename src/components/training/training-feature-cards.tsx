@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { trainingPath } from "@/lib/routes";
 import { useMemo } from "react";
 import { AnimatedFeatureCard } from "@/components/ui/animated-feature-card";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -28,7 +29,7 @@ export function TrainingFeatureCards() {
           tag: copy.featureTag,
           title: copy.featureSummary,
           imageSrc: copy.image,
-          href: `/${language}/training/${id}`,
+          href: `${trainingPath(language)}/${id}`,
         };
       }),
     [language, tr.cards]

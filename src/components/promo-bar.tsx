@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { DiscountDialog } from "@/components/discount-dialog";
 import { openDiscount } from "@/lib/discount";
@@ -19,7 +19,7 @@ export function PromoBar() {
   const p = t.promo;
   const ref = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
-  const hidden = /^\/[a-z]{2}\/admin(\/|$)/.test(usePathname() ?? "");
+  const hidden = /^(\/[a-z]{2})?\/admin(\/|$)/.test(usePublicPathname());
 
   useEffect(() => {
     const bar = ref.current;

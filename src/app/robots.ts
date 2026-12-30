@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { localePrefix } from "@/lib/i18n/config";
 import { LOCALES } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/seo";
 
@@ -64,7 +65,7 @@ export default function robots(): MetadataRoute.Robots {
   const disallow = [
     "/api/",
     "/auth/",
-    ...LOCALES.flatMap((lang) => PRIVATE_SEGMENTS.map((segment) => `/${lang}/${segment}`)),
+    ...LOCALES.flatMap((lang) => PRIVATE_SEGMENTS.map((segment) => `${localePrefix(lang)}/${segment}`)),
   ];
   return {
     rules: [

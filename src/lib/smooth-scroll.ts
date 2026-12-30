@@ -59,6 +59,37 @@ export function scrollToElement(target: Element | null | undefined, options: { o
   window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
 }
 
+/** What a visitor does when they take the scrolling over themselves. */
+const TAKEOVER_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
+/**
+ * `scrollToElement` for a page that is still laying itself out: opened from an email's button, or just after a save
+ * that adds a card higher up. The browser drops its own smooth scroll the moment the content under it moves, and on a
+ * project's page the film, the comments and the change cards all arrive within a second of it opening - so the page
+ * stayed at the top (found on 29-12-2026, in a full run of an order). This one goes there at once, without the glide,
+ * and looks again a few times while the page settles; it stops as soon as the visitor scrolls, clicks or types.
+ * `target` is read each time (a ref may not be filled yet). Returns the function that cancels it.
+ */
+export function scrollToElementSettled(target: () => Element | null | undefined, options: { offset?: number } = {}) {
+  const offset = options.offset ?? SCROLL_HEADER_OFFSET;
+  let timers: number[] = [];
+  const stop = () => {
+    timers.forEach((id) => window.clearTimeout(id));
+    timers = [];
+    for (const type of TAKEOVER_EVENTS) window.removeEventListener(type, stop);
+  };
+  const go = () => {
+    const element = target();
+    if (!element) return;
+    const top = element.getBoundingClientRect().top + window.scrollY + offset;
+    if (Math.abs(top - window.scrollY) > 4) window.scrollTo({ top, behavior: "instant" });
+  };
+  for (const type of TAKEOVER_EVENTS) window.addEventListener(type, stop, { passive: true });
+  timers = [100, 400, 800, 1400, 2200].map((delay) => window.setTimeout(go, delay));
+  timers.push(window.setTimeout(stop, 2300));
+  return stop;
+}
+
 export function scrollToY(top: number) {
   const lenis = window.__lenis;
   if (lenis && !sectionSnapActive()) lenis.scrollTo(top);
